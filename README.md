@@ -1,5 +1,72 @@
 # Last Frame Standing
 
-An original movie game: keep one film per year and see what your picks say about your taste.
+An original movie game: walk through the years one at a time, keep one film per year, and see what your picks say about your taste. It is built and documented end to end (Discovery, Design, Build, Deploy) as a case study for Tyler Parker's portfolio.
 
-The app scaffold lands in its first pull request.
+The backlog, roadmap and tech stack live on the [Last Frame Standing Notion board](https://app.notion.com/p/43a8ba1eee8b81148816d581fe5bda3e). Each build item there lands as one small pull request.
+
+## Status
+
+This is the app skeleton only. The game screens, movie data and database come in later backlog items.
+
+## Tech stack
+
+| Part          | Choice                                                     |
+| ------------- | ---------------------------------------------------------- |
+| App           | [Nuxt](https://nuxt.com) (Vue) with TypeScript             |
+| API           | Nuxt server routes (Nitro), in `server/api`                |
+| UI parts      | [Ark UI](https://ark-ui.com) (headless components for Vue) |
+| Database code | [Drizzle ORM](https://orm.drizzle.team) for Postgres       |
+| Tests         | [Vitest](https://vitest.dev)                               |
+| Lint / format | ESLint (`@nuxt/eslint`) and Prettier                       |
+| Hosting       | Vercel (not connected yet)                                 |
+
+## Run it locally
+
+You need Node 22 (see `.nvmrc`) and npm.
+
+```bash
+npm install
+cp .env.example .env   # optional for now: nothing reads a real database yet
+npm run dev
+```
+
+Then open http://localhost:3000. The sample API route is at http://localhost:3000/api/health.
+
+## Scripts
+
+| Command               | What it does                                         |
+| --------------------- | ---------------------------------------------------- |
+| `npm run dev`         | Start the dev server with hot reload                 |
+| `npm run build`       | Build for production                                 |
+| `npm run preview`     | Serve the production build locally                   |
+| `npm run lint`        | Check code with ESLint (`lint:fix` to auto-fix)      |
+| `npm run format`      | Format files with Prettier (`format:check` to check) |
+| `npm run typecheck`   | Type-check the app and server                        |
+| `npm test`            | Run unit tests once (`test:watch` to keep watching)  |
+| `npm run db:generate` | Generate a migration from `server/db/schema.ts`      |
+| `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)         |
+
+## Project layout
+
+```text
+app/            Vue pages and components (the game UI)
+server/api/     API routes, one file per endpoint
+server/db/      Drizzle schema (empty until the data model item)
+shared/utils/   Plain TypeScript used by both the app and the server
+test/unit/      Vitest unit tests
+public/         Static files served as-is
+```
+
+## Environment variables
+
+Copy `.env.example` to `.env`. Never commit `.env`.
+
+| Name                | Used for                                           |
+| ------------------- | -------------------------------------------------- |
+| `NUXT_DATABASE_URL` | Postgres connection string, once a database exists |
+
+No database, TMDB key or AI key has been created yet. Each of those waits for Tyler's go-ahead, as noted on the Notion board.
+
+## Data credits
+
+Movie data is planned to come from TMDB and facts from Wikipedia. How each is credited is settled in the TMDB terms and Wikipedia credit backlog item.
