@@ -46,6 +46,17 @@ Then open http://localhost:3000. The sample API route is at http://localhost:300
 | `npm run db:generate` | Generate a migration from `server/db/schema.ts`      |
 | `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)         |
 
+## Checks on pull requests
+
+Every pull request runs the CI workflow in `.github/workflows/ci.yml` on GitHub Actions. It installs dependencies with `npm ci`, then runs these in order:
+
+1. `npm run lint` (ESLint)
+2. `npm run format:check` (Prettier)
+3. `npm run typecheck` (TypeScript through `nuxt typecheck`)
+4. `npm test` (Vitest unit tests)
+
+If any step fails, the pull request shows a red X on the "Lint, type check and unit tests" check, and the log names the failing step. Run the same four commands locally to reproduce it before pushing. The workflow also runs on `main` after each merge.
+
 ## Project layout
 
 ```text
