@@ -1,0 +1,93 @@
+# Data model
+
+This first slice holds only what the All Genres and Horror shortlists need. A seed script fills it from TMDB ahead of time, and players only read it. Each year's shortlist is cached at the edge, so the database is read only when the cache is cold.
+
+The schema lives in [`server/db/schema.ts`](../server/db/schema.ts). No database exists yet, so the schema can be reviewed before any sign-up.
+
+## Diagram
+
+```mermaid
+erDiagram
+    movies ||--o{ movie_genres : "has"
+    genres ||--o{ movie_genres : "tags"
+    genres |o--o{ shortlists : "track (empty = All Genres)"
+    shortlists ||--|{ shortlist_movies : "lists"
+    movies ||--o{ shortlist_movies : "appears on"
+
+    movies {
+        int id PK
+        int tmdb_id UK
+        text title
+        smallint release_year "indexed"
+        date release_date
+        text director
+        text poster_path
+        smallint runtime_minutes
+        int vote_count
+        real vote_average
+        bigint budget_usd "empty = not reported, never 0"
+    }
+    genres {
+        int id PK "TMDB genre id"
+        text name
+        text slug UK
+        bool is_track
+    }
+    movie_genres {
+        int movie_id PK, FK
+        int genre_id PK, FK "indexed"
+    }
+    shortlists {
+        int id PK
+        smallint year
+        int genre_id FK "empty = All Genres"
+        text rules_version
+    }
+    shortlist_movies {
+        int shortlist_id PK, FK
+        int movie_id PK, FK
+        smallint rank "1 to 6"
+    }
+```
+
+GitHub draws this diagram on the page. For the case study's Build section it can be exported as an image from any Mermaid viewer.
+
+## Tables
+
+| Table              | Holds                                       | Notes                                                                                  |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `movies`           | One row per film                            | `tmdb_id` is unique, so re-running the seed updates rows instead of adding duplicates. |
+| `genres`           | TMDB's full genre list                      | Keyed by TMDB's own genre id. `is_track` is set only for Horror for now.               |
+| `movie_genres`     | Every genre each film has                   | TMDB marks no main genre, so a film counts in every genre it lists.                    |
+| `shortlists`       | The films offered for one year on one track | One list per year and track. An empty `genre_id` is All Genres.                        |
+| `shortlist_movies` | The films on a shortlist                    | `rank` is the stored order, 1 to 6. The pick screen shuffles them for display.         |
+
+## How it follows the shortlist rules
+
+The rules are in backlog item LFS-38.
+
+- **Top 6 per year and track:** `shortlist_movies.rank` runs 1 to 6, and a database check enforces it.
+- **1980 to 2025:** the seed builds lists for those years. The schema doesn't fix the range, so a new year can be added each January without a change.
+- **All Genres and Horror:** All Genres is a list with an empty genre. Horror is the one genre with `is_track` set. Adding Comedy or Science Fiction later means setting that flag and re-running the seed, with no schema change.
+- **Horror years with fewer than 5 films:** that year simply has no Horror list, which is how the run knows to skip it.
+- **Ranking and eligibility:** `vote_count`, `vote_average`, `runtime_minutes` and `poster_path` are stored, so the seed can apply the rules and they can be checked later.
+- **Rules version:** each list records the rules version that built it, so a rules change can be spotted and rebuilt.
+
+## Budgets
+
+TMDB reports an unknown budget as `0`. The seed stores it as empty instead, and a database check stops `0` or a negative amount from being saved. The app shows "Budget not reported" when it's empty. Amounts are whole US dollars as reported, not adjusted for inflation.
+
+## Loading one year and one track
+
+The pick screen asks for one year on one track. That's a single lookup on the `shortlists` unique index (`year`, `genre_id`), then its films through `shortlist_movies`. Other indexes:
+
+- `movies.release_year`, for the seed to read a year's films.
+- `movie_genres (genre_id, movie_id)`, for finding a genre's films.
+- `shortlists (genre_id, year)`, for loading a whole track across its years.
+
+The unique index on `shortlists` treats an empty genre as one value (`NULLS NOT DISTINCT`), so each year has only one All Genres list. This needs Postgres 15 or later, which current hosted Postgres plans run.
+
+## Coming later
+
+- **Facts and credits:** a `facts` table and a `sources` table for the Wikipedia link and credit text, added with the fact generation item (LFS-9).
+- **Migrations:** the first migration comes from `npm run db:generate` once this schema is agreed, and is applied when a database exists.
