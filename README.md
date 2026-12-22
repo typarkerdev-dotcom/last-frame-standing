@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-This is the app skeleton only. The game screens, movie data and database come in later backlog items.
+This is the app skeleton plus the database schema. The game screens, movie data and a real database come in later backlog items. The tables are described in [docs/data-model.md](docs/data-model.md).
 
 ## Tech stack
 
@@ -51,8 +51,9 @@ Then open http://localhost:3000. The sample API route is at http://localhost:300
 ```text
 app/            Vue pages and components (the game UI)
 server/api/     API routes, one file per endpoint
-server/db/      Drizzle schema (empty until the data model item)
+server/db/      Drizzle schema (see docs/data-model.md)
 shared/utils/   Plain TypeScript used by both the app and the server
+docs/           Design notes, such as the data model
 test/unit/      Vitest unit tests
 public/         Static files served as-is
 ```
