@@ -1,0 +1,67 @@
+name: Security scans
+
+# Runs on every pull request, on main after a merge, and once a week. The
+# weekly run catches advisories published after the code last changed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays at 14:00 UTC (6 AM Pacific in winter, 7 AM in summer).
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Dependency audit (npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # npm audit reads package-lock.json and checks every listed package,
+      # direct or nested, against the npm advisory database. It needs no
+      # install. Moderate and low findings are printed but don't fail the run.
+      - name: Audit packages (fails on high or critical)
+        run: npm audit --audit-level=high
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz, from the release's
+      # checksums file. Update both lines together.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # Full history, so the scan also covers keys that were committed and
+      # later deleted.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+          rm "$archive"
+
+      # Scans every commit on this branch for keys, tokens and passwords.
+      # --redact keeps any secret it finds out of the log.
+      - name: Scan code and git history
+        run: ./gitleaks git . --redact --verbose --no-banner
