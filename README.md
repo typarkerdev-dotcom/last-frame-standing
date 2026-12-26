@@ -71,6 +71,8 @@ What to do when one fails:
 - **Dependency audit:** open the log to see the package and advisory. Run `npm audit` locally for the same report. `npm audit fix` updates what can be updated without breaking changes; if the fix needs a newer version of a package we depend on, that's its own pull request.
 - **Secret scan:** the log names the file, line and commit but hides the value. Treat the key as leaked: revoke it with its provider and make a new one first, then remove it from the code. Deleting the line alone isn't enough, because the old commit still holds it.
 
+`package.json` has one override: it makes `@mapbox/node-pre-gyp` (pulled in by Nuxt's build tools) use `tar` 8, which fixes high-severity `tar` advisories that its own `tar ^7` range can't reach. Remove it once that package depends on `tar` 8 itself.
+
 Dependabot alerts are also on in the repo settings, so GitHub flags new advisories on the Security tab between runs.
 
 ## Project layout
