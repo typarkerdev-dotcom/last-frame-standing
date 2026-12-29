@@ -99,4 +99,9 @@ No database, TMDB key or AI key has been created yet. Each of those waits for Ty
 
 ## Data credits
 
-Movie data is planned to come from TMDB and facts from Wikipedia. How each is credited is settled in the TMDB terms and Wikipedia credit backlog item.
+Movie data comes from TMDB and facts will come from Wikipedia. The wording follows the terms notes in SCRUM-70, and lives in `shared/utils/credits.ts` (unit tests in `test/unit/credits.test.ts` keep it word for word).
+
+- **Footer (every page):** the TMDB logo, linked to TMDB, with TMDB's required notice that it doesn't endorse the game, plus a link to the Credits page.
+- **Credits page (`/credits`):** the TMDB credit and notice, and the site-wide Wikipedia line with links to Wikipedia and the CC BY-SA 4.0 license.
+- **TMDB logo:** `public/tmdb-logo.svg` is TMDB's official logo from its [Logos & Attribution page](https://www.themoviedb.org/about/logos-attribution), used unchanged. It shows 1.5rem tall, smaller than the Last Frame Standing title, as TMDB's terms ask.
+- **Per-fact Wikipedia credit:** each fact's own source link and license line come with the facts work, in a later release.
