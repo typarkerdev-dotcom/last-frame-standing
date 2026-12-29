@@ -103,5 +103,5 @@ Movie data comes from TMDB and facts will come from Wikipedia. The wording follo
 
 - **Footer (every page):** the TMDB logo, linked to TMDB, with TMDB's required notice that it doesn't endorse the game, plus a link to the Credits page.
 - **Credits page (`/credits`):** the TMDB credit and notice, and the site-wide Wikipedia line with links to Wikipedia and the CC BY-SA 4.0 license.
-- **TMDB logo:** the app loads it from `public/tmdb-logo.svg`. That file is not in the repo yet. It should be TMDB's official "Alt short (blue)" SVG from its [Logos & Attribution page](https://www.themoviedb.org/about/logos-attribution), saved unchanged under that name. Until it is added, the footer shows the alt text "TMDB" in its place.
+- **TMDB logo:** `public/tmdb-logo.svg` is TMDB's official logo from its [Logos & Attribution page](https://www.themoviedb.org/about/logos-attribution), used unchanged. It shows 1.5rem tall, smaller than the Last Frame Standing title, as TMDB's terms ask.
 - **Per-fact Wikipedia credit:** each fact's own source link and license line come with the facts work, in a later release.

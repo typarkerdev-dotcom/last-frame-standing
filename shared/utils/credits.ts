@@ -11,10 +11,9 @@ export const TMDB_NOTICE =
 export const TMDB_URL = 'https://www.themoviedb.org/'
 
 /**
- * Where the app loads TMDB's logo from. The file itself still has to be added:
- * TMDB's official "Alt short (blue)" SVG from
- * https://www.themoviedb.org/about/logos-attribution, saved unchanged as
- * public/tmdb-logo.svg. Don't recolor or edit it.
+ * TMDB's official logo from https://www.themoviedb.org/about/logos-attribution,
+ * added unchanged in PR #8 and served from public/tmdb-logo.svg. Don't recolor
+ * or edit it.
  */
 export const TMDB_LOGO_PATH = '/tmdb-logo.svg'
 

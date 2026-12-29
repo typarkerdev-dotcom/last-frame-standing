@@ -8,7 +8,7 @@ import { TMDB_LOGO_PATH, TMDB_NOTICE, TMDB_URL } from '#shared/utils/credits'
 <template>
   <div class="tmdb">
     <a :href="TMDB_URL" class="tmdb__logo-link" target="_blank" rel="noopener noreferrer">
-      <img :src="TMDB_LOGO_PATH" alt="TMDB" class="tmdb__logo" height="12" />
+      <img :src="TMDB_LOGO_PATH" alt="TMDB" class="tmdb__logo" height="24" />
     </a>
     <p class="tmdb__notice">{{ TMDB_NOTICE }}</p>
   </div>
@@ -27,7 +27,7 @@ import { TMDB_LOGO_PATH, TMDB_NOTICE, TMDB_URL } from '#shared/utils/credits'
 }
 
 .tmdb__logo {
-  height: 0.75rem;
+  height: 1.5rem;
   width: auto;
 }
 
