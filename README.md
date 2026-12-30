@@ -60,7 +60,7 @@ The loader in `server/seed/` asks TMDB for the most-voted films of each year fro
 
 **Hosted database:** on GitHub, open Actions, then "Load films", then "Run workflow" on `main`. It needs two repository secrets:
 
-- `TMDB_TOKEN`: TMDB's API Read Access Token.
+- `TMDB_KEY`: TMDB's API Read Access Token. The workflow passes it to the loader as `TMDB_TOKEN`.
 - `NUXT_DATABASE_URL`: the hosted database's connection string.
 
 **Local database:** set both names in `.env`, then run `npm run films:load`.
