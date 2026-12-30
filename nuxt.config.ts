@@ -9,26 +9,10 @@ export default defineNuxtConfig({
   // styles built on them. See docs/design-tokens.md.
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   app: {
-    head: {
-      htmlAttrs: { lang: 'en' },
-      // Start the Latin font files early, since every page uses both.
-      link: [
-        {
-          rel: 'preload',
-          href: '/fonts/big-shoulders-display/big-shoulders-display-latin.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: 'anonymous',
-        },
-        {
-          rel: 'preload',
-          href: '/fonts/inter/inter-latin.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: 'anonymous',
-        },
-      ],
-    },
+    head: { htmlAttrs: { lang: 'en' } },
+    // The game lives at tylerparkerdev.com/last-frame-standing, so on Vercel every
+    // address starts with that. Elsewhere it stays at `/`. See README.md.
+    baseURL: process.env.VERCEL ? '/last-frame-standing/' : '/',
   },
   routeRules: {
     // Pages get their Content Security Policy in server/plugins/page-policy.ts.

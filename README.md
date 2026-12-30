@@ -20,7 +20,7 @@ The database holds the All Genres and Horror shortlists. The first migration is 
 | Database code | [Drizzle ORM](https://orm.drizzle.team) for Postgres                  |
 | Tests         | [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev) |
 | Lint / format | ESLint (`@nuxt/eslint`) and Prettier                                  |
-| Hosting       | Vercel (not connected yet)                                            |
+| Hosting       | Vercel                                                                |
 
 ## Run it locally
 
@@ -145,6 +145,14 @@ Every pull request runs the CI workflow in `.github/workflows/ci.yml` on GitHub 
 If any step fails, the pull request shows a red X on the "Lint, type check and unit tests" check, and the log names the failing step. Run the same four commands locally to reproduce it before pushing. The workflow also runs on `main` after each merge.
 
 A second job, "Browser tests", runs `npm run test:e2e` at the same time. When it fails, the run's page on GitHub has a `browser-test-report` download with a step-by-step trace of each failed test.
+
+## Where it's hosted
+
+The game is meant to be played at https://www.tylerparkerdev.com/last-frame-standing. It is its own Vercel project. The portfolio site ([tylerparker-dev-dotcom](https://github.com/typarkerdev-dotcom/tylerparker-dev-dotcom)) passes every address under `/last-frame-standing` on to it with a rewrite in its `vercel.json`. The address bar stays on the portfolio, and no frame is involved.
+
+So builds on Vercel put every address under `/last-frame-standing/` (`app.baseURL` in `nuxt.config.ts`), and `vercel.json` sends `/` there on the game's own address and on previews. Locally the game stays at `/`.
+
+Nuxt adds that path to links, `useFetch`, and `url()` in CSS. It doesn't for a file from `public/` in a bound `:src` or `useHead`, so use `publicFile()` from `app/utils/public-file.ts` there. `test/e2e/portfolio-path.spec.ts` fails if anything loads from outside the path.
 
 ## Browser tests
 
