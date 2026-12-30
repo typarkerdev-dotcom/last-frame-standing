@@ -1,0 +1,102 @@
+name: Load films
+
+# Fills the database from TMDB. See "Load the films" in README.md.
+#
+# - Started by hand from the Actions tab, it loads the hosted database.
+# - On a pull request that changes the loader, it loads a throwaway database
+#   twice, to show that the real TMDB data fits and nothing is duplicated.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/load-films.yml'
+      - 'drizzle/**'
+      - 'server/db/**'
+      - 'server/seed/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-films-${{ github.event_name }}-${{ github.ref }}
+
+jobs:
+  load:
+    name: Load the hosted database
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Load films
+        run: npm run films:load
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          NUXT_DATABASE_URL: ${{ secrets.NUXT_DATABASE_URL }}
+
+  try:
+    name: Try the loader on a throwaway database
+    # Pull requests from forks don't get the TMDB token.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NUXT_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create the tables
+        run: npm run db:migrate
+
+      - name: Load films
+        run: npm run films:load
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+
+      - name: Load them again and compare the row counts
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+        run: |
+          count() {
+            psql "$NUXT_DATABASE_URL" -At -c "select 'films', count(*) from movies
+              union all select 'film genres', count(*) from movie_genres
+              union all select 'lists', count(*) from shortlists
+              union all select 'list places', count(*) from shortlist_movies
+              union all select 'empty budgets', count(*) from movies where budget_usd is null
+              union all select 'budgets under 1000 dollars', count(*) from movies where budget_usd < 1000
+              union all select 'empty directors', count(*) from movies where director is null
+              union all select 'empty posters', count(*) from movies where poster_path is null"
+          }
+          count | tee first.txt
+          npm run films:load > /dev/null
+          count > second.txt
+          diff first.txt second.txt && echo 'The second load added nothing.'

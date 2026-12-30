@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "tokens": "vitest run test/unit/design-tokens.test.ts --update",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "films:load": "node --env-file-if-exists=.env server/seed/load-films.ts"
   },
   "dependencies": {
     "@ark-ui/vue": "^5.40.3",
@@ -28,7 +29,9 @@
     "vue-router": "^5.5.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@nuxt/eslint": "^1.17.0",
+    "@types/node": "^22.20.8",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
