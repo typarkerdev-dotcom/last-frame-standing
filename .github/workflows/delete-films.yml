@@ -1,0 +1,46 @@
+name: Delete all films
+
+# Deletes all TMDB data from the hosted database, in case the TMDB license ends.
+# The game can't be played afterwards. See "Delete all TMDB data" in README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'This empties the game. Type "delete all films" to go ahead.'
+        required: true
+
+permissions:
+  contents: read
+  actions: write # To turn off the "Load films" schedule.
+
+# Waits for a load that's running, so it can't put films back afterwards.
+concurrency:
+  group: hosted-films
+
+jobs:
+  delete:
+    name: Delete all TMDB data from the hosted database
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'delete all films'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Turn off the monthly load
+        run: gh workflow disable load-films.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Delete all films
+        run: npm run films:delete-all -- "$CONFIRM"
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          NUXT_DATABASE_URL: ${{ secrets.NUXT_DATABASE_URL }}

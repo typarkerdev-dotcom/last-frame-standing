@@ -81,25 +81,47 @@ The loader in `server/seed/` asks TMDB for the most-voted films of each year fro
 
 **Local database:** set both names in `.env`, then run `npm run films:load`.
 
-Either way it ends with a report of every list and any Horror years left out for having fewer than 5 films. It's safe to run again: films are updated in place, and films or lists that no longer qualify are removed. If anything fails, the database stays as it was. TMDB's terms limit stored data to 6 months, so it has to be run again at least that often.
+Either way it ends with a report of every list and any Horror years left out for having fewer than 5 films. It's safe to run again: films are updated in place, and films or lists that no longer qualify are removed. If anything fails, or the new data would lose more than half of a track's years, the database stays as it was.
 
-A pull request that changes the loader also runs it twice against a throwaway database, to check it with real TMDB data.
+A pull request that changes the loader also runs it twice against a throwaway database, to check it with real TMDB data, and then tries both ways of deleting films there.
+
+### Keep the films fresh
+
+TMDB's API terms don't allow keeping its data for more than 6 months. "Load films" also runs by itself on the 1st of each month at 14:23 UTC. Each run applies any new migrations, loads the films, then deletes film data that hasn't been refreshed in 145 days, even if the load failed. That's early enough that nothing passes 6 months before the next run, and it leaves about four failed months before the game loses its films. The run page says how old the data is, and GitHub emails about a failed run.
+
+`updated_at` on `movies` and `genres` and `built_at` on `shortlists` record when each row was fetched. The rows that link them are fetched at the same time as the film or list they belong to.
+
+GitHub turns off schedules in a public repository after 60 days without a commit, so each run also switches the workflow on again to restart that count. If it's ever off, open Actions, then "Load films", then "Enable workflow".
+
+### Delete all TMDB data
+
+If the TMDB license ends, all of its data has to go. On GitHub, open Actions, then "Delete all films", then "Run workflow" on `main`, and type `delete all films`. It turns "Load films" off first, so the data doesn't come back, then empties every film table. The game can't be played after that. To undo it, enable "Load films" again and run it.
+
+Copies outside the database need a hand:
+
+- **Vercel's cache** can go on answering with film lists for up to 25 hours. Purge it in the Vercel project's settings to end that at once.
+- **Neon's restore history** keeps deleted rows until its restore window passes.
+- **Runs saved in players' browsers** hold the films they kept, and posters load straight from TMDB. Take the game down if those have to stop too.
+
+For a local database, run `npm run films:delete-all -- "delete all films"`.
 
 ## Scripts
 
-| Command               | What it does                                             |
-| --------------------- | -------------------------------------------------------- |
-| `npm run dev`         | Start the dev server with hot reload                     |
-| `npm run build`       | Build for production                                     |
-| `npm run preview`     | Serve the production build locally                       |
-| `npm run lint`        | Check code with ESLint (`lint:fix` to auto-fix)          |
-| `npm run format`      | Format files with Prettier (`format:check` to check)     |
-| `npm run typecheck`   | Type-check the app and server                            |
-| `npm test`            | Run unit tests once (`test:watch` to keep watching)      |
-| `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot             |
-| `npm run db:generate` | Generate a migration from `server/db/schema.ts`          |
-| `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)             |
-| `npm run films:load`  | Load the films (needs `NUXT_DATABASE_URL`, `TMDB_TOKEN`) |
+| Command                    | What it does                                             |
+| -------------------------- | -------------------------------------------------------- |
+| `npm run dev`              | Start the dev server with hot reload                     |
+| `npm run build`            | Build for production                                     |
+| `npm run preview`          | Serve the production build locally                       |
+| `npm run lint`             | Check code with ESLint (`lint:fix` to auto-fix)          |
+| `npm run format`           | Format files with Prettier (`format:check` to check)     |
+| `npm run typecheck`        | Type-check the app and server                            |
+| `npm test`                 | Run unit tests once (`test:watch` to keep watching)      |
+| `npm run tokens`           | Rebuild `tokens.css` from the Figma snapshot             |
+| `npm run db:generate`      | Generate a migration from `server/db/schema.ts`          |
+| `npm run db:migrate`       | Apply migrations (needs `NUXT_DATABASE_URL`)             |
+| `npm run films:load`       | Load the films (needs `NUXT_DATABASE_URL`, `TMDB_TOKEN`) |
+| `npm run films:delete-old` | Delete film data that's too old to keep                  |
+| `npm run films:delete-all` | Delete all TMDB data (asks for a typed confirmation)     |
 
 ## Checks on pull requests
 
@@ -149,10 +171,10 @@ public/         Static files served as-is
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
-| Name                | Used for                                                                   |
-| ------------------- | -------------------------------------------------------------------------- |
-| `NUXT_DATABASE_URL` | Postgres connection string, used by the app, `db:migrate` and `films:load` |
-| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                         |
+| Name                | Used for                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `NUXT_DATABASE_URL` | Postgres connection string, used by the app, `db:migrate` and the `films:` commands |
+| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                                  |
 
 The hosted database's connection string belongs in Vercel's environment variables and the repository's GitHub Actions secrets, never in the code.
 

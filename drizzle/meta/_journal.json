@@ -8,6 +8,13 @@
       "when": 1798612489552,
       "tag": "0000_create_shortlist_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798626295950,
+      "tag": "0001_genres_updated_at",
+      "breakpoints": true
     }
   ]
 }

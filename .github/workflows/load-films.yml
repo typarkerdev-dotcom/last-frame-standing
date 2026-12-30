@@ -1,15 +1,24 @@
 name: Load films
 
-# Fills the database from TMDB. See "Load the films" in README.md.
+# Fills the database from TMDB, and deletes film data that's too old to keep.
+# See "Load the films" and "Keep the films fresh" in README.md.
 #
-# - Started by hand from the Actions tab, it loads the hosted database.
+# - Every month, or started by hand from the Actions tab, it refreshes the
+#   hosted database.
 # - On a pull request that changes the loader, it loads a throwaway database
-#   twice, to show that the real TMDB data fits and nothing is duplicated.
+#   twice, to show that the real TMDB data fits and nothing is duplicated, then
+#   tries both ways of deleting it.
 on:
+  schedule:
+    # The 1st of each month at 14:23 UTC (6:23 AM Pacific in winter, 7:23 AM in
+    # summer). TMDB's limit is 6 months, so several runs can fail before any
+    # film has to go.
+    - cron: '23 14 1 * *'
   workflow_dispatch:
   pull_request:
     paths:
       - '.github/workflows/load-films.yml'
+      - '.github/workflows/delete-films.yml'
       - 'drizzle/**'
       - 'server/db/**'
       - 'server/seed/**'
@@ -17,15 +26,19 @@ on:
 permissions:
   contents: read
 
+# Anything that changes the hosted films takes turns, delete-films.yml included.
 concurrency:
-  group: load-films-${{ github.event_name }}-${{ github.ref }}
+  group: ${{ github.event_name == 'pull_request' && format('try-films-{0}', github.ref) || 'hosted-films' }}
 
 jobs:
   load:
     name: Load the hosted database
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write # Only for the last step.
     steps:
       - uses: actions/checkout@v4
 
@@ -37,11 +50,33 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Does nothing when the tables are already up to date.
+      - name: Update the tables
+        run: npm run db:migrate
+        env:
+          NUXT_DATABASE_URL: ${{ secrets.NUXT_DATABASE_URL }}
+
       - name: Load films
+        timeout-minutes: 20
         run: npm run films:load
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_KEY }}
           NUXT_DATABASE_URL: ${{ secrets.NUXT_DATABASE_URL }}
+
+      # Runs even when the load fails, because that's when films get old.
+      - name: Delete film data that's too old
+        if: ${{ !cancelled() }}
+        run: npm run films:delete-old
+        env:
+          NUXT_DATABASE_URL: ${{ secrets.NUXT_DATABASE_URL }}
+
+      # In a public repository, GitHub turns off scheduled workflows after 60
+      # days without a commit. Enabling this one again restarts that count.
+      - name: Keep the schedule on
+        if: ${{ !cancelled() }}
+        run: gh workflow enable load-films.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   try:
     name: Try the loader on a throwaway database
@@ -100,3 +135,26 @@ jobs:
           npm run films:load > /dev/null
           count > second.txt
           diff first.txt second.txt && echo 'The second load added nothing.'
+
+      - name: Delete film data that's too old, and check that only it goes
+        run: |
+          films() { psql "$NUXT_DATABASE_URL" -At -c 'select count(*) from movies'; }
+          before=$(films)
+          npm run films:delete-old
+          test "$(films)" = "$before"
+          psql "$NUXT_DATABASE_URL" -c "update movies set updated_at = now() - interval '5 months'
+            where id in (select id from movies order by id limit 10)"
+          npm run films:delete-old
+          test "$(films)" = "$((before - 10))"
+
+      - name: Delete all films, and check that every table is empty
+        run: |
+          rows() {
+            psql "$NUXT_DATABASE_URL" -At -c 'select (select count(*) from movies)
+              + (select count(*) from genres) + (select count(*) from movie_genres)
+              + (select count(*) from shortlists) + (select count(*) from shortlist_movies)'
+          }
+          if npm run films:delete-all -- 'yes'; then exit 1; fi
+          test "$(rows)" -gt 0
+          npm run films:delete-all -- 'delete all films'
+          test "$(rows)" = 0

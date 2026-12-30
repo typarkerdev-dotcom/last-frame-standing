@@ -85,7 +85,11 @@ describe('saveShortlists', () => {
 
   it('stores the genre list with Horror as the only track', async () => {
     await save(seedData())
-    expect(await db.select().from(schema.genres).orderBy(asc(schema.genres.id))).toEqual([
+    const saved = await db.query.genres.findMany({
+      columns: { updatedAt: false },
+      orderBy: asc(schema.genres.id),
+    })
+    expect(saved).toEqual([
       { id: 18, name: 'Drama', slug: 'drama', isTrack: false },
       { id: 27, name: 'Horror', slug: 'horror', isTrack: true },
       { id: 878, name: 'Science Fiction', slug: 'science-fiction', isTrack: false },
@@ -138,6 +142,29 @@ describe('saveShortlists', () => {
     expect(await movie(11)).toBeUndefined()
     expect(await movie(12)).toMatchObject({ title: 'New title', budgetUsd: 5_000_000 })
     expect(await counts()).toMatchObject({ movies: 2, shortlists: 1, shortlistMovies: 2 })
+  })
+
+  it('records when each film, genre and list was last fetched', async () => {
+    await save(seedData())
+    const old = new Date('2026-01-01T00:00:00Z')
+    await db.update(schema.movies).set({ updatedAt: old })
+    await db.update(schema.genres).set({ updatedAt: old })
+    await db.update(schema.shortlists).set({ builtAt: old })
+    const start = Date.now()
+    await save(seedData())
+    const fetched = [
+      ...(await db.select({ at: schema.movies.updatedAt }).from(schema.movies)),
+      ...(await db.select({ at: schema.genres.updatedAt }).from(schema.genres)),
+      ...(await db.select({ at: schema.shortlists.builtAt }).from(schema.shortlists)),
+    ]
+    expect(fetched).toHaveLength(7)
+    for (const { at } of fetched) expect(at.getTime()).toBeGreaterThanOrEqual(start)
+  })
+
+  it('removes a genre TMDB no longer lists', async () => {
+    await save(seedData())
+    await saveShortlists(db, genres.slice(0, 2), seedData())
+    expect((await db.select().from(schema.genres)).map((g) => g.id).sort()).toEqual([18, 27])
   })
 
   it('changes nothing when part of the save fails', async () => {
