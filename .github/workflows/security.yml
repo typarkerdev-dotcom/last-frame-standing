@@ -103,3 +103,29 @@ jobs:
 
       - name: Fail on high-severity findings
         run: semgrep scan --strict --severity ERROR --error .
+
+  built-site:
+    name: Headers, limits and bundle (built site)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Made-up secrets, there for the build. The tests fail if either one ends up in
+    # the files the browser gets.
+    env:
+      NUXT_DATABASE_URL: postgres://canary:canary-password@localhost:5432/canary
+      TMDB_TOKEN: canary-tmdb-token
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test the built site
+        run: npm run test:built
