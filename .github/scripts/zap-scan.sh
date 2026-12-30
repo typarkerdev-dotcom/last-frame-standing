@@ -15,8 +15,8 @@ docker run --rm --network host --env "SITE=$1" \
   --volume "$PWD/.zap:/plan:ro" --volume "$report:/zap/wrk" \
   "$image" zap.sh -cmd -silent -autorun /plan/baseline.yaml || status=$?
 
-# On GitHub, the report goes on the run's summary page.
+# On GitHub, the report also goes on the run's summary page.
 if [ -f "$report/report.md" ]; then
-  cat "$report/report.md" >>"${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+  tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" <"$report/report.md"
 fi
 exit "$status"
