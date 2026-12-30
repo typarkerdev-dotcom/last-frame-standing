@@ -7,6 +7,7 @@ import {
   skipYear,
   type Film,
 } from '#shared/utils/run'
+import { createTapGuard } from '#shared/utils/tap-guard'
 
 definePageMeta({
   // There's nothing to show without a run, so go and set one up.
@@ -27,14 +28,20 @@ useHead({
   title: () => `${finished.value ? 'Run finished' : year.value} · Last Frame Standing`,
 })
 
+// A double tap must not skip two years or pass the kept film.
+const taps = createTapGuard()
+
 function keep(film: Film) {
-  if (run.value) run.value = keepFilm(run.value, film)
+  if (run.value && taps.accept()) run.value = keepFilm(run.value, film)
 }
 function skip() {
-  if (run.value) run.value = skipYear(run.value)
+  if (run.value && taps.accept()) run.value = skipYear(run.value)
 }
 function next() {
-  if (run.value) run.value = leaveReveal(run.value)
+  if (run.value && taps.accept()) run.value = leaveReveal(run.value)
+}
+function startOver() {
+  if (taps.accept()) return navigateTo('/')
 }
 </script>
 
@@ -62,7 +69,7 @@ function next() {
     <main v-else class="game-message">
       <h1>That's every year</h1>
       <p>You kept {{ keptCount }} {{ keptCount === 1 ? 'film' : 'films' }}.</p>
-      <GameButton @click="navigateTo('/')">Start a new run</GameButton>
+      <GameButton @click="startOver">Start a new run</GameButton>
     </main>
   </GameShell>
 </template>
