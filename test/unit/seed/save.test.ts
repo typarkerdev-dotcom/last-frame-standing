@@ -1,12 +1,10 @@
-import { PGlite } from '@electric-sql/pglite'
 import { asc, eq } from 'drizzle-orm'
-import { drizzle } from 'drizzle-orm/pglite'
-import { migrate } from 'drizzle-orm/pglite/migrator'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../../../server/db/schema'
 import { saveShortlists } from '../../../server/seed/save'
 import type { SeedData } from '../../../server/seed/shortlist'
 import { film } from './fake-tmdb'
+import { createDb, emptyDb, type Db } from '../fresh-db'
 
 const genres = [
   { id: 18, name: 'Drama' },
@@ -29,12 +27,11 @@ function seedData(overrides: Partial<SeedData> = {}): SeedData {
   }
 }
 
-// A real Postgres, in memory, built by the project's own migrations.
-let db: ReturnType<typeof drizzle<typeof schema>>
-beforeEach(async () => {
-  db = drizzle(new PGlite(), { schema })
-  await migrate(db, { migrationsFolder: './drizzle' })
+let db: Db
+beforeAll(async () => {
+  db = await createDb()
 })
+beforeEach(() => emptyDb(db))
 
 const save = (data: SeedData) => saveShortlists(db, genres, data)
 const movie = (tmdbId: number) =>

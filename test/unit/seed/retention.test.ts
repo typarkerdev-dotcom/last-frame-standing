@@ -1,8 +1,5 @@
-import { PGlite } from '@electric-sql/pglite'
 import { eq, getTableName, isTable } from 'drizzle-orm'
-import { drizzle } from 'drizzle-orm/pglite'
-import { migrate } from 'drizzle-orm/pglite/migrator'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../../../server/db/schema'
 import {
   checkNotShrunk,
@@ -13,6 +10,7 @@ import {
 import { saveShortlists } from '../../../server/seed/save'
 import type { SeedData } from '../../../server/seed/shortlist'
 import { film } from './fake-tmdb'
+import { createDb, emptyDb, type Db } from '../fresh-db'
 
 const genreList = [
   { id: 18, name: 'Drama' },
@@ -37,11 +35,11 @@ const tables = Object.values(schema)
   .filter((value) => isTable(value))
   .filter((table) => table !== schema.playCounts)
 
-let db: ReturnType<typeof drizzle<typeof schema>>
-beforeEach(async () => {
-  db = drizzle(new PGlite(), { schema })
-  await migrate(db, { migrationsFolder: './drizzle' })
+let db: Db
+beforeAll(async () => {
+  db = await createDb()
 })
+beforeEach(() => emptyDb(db))
 
 async function counts() {
   const all: Record<string, number> = {}

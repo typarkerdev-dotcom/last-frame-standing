@@ -99,6 +99,11 @@ export class Game {
 export const test = base.extend<{ game: Game; seenTutorial: boolean }>({
   /** Whether this browser has seen the tutorial, so Play goes straight to the run. */
   seenTutorial: [true, { option: true }],
+  // Each worker is its own visitor, as players are. From one address, the tests together
+  // would go over the game's limit on requests a minute (server/middleware/rate-limit.ts).
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, use, { workerIndex }) => {
+    await use({ ...extraHTTPHeaders, 'x-forwarded-for': `10.0.0.${workerIndex + 1}` })
+  },
   // Every test gets this page: nothing leaves the machine, and a script error fails the test.
   page: async ({ page, baseURL, seenTutorial }, use) => {
     if (seenTutorial) {

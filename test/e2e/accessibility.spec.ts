@@ -15,8 +15,7 @@ async function scan(page: Page, screen: string) {
   expect.soft(found, screen).toEqual([])
 }
 
-test('every screen passes the automatic checks', async ({ game, page }) => {
-  test.slow()
+test('every screen outside a run passes the automatic checks', async ({ game, page }) => {
   await page.goto('/')
   await scan(page, 'start sheet')
   await page.goto('/credits')
@@ -26,7 +25,12 @@ test('every screen passes the automatic checks', async ({ game, page }) => {
   await scan(page, 'play numbers')
   await page.goto('/no-such-page')
   await scan(page, 'bad link')
+})
 
+test('every screen up to the decade winners passes the automatic checks', async ({
+  game,
+  page,
+}) => {
   await game.start(1988)
   await scan(page, 'pick screen')
   await game.keep('Harbor 1988')
@@ -50,6 +54,21 @@ test('every screen passes the automatic checks', async ({ game, page }) => {
   await game.tapFilm('Signal 1992')
   await expect(page.getByRole('button', { name: 'Start the gauntlet' })).toBeVisible()
   await scan(page, 'decade winners')
+})
+
+test('every screen from the gauntlet on passes the automatic checks', async ({ game, page }) => {
+  // Five keepers and a skipped year, so the bracket has byes and the last screen has a gap.
+  await game.start(1990)
+  await game.playYears([
+    [1990, 'Comet'],
+    [1991, 'Comet'],
+    [1992, 'Signal'],
+    [1993, 'Orchard'],
+    [2001, 'Harbor'],
+    [2010, null],
+  ])
+  await expect(game.heading('PICK YOUR 1990s WINNER')).toBeVisible()
+  await game.tapFilm('Signal 1992')
   await game.tap('Start the gauntlet')
   await expect(game.heading('WHICH FILM GOES ON?')).toBeVisible()
   await scan(page, 'head to head')

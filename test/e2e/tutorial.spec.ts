@@ -130,14 +130,16 @@ test('starting over keeps the old run until the tutorial is done', async ({ game
   await expect(game.heading('Continue your run?')).toBeVisible()
 })
 
-test('every step plays to its end in 5 seconds and passes the automatic checks', async ({
-  game,
-  page,
-}) => {
-  await pressPlay(game)
-  for (const [i, heading] of STEPS.entries()) {
-    if (i > 0) await game.tap('Next')
-    await expect(game.heading(heading)).toBeVisible()
+for (const [i, heading] of STEPS.entries()) {
+  test(`step ${i + 1} plays to its end in 5 seconds and passes the automatic checks`, async ({
+    game,
+    page,
+  }) => {
+    await pressPlay(game)
+    for (const next of STEPS.slice(1, i + 1)) {
+      await game.tap('Next')
+      await expect(game.heading(next)).toBeVisible()
+    }
     // Let the whole step play, then see that nothing is still moving.
     await page.waitForTimeout(5000)
     const moving = await page.evaluate(
@@ -149,9 +151,9 @@ test('every step plays to its end in 5 seconds and passes the automatic checks',
       .analyze()
     const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))
     expect.soft(found, heading).toEqual([])
-  }
-  await expect(page.locator('.tutorial__crown')).toBeVisible()
-})
+    if (i === STEPS.length - 1) await expect(page.locator('.tutorial__crown')).toBeVisible()
+  })
+}
 
 test('with reduced motion, each step opens on its last picture', async ({ game, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
