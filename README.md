@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), which holds no films yet. The movie data and game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
+This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), and [the film loader](#load-the-films) fills it. The game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
 
 ## Tech stack
 
@@ -52,22 +52,38 @@ Then create the tables:
 npm run db:migrate
 ```
 
-The tables start empty. It's safe to run again, since it only applies migrations the database doesn't have yet. After changing `server/db/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
+The tables start empty; [Load the films](#load-the-films) fills them. It's safe to run again, since it only applies migrations the database doesn't have yet. After changing `server/db/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
+
+## Load the films
+
+The loader in `server/seed/` asks TMDB for the most-voted films of each year from 1980 to 2025, works out the All Genres and Horror shortlists, and saves them with each film's title, year, director, poster path, genres and budget. The rules (how many films, the vote floor, the years, the tracks) are in `server/seed/rules.ts`.
+
+**Hosted database:** on GitHub, open Actions, then "Load films", then "Run workflow" on `main`. It needs two repository secrets:
+
+- `TMDB_KEY`: TMDB's API Read Access Token. The workflow passes it to the loader as `TMDB_TOKEN`.
+- `NUXT_DATABASE_URL`: the hosted database's connection string.
+
+**Local database:** set both names in `.env`, then run `npm run films:load`.
+
+Either way it ends with a report of every list and any Horror years left out for having fewer than 5 films. It's safe to run again: films are updated in place, and films or lists that no longer qualify are removed. If anything fails, the database stays as it was. TMDB's terms limit stored data to 6 months, so it has to be run again at least that often.
+
+A pull request that changes the loader also runs it twice against a throwaway database, to check it with real TMDB data.
 
 ## Scripts
 
-| Command               | What it does                                         |
-| --------------------- | ---------------------------------------------------- |
-| `npm run dev`         | Start the dev server with hot reload                 |
-| `npm run build`       | Build for production                                 |
-| `npm run preview`     | Serve the production build locally                   |
-| `npm run lint`        | Check code with ESLint (`lint:fix` to auto-fix)      |
-| `npm run format`      | Format files with Prettier (`format:check` to check) |
-| `npm run typecheck`   | Type-check the app and server                        |
-| `npm test`            | Run unit tests once (`test:watch` to keep watching)  |
-| `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot         |
-| `npm run db:generate` | Generate a migration from `server/db/schema.ts`      |
-| `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)         |
+| Command               | What it does                                             |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Start the dev server with hot reload                     |
+| `npm run build`       | Build for production                                     |
+| `npm run preview`     | Serve the production build locally                       |
+| `npm run lint`        | Check code with ESLint (`lint:fix` to auto-fix)          |
+| `npm run format`      | Format files with Prettier (`format:check` to check)     |
+| `npm run typecheck`   | Type-check the app and server                            |
+| `npm test`            | Run unit tests once (`test:watch` to keep watching)      |
+| `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot             |
+| `npm run db:generate` | Generate a migration from `server/db/schema.ts`          |
+| `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)             |
+| `npm run films:load`  | Load the films (needs `NUXT_DATABASE_URL`, `TMDB_TOKEN`) |
 
 ## Checks on pull requests
 
@@ -104,6 +120,7 @@ Dependabot alerts are also on in the repo settings, so GitHub flags new advisori
 app/            Vue pages and components (the game UI)
 server/api/     API routes, one file per endpoint
 server/db/      Drizzle schema (see docs/data-model.md)
+server/seed/    The film loader (see Load the films)
 drizzle/        Database migrations generated from the schema
 shared/utils/   Plain TypeScript used by both the app and the server
 docs/           Design notes, such as the data model and design tokens
@@ -116,11 +133,12 @@ public/         Static files served as-is
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
-| Name                | Used for                                         |
-| ------------------- | ------------------------------------------------ |
-| `NUXT_DATABASE_URL` | Postgres connection string, used by `db:migrate` |
+| Name                | Used for                                                          |
+| ------------------- | ----------------------------------------------------------------- |
+| `NUXT_DATABASE_URL` | Postgres connection string, used by `db:migrate` and `films:load` |
+| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                |
 
-The hosted database's connection string belongs in Vercel's environment variables, never in the repo.
+The hosted database's connection string belongs in Vercel's environment variables and the repository's GitHub Actions secrets, never in the code.
 
 ## Design tokens
 
