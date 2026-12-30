@@ -169,6 +169,33 @@ defineProps<{
   }
 }
 
+/* Zoomed in, or a phone on its side: buttons that stay put would hide most of the screen. */
+@media (max-height: 480px) {
+  .game-actions {
+    position: static;
+  }
+}
+
+/* The narrowest screens, such as a laptop zoomed to 400%: words wrap in place of running off. */
+@media (max-width: 359px) {
+  .game-shell__name {
+    font-size: 1.375rem;
+  }
+
+  .game-shell__status,
+  .game-actions .game-button {
+    white-space: normal;
+  }
+
+  .game-shell__status {
+    text-wrap: balance;
+  }
+
+  .game-actions .game-button {
+    line-height: 1.2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-shell__fill {
     transition: none;

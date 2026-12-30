@@ -15,7 +15,12 @@ withDefaults(
 </script>
 
 <template>
-  <component :is="tag" class="year-sign" :class="{ 'year-sign--wide': wide }">
+  <component
+    :is="tag"
+    :tabindex="tag === 'h1' ? -1 : undefined"
+    class="year-sign"
+    :class="{ 'year-sign--wide': wide }"
+  >
     <svg class="year-sign__bulbs" aria-hidden="true"><rect width="100%" height="100%" /></svg>
     <span class="year-sign__panel">
       <span class="year-sign__caption">{{ caption }}</span>{{ ' ' }}

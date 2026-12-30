@@ -50,20 +50,31 @@ useHead({
 // A double tap must not count as two moves.
 const taps = createTapGuard()
 
+/** What the last move did. The next screen's heading passes it on to screen readers. */
+const news = ref('')
+
 function keep(film: Film, from: DOMRect) {
   if (!run.value || !taps.accept()) return
   pickedFrom.value = from
   covered.value = false
   run.value = keepFilm(run.value, film)
+  const by = film.director ? `, directed by ${film.director}` : ''
+  news.value = `${film.title}${by}. Budget: ${formatBudget(film.budgetUsd)}.`
 }
 function skip() {
-  if (run.value && taps.accept()) run.value = skipYear(run.value)
+  if (!run.value || !taps.accept()) return
+  news.value = `${year.value} skipped.`
+  run.value = skipYear(run.value)
 }
 function drop() {
-  if (run.value && taps.accept()) run.value = dropYear(run.value)
+  if (!run.value || !taps.accept()) return
+  news.value = `${year.value} left out.`
+  run.value = dropYear(run.value)
 }
 function undo() {
-  if (run.value && taps.accept()) run.value = undoYear(run.value)
+  if (!run.value || !taps.accept() || !undoable.value) return
+  news.value = `${undoable.value.year} ${undoable.value.move} undone.`
+  run.value = undoYear(run.value)
 }
 function endReveal() {
   if (!run.value) return
@@ -93,6 +104,7 @@ function skipReveal() {
       :taken="revealed"
       :undoable="undoable"
       :left-out="leftOut"
+      :news="news"
       @keep="keep"
       @skip="skip"
       @drop="drop"
@@ -104,6 +116,7 @@ function skipReveal() {
       :run="screen"
       :active="!revealed"
       :taps="taps"
+      :news="news"
       @update="run = $event"
       @restart="navigateTo('/')"
       @see-run="navigateTo('/your-run')"
@@ -120,24 +133,7 @@ function skipReveal() {
         @skip="skipReveal"
       />
     </Transition>
-    <p class="play__news" aria-live="polite">
-      <template v-if="revealed">
-        You kept {{ revealed.title
-        }}<template v-if="revealed.director">, directed by {{ revealed.director }}</template
-        >. Budget: {{ formatBudget(revealed.budgetUsd) }}.
-      </template>
-    </p>
+    <!-- Short, because the next year cuts it off. The director and budget come with that year's heading. -->
+    <p class="sr-only" aria-live="polite">{{ revealed ? `You kept ${revealed.title}.` : '' }}</p>
   </GameShell>
 </template>
-
-<style>
-/* For screen readers only. */
-.play__news {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-</style>

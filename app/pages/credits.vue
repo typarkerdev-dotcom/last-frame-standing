@@ -2,11 +2,15 @@
 import { CC_BY_SA_4_URL, TMDB_URL, WIKIPEDIA_CREDIT, WIKIPEDIA_URL } from '#shared/utils/credits'
 
 useHead({ title: 'Credits · Last Frame Standing' })
+
+// The footer's link outlives the screen it was on, so move from it to this one.
+const arrived = import.meta.client && !useNuxtApp().isHydrating
+useScreenFocus(useTemplateRef<HTMLElement>('page'), () => arrived)
 </script>
 
 <template>
-  <main class="shell">
-    <h1>Credits</h1>
+  <main ref="page" class="shell">
+    <h1 tabindex="-1">Credits</h1>
 
     <section>
       <h2>Movie data</h2>

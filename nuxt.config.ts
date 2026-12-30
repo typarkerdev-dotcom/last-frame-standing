@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       // Start the Latin font files early, since every page uses both.
       link: [
         {

@@ -3,7 +3,12 @@ import type { Decade } from '#shared/utils/finals'
 import type { Film } from '#shared/utils/run'
 
 // All of one decade's keepers. A tap on a poster makes that film the decade winner.
-const props = defineProps<{ decade: Decade; active: boolean; accept: () => boolean }>()
+const props = defineProps<{
+  decade: Decade
+  active: boolean
+  accept: () => boolean
+  news: string
+}>()
 const emit = defineEmits<{ pick: [film: Film] }>()
 
 const { lit, light } = useLitPick((film) => emit('pick', film))
@@ -24,6 +29,7 @@ const count = computed(() => props.decade.keepers.length)
       caption="Decade final"
       outcome="to make it the winner"
       :active="active"
+      :news="news"
     />
     <div class="decade__posters" role="group" :aria-label="`Your films from the ${name}`">
       <button

@@ -4,7 +4,7 @@ import type { Run } from '#shared/utils/run'
 
 // A look at every decade's winner before the gauntlet, with a note on any decade
 // that had no pick to make.
-const props = defineProps<{ run: Run; active: boolean }>()
+const props = defineProps<{ run: Run; active: boolean; news: string }>()
 
 const winners = computed(() => decadeWinners(props.run))
 const count = computed(() => props.run.keepers.length)
@@ -35,8 +35,9 @@ const notes = computed(() => {
       :prompt="prompt"
       wide
       :active="active"
+      :news="news"
     />
-    <ul class="winners__list">
+    <ul class="winners__list" role="list">
       <li
         v-for="({ decade, film }, i) in winners"
         :key="decade"

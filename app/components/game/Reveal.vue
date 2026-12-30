@@ -35,6 +35,8 @@ onMounted(() => {
 onUnmounted(() => timers.forEach(clearTimeout))
 
 function onKey(event: KeyboardEvent) {
+  // Space must not scroll the page behind this, nor Tab wander off into it.
+  if ([' ', 'Tab'].includes(event.key)) event.preventDefault()
   if (['Enter', ' ', 'Escape'].includes(event.key) && !event.repeat) emit('skip')
 }
 onMounted(() => window.addEventListener('keydown', onKey))

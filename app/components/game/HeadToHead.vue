@@ -12,6 +12,7 @@ const props = defineProps<{
   crowned?: Film
   active: boolean
   accept: () => boolean
+  news: string
 }>()
 const emit = defineEmits<{
   pick: [film: Film]
@@ -47,6 +48,7 @@ function pick(film: Film, event: MouseEvent) {
       outcome="to crown it"
       wide
       :active="active"
+      :news="news"
     />
     <GameFinalsHeader
       v-else
@@ -57,6 +59,7 @@ function pick(film: Film, event: MouseEvent) {
       outcome="to send it on"
       wide
       :active="active"
+      :news="news"
     />
     <div class="match__films" role="group" aria-label="Pick one of two films">
       <template v-for="(film, i) in stage.films" :key="film.id">
@@ -98,8 +101,9 @@ function pick(film: Film, event: MouseEvent) {
 }
 
 .match__films {
-  /* Two across, and short enough to fit under the header. */
-  --card: min(160px, (100vw - 72px) / 2, (100svh - 330px) / 1.5);
+  /* Two across, and short enough to fit under the header, but never too small to see when
+     zoomed in. */
+  --card: max(112px, min(160px, (100vw - 72px) / 2, (100svh - 330px) / 1.5));
 
   display: flex;
   align-items: flex-start;
@@ -110,7 +114,7 @@ function pick(film: Film, event: MouseEvent) {
 /* The final's headline takes two lines on a phone. */
 @media (max-width: 899px) {
   .match--final .match__films {
-    --card: min(160px, (100vw - 72px) / 2, (100svh - 372px) / 1.5);
+    --card: max(112px, min(160px, (100vw - 72px) / 2, (100svh - 372px) / 1.5));
   }
 }
 
@@ -133,6 +137,14 @@ function pick(film: Film, event: MouseEvent) {
   color: var(--lfs-color-text-brass);
   white-space: nowrap;
   text-transform: none;
+}
+
+/* Narrow posters, where "2001 · 2000s winner" would run into the film beside it. */
+@media (max-width: 359px), (max-width: 899px) and (max-height: 645px) {
+  .match--final .match__year {
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
 }
 
 .match__year .game-icon {

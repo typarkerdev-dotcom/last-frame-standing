@@ -16,35 +16,38 @@ const props = defineProps<{
   wide?: boolean
   /** Whether this screen is in play, not waiting behind a reveal. */
   active: boolean
+  /** What the last move did, for screen readers. */
+  news?: string
 }>()
 
-// Tell screen readers and keyboards that a new screen has started.
-const header = useTemplateRef<HTMLElement>('header')
-function announce() {
-  if (props.active) header.value?.focus({ preventScroll: true })
-}
-onMounted(announce)
-watch(() => props.active, announce, { flush: 'post' })
+useScreenFocus(useTemplateRef<HTMLElement>('header'), () => props.active)
+const id = useId()
+const describedBy = `${id}-news ${id}-eyebrow ${id}-prompt`
 </script>
 
 <template>
-  <header
-    ref="header"
-    class="finals-header"
-    :class="{ 'finals-header--sign-only': !heading }"
-    tabindex="-1"
-  >
+  <header ref="header" class="finals-header" :class="{ 'finals-header--sign-only': !heading }">
     <GameYearSign
       v-if="sign"
       class="finals-header__sign"
       :tag="heading ? 'p' : 'h1'"
+      :aria-describedby="heading ? undefined : describedBy"
       :text="sign"
       :caption="caption"
       :wide="wide"
     />
-    <p v-if="eyebrow" class="finals-header__eyebrow lfs-text-label-eyebrow">{{ eyebrow }}</p>
-    <h1 v-if="heading" class="finals-header__heading">{{ heading }}</h1>
-    <p class="finals-header__prompt" :class="{ 'finals-header__prompt--action': outcome }">
+    <p v-if="eyebrow" :id="`${id}-eyebrow`" class="finals-header__eyebrow lfs-text-label-eyebrow">
+      {{ eyebrow }}
+    </p>
+    <h1 v-if="heading" class="finals-header__heading" tabindex="-1" :aria-describedby="describedBy">
+      {{ heading }}
+    </h1>
+    <p :id="`${id}-news`" class="sr-only">{{ news }}</p>
+    <p
+      :id="`${id}-prompt`"
+      class="finals-header__prompt"
+      :class="{ 'finals-header__prompt--action': outcome }"
+    >
       <template v-if="outcome"> <GameTapOrClick /> a poster {{ outcome }} </template>
       <template v-else>{{ prompt }}</template>
     </p>
@@ -59,11 +62,6 @@ watch(() => props.active, announce, { flush: 'post' })
   align-items: center;
   gap: var(--lfs-space-1);
   text-align: center;
-}
-
-.finals-header:focus {
-  outline: none;
-  box-shadow: none;
 }
 
 .finals-header__eyebrow,

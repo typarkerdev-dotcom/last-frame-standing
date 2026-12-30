@@ -13,22 +13,18 @@ useHead({ title: () => `${heading.value} · Last Frame Standing` })
 const run = useRun()
 const saved = ref(false)
 
-// Tell screen readers and keyboards that a new screen has started.
-const top = useTemplateRef<HTMLElement>('top')
-onMounted(() => {
-  saved.value = canContinue(run.value)
-  top.value?.focus({ preventScroll: true })
-})
+onMounted(() => (saved.value = canContinue(run.value)))
+useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
 
 <template>
   <div>
     <GameShell>
       <main class="game-message">
-        <header ref="top" class="oops" tabindex="-1">
+        <header ref="top" class="oops">
           <GameYearSign tag="p" caption="Not showing" :text="notFound ? '404' : 'Oops'" />
-          <h1 class="oops__heading">{{ heading }}</h1>
-          <p class="oops__line">
+          <h1 class="oops__heading" tabindex="-1" aria-describedby="oops-line">{{ heading }}</h1>
+          <p id="oops-line" class="oops__line">
             {{
               notFound
                 ? "There's nothing at this address. The link may be old or mistyped."
@@ -51,11 +47,6 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: var(--lfs-space-3);
-}
-
-.oops:focus {
-  outline: none;
-  box-shadow: none;
 }
 
 .oops__heading,
