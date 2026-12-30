@@ -2,28 +2,57 @@
 import { CARD_POSTER_SIZES, posterSources } from '#shared/utils/posters'
 import type { Film } from '#shared/utils/run'
 
-// The moment after a pick: the kept film's poster, director and budget take over the whole
-// screen, then the game moves on by itself.
-const props = defineProps<{ film: Film }>()
-const emit = defineEmits<{ done: [] }>()
+// The moment after a pick. The kept film's poster leaves its place on the pick
+// screen and grows until it takes over, its director and budget come up under it,
+// and then the game moves on by itself.
+const props = defineProps<{ film: Film; from: DOMRect }>()
+const emit = defineEmits<{
+  /** The pick screen is fully hidden, so the next year can load behind this. */
+  covered: []
+  done: []
+}>()
 
-const SHOW_MS = 1500
+const GROW_MS = 600
+/** From the tap until the next year starts to show. */
+const SHOW_MS = 1900
 
 const poster = computed(() => props.film.posterPath && posterSources(props.film.posterPath))
 const failed = ref(false)
 
-let timer: ReturnType<typeof setTimeout>
+const frame = useTemplateRef<HTMLElement>('frame')
+const timers: ReturnType<typeof setTimeout>[] = []
 onMounted(() => {
-  timer = setTimeout(() => emit('done'), SHOW_MS)
+  grow(frame.value!)
+  timers.push(
+    setTimeout(() => emit('covered'), GROW_MS + 50),
+    setTimeout(() => emit('done'), SHOW_MS),
+  )
 })
-onUnmounted(() => clearTimeout(timer))
+onUnmounted(() => timers.forEach(clearTimeout))
+
+/** Starts the poster at the size and place of the one that was picked. */
+function grow(el: HTMLElement) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const to = el.getBoundingClientRect()
+  const { from } = props
+  const x = from.x + from.width / 2 - (to.x + to.width / 2)
+  const y = from.y + from.height / 2 - (to.y + to.height / 2)
+  el.animate(
+    [
+      { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` },
+      { transform: 'none' },
+    ],
+    { duration: GROW_MS, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' },
+  )
+}
 </script>
 
 <template>
   <!-- Screen readers hear the pick from the page's live region, which outlasts this. -->
   <div class="reveal" aria-hidden="true">
+    <div class="reveal__backdrop" />
     <div class="reveal__show">
-      <div class="reveal__poster">
+      <div ref="frame" class="reveal__poster">
         <template v-if="poster && !failed">
           <!-- The picked card's own image, already downloaded, shows until the sharp one loads. -->
           <img
@@ -38,6 +67,7 @@ onUnmounted(() => clearTimeout(timer))
             :srcset="poster.srcset"
             sizes="(min-width: 900px) 520px, 90vw"
             alt=""
+            decoding="async"
           />
         </template>
         <span v-else class="reveal__title lfs-text-heading-h2">{{ film.title }}</span>
@@ -55,10 +85,17 @@ onUnmounted(() => clearTimeout(timer))
   z-index: 10;
   display: flex;
   overflow: hidden;
+}
+
+.reveal__backdrop {
+  position: absolute;
+  inset: 0;
   background: var(--lfs-color-bg-canvas);
+  animation: reveal-fade 500ms ease-in-out backwards;
 }
 
 .reveal__show {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,6 +106,7 @@ onUnmounted(() => clearTimeout(timer))
 /* As big as the screen allows, with room under it for the director and ticket. */
 .reveal__poster {
   position: relative;
+  z-index: 1;
   display: flex;
   height: min(100vh - 188px, (100vw - 40px) * 1.5);
   height: min(100svh - 188px, (100vw - 40px) * 1.5);
@@ -123,29 +161,58 @@ onUnmounted(() => clearTimeout(timer))
   }
 }
 
-.reveal-enter-active .reveal__show {
+/* The words come up as the poster settles. */
+.reveal__director,
+.reveal .ticket-stub {
+  animation: reveal-rise 400ms cubic-bezier(0.2, 0, 0.2, 1) 350ms backwards;
+}
+
+.reveal .ticket-stub {
+  animation-delay: 430ms;
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* Then it all fades into the next year. */
+.reveal-leave-active,
+.reveal-leave-active .reveal__show {
   transition:
-    scale 250ms cubic-bezier(0.2, 0.9, 0.3, 1.1),
-    opacity 120ms ease-out;
-}
-
-.reveal-enter-from .reveal__show {
-  opacity: 0;
-  scale: 0.5;
-}
-
-.reveal-leave-active {
-  transition: opacity 200ms ease-in;
+    opacity 400ms ease-in-out,
+    transform 400ms ease-in-out;
 }
 
 .reveal-leave-to {
   opacity: 0;
 }
 
+.reveal-leave-to .reveal__show {
+  transform: scale(1.04);
+}
+
+/* With reduced motion, everything only fades. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal-enter-active .reveal__show,
-  .reveal-leave-active {
-    transition: none;
+  .reveal__show {
+    animation: reveal-fade 300ms ease-in-out backwards;
+  }
+
+  .reveal__director,
+  .reveal .ticket-stub {
+    animation: none;
+  }
+
+  .reveal-leave-to .reveal__show {
+    transform: none;
   }
 }
 </style>

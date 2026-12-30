@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {
   currentYear,
-  followingYear,
   keepFilm,
   leaveReveal,
   skipYear,
   undoableFilm,
   undoPick,
   type Film,
+  type Run,
 } from '#shared/utils/run'
 import { formatBudget } from '#shared/utils/budget'
 import { createTapGuard } from '#shared/utils/tap-guard'
@@ -20,19 +20,25 @@ definePageMeta({
 })
 
 const run = useRun()
-const year = computed(() => (run.value ? currentYear(run.value) : 0))
-const yearNumber = computed(() => (run.value ? run.value.yearIndex + 1 : 0))
-const yearCount = computed(() => run.value?.years.length ?? 1)
-const finished = computed(() => run.value?.step === 'finished')
-const lastKept = computed(() => run.value?.keepers.at(-1))
-const revealed = computed(() => (run.value?.step === 'kept' ? lastKept.value : undefined))
-// During a reveal the next year is already there behind it, loading its films.
-const pickYear = computed(() => {
-  if (!run.value || finished.value) return null
-  return revealed.value ? followingYear(run.value) : year.value
+const revealed = computed(() => (run.value?.step === 'kept' ? run.value.keepers.at(-1) : undefined))
+/** Where the picked poster was on the screen. */
+const pickedFrom = shallowRef<DOMRect>()
+/** Whether the reveal hides the whole screen yet. */
+const covered = ref(false)
+
+// The screen behind the reveal: the year just picked from until the reveal covers
+// it, then what comes next, so its films load early. Otherwise it's just the run.
+const screen = computed<Run | null>(() => {
+  if (!run.value || !revealed.value) return run.value
+  if (covered.value) return leaveReveal(run.value)
+  return { ...run.value, step: 'pick', keepers: run.value.keepers.slice(0, -1) }
 })
-const undoable = computed(() => run.value && undoableFilm(run.value))
-const keptCount = computed(() => run.value?.keepers.length ?? 0)
+const year = computed(() => (screen.value ? currentYear(screen.value) : 0))
+const yearNumber = computed(() => (screen.value ? screen.value.yearIndex + 1 : 0))
+const yearCount = computed(() => screen.value?.years.length ?? 1)
+const finished = computed(() => screen.value?.step === 'finished')
+const undoable = computed(() => screen.value && undoableFilm(screen.value))
+const keptCount = computed(() => screen.value?.keepers.length ?? 0)
 
 useHead({
   title: () => `${finished.value ? 'Run finished' : year.value} · Last Frame Standing`,
@@ -41,8 +47,11 @@ useHead({
 // A double tap must not count as two moves.
 const taps = createTapGuard()
 
-function keep(film: Film) {
-  if (run.value && taps.accept()) run.value = keepFilm(run.value, film)
+function keep(film: Film, from: DOMRect) {
+  if (!run.value || !taps.accept()) return
+  pickedFrom.value = from
+  covered.value = false
+  run.value = keepFilm(run.value, film)
 }
 function skip() {
   if (run.value && taps.accept()) run.value = skipYear(run.value)
@@ -68,18 +77,19 @@ function startOver() {
     :progress="yearNumber / yearCount"
   >
     <GamePickScreen
-      v-if="pickYear"
-      :key="pickYear"
+      v-if="!finished"
+      :key="year"
       :track="run.track.slug"
-      :year="pickYear"
+      :year="year"
       :active="!revealed"
+      :taken="revealed"
       :undoable="undoable"
       @keep="keep"
       @skip="skip"
       @undo="undo"
     />
     <!-- Decade finals and the gauntlet (SCRUM-61) take over from here. -->
-    <main v-else-if="finished" class="game-message">
+    <main v-else class="game-message" :inert="!!revealed">
       <h1>That's every year</h1>
       <p>You kept {{ keptCount }} {{ keptCount === 1 ? 'film' : 'films' }}.</p>
       <GameButton @click="startOver">Start a new run</GameButton>
@@ -89,7 +99,14 @@ function startOver() {
     </main>
 
     <Transition name="reveal">
-      <GameReveal v-if="revealed" :key="revealed.id" :film="revealed" @done="endReveal" />
+      <GameReveal
+        v-if="revealed && pickedFrom"
+        :key="revealed.id"
+        :film="revealed"
+        :from="pickedFrom"
+        @covered="covered = true"
+        @done="endReveal"
+      />
     </Transition>
     <p class="play__news" aria-live="polite">
       <template v-if="revealed">

@@ -8,10 +8,22 @@ const props = defineProps<{
   track: string
   year: number
   active: boolean
+  /** The film the reveal is showing, if it came from this year. */
+  taken?: Film
   /** The last pick, while it can still be taken back. */
   undoable: Film | null
 }>()
-const emit = defineEmits<{ keep: [film: Film]; skip: []; undo: [] }>()
+const emit = defineEmits<{
+  /** `from` is where the poster is on the screen, so the reveal can start there. */
+  keep: [film: Film, from: DOMRect]
+  skip: []
+  undo: []
+}>()
+
+function keep(film: Film, event: MouseEvent) {
+  const poster = (event.currentTarget as HTMLElement).querySelector('.poster-card__case')!
+  emit('keep', film, poster.getBoundingClientRect())
+}
 
 const films = ref<Film[]>([])
 
@@ -58,9 +70,9 @@ watch(() => props.active, announce, { flush: 'post' })
           :key="film.id"
           type="button"
           class="pick__film"
-          @click="emit('keep', film)"
+          @click="keep(film, $event)"
         >
-          <GamePosterCard :film="film" />
+          <GamePosterCard :film="film" :taken="film.id === taken?.id" />
         </button>
         <template v-if="films.length === 0">
           <GamePosterCard v-for="n in 6" :key="n" class="pick__empty" aria-hidden="true" />
