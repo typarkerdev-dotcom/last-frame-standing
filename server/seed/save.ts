@@ -27,7 +27,7 @@ function toRow(movie: TmdbMovie) {
 
 /**
  * Makes the database match `data`: updates what's there, adds what's new, and
- * removes lists and films that no longer qualify (TMDB's terms don't let us
+ * removes genres, lists and films that no longer qualify (TMDB's terms don't let us
  * keep data we've stopped refreshing). It all happens in one transaction, so a
  * failure leaves the old lists in place.
  */
@@ -42,6 +42,7 @@ export async function saveShortlists<T extends PgQueryResultHKT>(
         name,
         slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         isTrack: rules.genreTracks.includes(id),
+        updatedAt: new Date(),
       }
       await tx
         .insert(genres)
@@ -94,5 +95,11 @@ export async function saveShortlists<T extends PgQueryResultHKT>(
 
     await tx.delete(shortlists).where(notInArray(shortlists.id, savedListIds))
     await tx.delete(movies).where(notInArray(movies.id, savedMovieIds))
+    await tx.delete(genres).where(
+      notInArray(
+        genres.id,
+        genreList.map((genre) => genre.id),
+      ),
+    )
   })
 }

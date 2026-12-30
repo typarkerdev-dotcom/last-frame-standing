@@ -17,7 +17,10 @@ export const TMDB_URL = 'https://www.themoviedb.org/'
  */
 export const TMDB_LOGO_PATH = '/tmdb-logo.svg'
 
-/** Site-wide Wikipedia line for the credits page. */
+/**
+ * Site-wide Wikipedia line for the credits page. Not shown yet: the game has no
+ * movie facts until SCRUM-47, and the page must not credit facts that aren't there.
+ */
 export const WIKIPEDIA_CREDIT =
   'Movie facts are adapted from Wikipedia articles and are available under the Creative Commons Attribution-ShareAlike 4.0 License. Each fact links to its source article.'
 

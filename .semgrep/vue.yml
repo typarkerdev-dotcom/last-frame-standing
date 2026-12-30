@@ -1,0 +1,12 @@
+# Our own rules, on top of the public rulesets in .github/workflows/security.yml.
+rules:
+  - id: vue-raw-html
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Raw HTML skips Vue's escaping, so text from the database or the address bar
+      could run as code. Use {{ }} or a component instead.
+    pattern-regex: \s(v-html|(:|\.|v-bind:)innerHTML)\s*=
+    paths:
+      include:
+        - '*.vue'

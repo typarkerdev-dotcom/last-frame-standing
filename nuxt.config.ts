@@ -1,3 +1,5 @@
+import { apiPolicy, securityHeaders } from './server/utils/security-headers'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -13,6 +15,9 @@ export default defineNuxtConfig({
     baseURL: process.env.VERCEL ? '/last-frame-standing/' : '/',
   },
   routeRules: {
+    // Pages get their Content Security Policy in server/plugins/page-policy.ts.
+    '/**': { headers: securityHeaders },
+    '/api/**': { headers: { 'content-security-policy': apiPolicy } },
     // The run is saved in the browser, so the server can't draw these pages.
     '/play': { ssr: false },
     '/your-run': { ssr: false },
@@ -20,5 +25,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Server-only. Set NUXT_DATABASE_URL in .env (see .env.example).
     databaseUrl: '',
+    // How many pages and API answers one address can ask for. NUXT_REQUESTS_PER_MINUTE changes it.
+    requestsPerMinute: 300,
   },
 })

@@ -17,9 +17,12 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "tokens": "vitest run test/unit/design-tokens.test.ts --update",
+    "test:built": "vitest run --config vitest.built.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "films:load": "node --env-file-if-exists=.env server/seed/load-films.ts"
+    "films:load": "node --env-file-if-exists=.env server/seed/load-films.ts",
+    "films:delete-old": "node --env-file-if-exists=.env server/seed/delete-old-films.ts",
+    "films:delete-all": "node --env-file-if-exists=.env server/seed/delete-all-films.ts"
   },
   "dependencies": {
     "@ark-ui/vue": "^5.40.3",

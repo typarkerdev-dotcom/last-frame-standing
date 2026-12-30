@@ -48,6 +48,7 @@ export const movies = pgTable(
      * unknown budget; the seed stores that as empty, and a check stops 0.
      */
     budgetUsd: bigint('budget_usd', { mode: 'number' }),
+    /** When this row was last fetched from TMDB. See server/seed/retention.ts. */
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -66,9 +67,14 @@ export const genres = pgTable('genres', {
   /** URL-safe name, e.g. "horror". */
   slug: text('slug').notNull().unique(),
   isTrack: boolean('is_track').notNull().default(false),
+  /** When this row was last fetched from TMDB. */
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-/** Every TMDB genre each movie has. TMDB marks no main genre, so all of them count. */
+/**
+ * Every TMDB genre each movie has. TMDB marks no main genre, so all of them
+ * count. Fetched with the movie, so `movies.updatedAt` gives these rows' age.
+ */
 export const movieGenres = pgTable(
   'movie_genres',
   {
@@ -100,6 +106,7 @@ export const shortlists = pgTable(
     genreId: integer('genre_id').references(() => genres.id, { onDelete: 'cascade' }),
     /** Which version of the shortlist rules built this list, e.g. "2026-12-22". */
     rulesVersion: text('rules_version').notNull(),
+    /** When this list and its places were last fetched from TMDB. */
     builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
