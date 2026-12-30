@@ -13,7 +13,7 @@ import type { TapGuard } from '#shared/utils/tap-guard'
 // and its recap. Which one shows comes from the run. Until it's `active`, it
 // loads behind the last year's reveal, out of reach.
 const props = defineProps<{ run: Run; active: boolean; taps: TapGuard }>()
-const emit = defineEmits<{ update: [run: Run]; restart: [] }>()
+const emit = defineEmits<{ update: [run: Run]; restart: []; seeRun: [] }>()
 
 const stage = computed(() => finalsStage(props.run))
 /** New for every screen, so each one starts fresh and moves in. */
@@ -119,11 +119,10 @@ watch(screenKey, () => window.scrollTo(0, 0))
       >
         {{ run.keepers.length === 1 ? 'Crown your film' : 'Start the gauntlet' }}
       </GameButton>
-      <!-- "See your run" goes here once the end-of-run screen is built (SCRUM-66). -->
-      <GameButton
-        v-if="stage.name === 'champion' || stage.name === 'nothing-kept'"
-        @click="accept() && emit('restart')"
-      >
+      <GameButton v-if="stage.name === 'champion'" @click="accept() && emit('seeRun')">
+        See your run
+      </GameButton>
+      <GameButton v-if="stage.name === 'nothing-kept'" @click="accept() && emit('restart')">
         Start a new run
       </GameButton>
     </div>
