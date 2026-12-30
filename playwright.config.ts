@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
+/** The same build, served under a path the way tylerparkerdev.com does (portfolio-path.spec.ts). */
+const PORTFOLIO_PORT = 4273
 const inCi = Boolean(process.env.CI)
 
 // The browser tests, in test/e2e. They play the real built game, with made-up
@@ -22,11 +24,22 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
-    command: 'npm run build && node test/e2e/server.ts',
-    env: { PORT: String(PORT) },
-    url: `http://127.0.0.1:${PORT}/api/tracks`,
-    timeout: 180_000,
-    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
-  },
+  // Playwright waits for each server before it starts the next, so the second one
+  // can use the first one's build.
+  webServer: [
+    {
+      command: 'npm run build && node test/e2e/server.ts',
+      env: { PORT: String(PORT) },
+      url: `http://127.0.0.1:${PORT}/api/tracks`,
+      timeout: 180_000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    },
+    {
+      command: 'node test/e2e/server.ts',
+      env: { PORT: String(PORTFOLIO_PORT), NUXT_APP_BASE_URL: '/last-frame-standing/' },
+      url: `http://127.0.0.1:${PORTFOLIO_PORT}/last-frame-standing/api/tracks`,
+      timeout: 60_000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    },
+  ],
 })
