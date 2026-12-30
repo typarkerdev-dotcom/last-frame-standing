@@ -1,7 +1,8 @@
 // Drizzle schema for Last Frame Standing.
 //
-// First slice: the tables the All Genres and Horror shortlists need. A seed
-// script fills them from TMDB ahead of time; players only read them.
+// The film tables hold what the All Genres and Horror shortlists need. A seed
+// script fills them from TMDB ahead of time; players only read them. Playing
+// adds only to `playCounts`.
 // Facts and their Wikipedia credits come in a later pull request.
 // See docs/data-model.md for the diagram and the reasoning.
 // Drizzle docs: https://orm.drizzle.team/docs/sql-schema-declaration
@@ -21,6 +22,7 @@ import {
   timestamp,
   unique,
 } from 'drizzle-orm/pg-core'
+import type { Signal } from '../../shared/utils/signals.ts'
 
 /**
  * One film. TMDB's id is unique, so re-running the seed updates a row
@@ -134,6 +136,32 @@ export const shortlistMovies = pgTable(
     unique('shortlist_movies_rank_unique').on(t.shortlistId, t.rank),
     index('shortlist_movies_movie_idx').on(t.movieId),
     check('shortlist_movies_rank_check', sql`${t.rank} between 1 and 6`),
+  ],
+)
+
+/**
+ * How often each thing happened in the game, per day. Only totals: no row for a
+ * player, a visit or a run. See shared/utils/signals.ts for the signals.
+ */
+export const playCounts = pgTable(
+  'play_counts',
+  {
+    /** The day in Tyler's time zone, not the player's. */
+    day: date('day', { mode: 'string' })
+      .notNull()
+      .default(sql`(now() at time zone 'America/Los_Angeles')::date`),
+    signal: text('signal').$type<Signal>().notNull(),
+    /** The skipped shortlist's track slug and year. Empty for every other signal. */
+    track: text('track'),
+    year: smallint('year'),
+    count: integer('count').notNull(),
+  },
+  (t) => [
+    // One row per day and thing counted, so a new count adds to it.
+    unique('play_counts_day_signal_track_year_unique')
+      .on(t.day, t.signal, t.track, t.year)
+      .nullsNotDistinct(),
+    check('play_counts_count_check', sql`${t.count} > 0`),
   ],
 )
 

@@ -20,7 +20,10 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** `from` is where the poster is on the screen, so the reveal can start there. */
   keep: [film: Film, from: DOMRect]
-  skip: []
+  /** This year's films are on the screen. */
+  shown: []
+  /** `seen` is false when the films didn't load, which says nothing about the list. */
+  skip: [seen: boolean]
   undo: []
   /** This year's shortlist is gone, so carry on without the year. */
   drop: []
@@ -45,7 +48,9 @@ const missing = computed(() => status.value === 'error' && error.value?.statusCo
 watch(
   data,
   (list) => {
-    if (list) films.value = shuffle(list.films)
+    if (!list) return
+    films.value = shuffle(list.films)
+    emit('shown')
   },
   { immediate: true },
 )
@@ -127,7 +132,7 @@ async function retry() {
         v-else
         :variant="status === 'error' ? 'secondary' : 'primary'"
         :disabled="status === 'pending'"
-        @click="emit('skip')"
+        @click="emit('skip', status === 'success')"
       >
         Skip this year
       </GameButton>

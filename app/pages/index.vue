@@ -115,17 +115,15 @@ async function play() {
             <div class="start__field" role="radiogroup" aria-labelledby="track-label">
               <p id="track-label" class="start__label lfs-text-label-small">Genre track</p>
               <div class="start__chips">
-                <label v-for="t in tracks" :key="t.slug" class="chip lfs-text-label-small">
-                  <input
-                    v-model="trackSlug"
-                    class="start__radio"
-                    type="radio"
-                    name="track"
-                    :value="t.slug"
-                  />
-                  <GameIcon v-if="t.slug === trackSlug" name="check" />
+                <GameChip
+                  v-for="t in tracks"
+                  :key="t.slug"
+                  v-model="trackSlug"
+                  name="track"
+                  :value="t.slug"
+                >
                   {{ t.name }}
-                </label>
+                </GameChip>
               </div>
             </div>
 
@@ -237,7 +235,7 @@ async function play() {
   gap: var(--lfs-space-2);
 }
 
-/* Covers its chip or card, unseen, so clicks and the keyboard work as usual. */
+/* Covers its card, unseen, so clicks and the keyboard work as usual. */
 .start__radio {
   position: absolute;
   inset: 0;
@@ -248,31 +246,6 @@ async function play() {
   cursor: pointer;
 }
 
-.chip {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--lfs-space-2);
-  height: 40px;
-  padding: 0 calc(var(--lfs-space-4) - var(--lfs-border-thick));
-  border: var(--lfs-border-thick) solid var(--lfs-color-border-default);
-  border-radius: var(--lfs-radius-full);
-  color: var(--lfs-color-text-secondary);
-}
-
-.chip:has(:checked) {
-  border-color: var(--lfs-color-border-brass);
-  background: var(--lfs-color-bg-velvet-deep);
-  color: var(--lfs-color-text-primary);
-}
-
-.chip .game-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--lfs-color-text-brass);
-}
-
-.chip:has(:focus-visible),
 .mode:has(:focus-visible) {
   outline: var(--lfs-border-thick) solid transparent;
   box-shadow: var(--lfs-shadow-glow-focus);

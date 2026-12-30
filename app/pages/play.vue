@@ -12,6 +12,7 @@ import {
   type Run,
 } from '#shared/utils/run'
 import { formatBudget } from '#shared/utils/budget'
+import { markCounted } from '#shared/utils/signals'
 import { placeOf } from '#shared/utils/place'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
@@ -50,6 +51,13 @@ useHead({
 // A double tap must not count as two moves.
 const taps = createTapGuard()
 
+/** A run counts as started once it has films to pick from. */
+function countStart() {
+  if (!run.value || run.value.counted?.includes('run-started')) return
+  countPlay({ signal: 'run-started' })
+  run.value = markCounted(run.value, ['run-started'])
+}
+
 /** What the last move did. The next screen's heading passes it on to screen readers. */
 const news = ref('')
 
@@ -61,8 +69,9 @@ function keep(film: Film, from: DOMRect) {
   const by = film.director ? `, directed by ${film.director}` : ''
   news.value = `${film.title}${by}. Budget: ${formatBudget(film.budgetUsd)}.`
 }
-function skip() {
+function skip(seen: boolean) {
   if (!run.value || !taps.accept()) return
+  if (seen) countPlay({ signal: 'year-skipped', track: run.value.track.slug, year: year.value })
   news.value = `${year.value} skipped.`
   run.value = skipYear(run.value)
 }
@@ -105,6 +114,7 @@ function skipReveal() {
       :undoable="undoable"
       :left-out="leftOut"
       :news="news"
+      @shown="countStart"
       @keep="keep"
       @skip="skip"
       @drop="drop"

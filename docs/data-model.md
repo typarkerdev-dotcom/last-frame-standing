@@ -1,6 +1,6 @@
 # Data model
 
-This first slice holds only what the All Genres and Horror shortlists need. A seed script fills it from TMDB ahead of time, and players only read it. Each year's shortlist is cached at the edge, so the database is read only when the cache is cold.
+The database holds what the All Genres and Horror shortlists need, plus anonymous [play counts](#play-counts). A seed script fills the film tables from TMDB ahead of time, and players only read those. Each year's shortlist is cached at the edge, so the database is read only when the cache is cold.
 
 The schema lives in [`server/db/schema.ts`](../server/db/schema.ts). The migration that creates these tables is in [`drizzle/`](../drizzle).
 
@@ -46,6 +46,13 @@ erDiagram
         text rules_version
         timestamptz built_at "last fetched"
     }
+    play_counts {
+        date day "unique with signal, track and year"
+        text signal
+        text track "only for skips"
+        smallint year "only for skips"
+        int count
+    }
     shortlist_movies {
         int shortlist_id PK, FK
         int movie_id PK, FK
@@ -64,6 +71,7 @@ GitHub draws this diagram on the page. For the case study's Build section it can
 | `movie_genres`     | Every genre each film has                   | TMDB marks no main genre, so a film counts in every genre it lists.                    |
 | `shortlists`       | The films offered for one year on one track | One list per year and track. An empty `genre_id` is All Genres.                        |
 | `shortlist_movies` | The films on a shortlist                    | `rank` is the stored order, 1 to 6. The pick screen shuffles them for display.         |
+| `play_counts`      | Daily totals of what happens in the game    | See [Play counts](#play-counts).                                                       |
 
 ## How it follows the shortlist rules
 
@@ -85,6 +93,14 @@ A later table that holds TMDB data needs a fetched date too, and a place in `ser
 ## Runs and brackets
 
 Runs aren't in the database. There are no accounts in v1, so a run lives in the player's browser (for 150 days at most): the `Run` type in [`shared/utils/run.ts`](../shared/utils/run.ts), with its bracket (the draw order and each match's winner) in the `Finals` type in [`shared/utils/finals.ts`](../shared/utils/finals.ts). Byes and rounds are worked out from the draw, so they aren't stored.
+
+## Play counts
+
+`play_counts` is the one table players add to. It has one row per day and thing counted, such as "3 runs started on December 30", with no row for a player, a visit or a run. The signals are in [`shared/utils/signals.ts`](../shared/utils/signals.ts), and "Play numbers" in the [README](../README.md) says what each one means.
+
+- `day` is the day in Pacific time.
+- `track` and `year` are filled only for a skipped year. The track is a slug, not a link to `genres`, so the counts outlive the film data.
+- It holds no TMDB data, so the film refresh and "Delete all films" leave it alone.
 
 ## Budgets
 

@@ -32,7 +32,10 @@ const data = (overrides: Partial<SeedData> = {}): SeedData => ({
   ...overrides,
 })
 
-const tables = Object.values(schema).filter((value) => isTable(value))
+/** Every table that holds film data. A new table counts as one until it's left out here. */
+const tables = Object.values(schema)
+  .filter((value) => isTable(value))
+  .filter((table) => table !== schema.playCounts)
 
 let db: ReturnType<typeof drizzle<typeof schema>>
 beforeEach(async () => {
@@ -105,11 +108,13 @@ describe('describeCleanup', () => {
 })
 
 describe('deleteAllFilms', () => {
-  it('empties every table in the schema', async () => {
+  it('empties every film table and keeps the play counts', async () => {
     await saveShortlists(db, genreList, data())
+    await db.insert(schema.playCounts).values({ signal: 'run-started', count: 3 })
     expect(await counts()).toEqual(full)
     await deleteAllFilms(db)
     expect(await counts()).toEqual(empty)
+    expect(await db.$count(schema.playCounts)).toBe(1)
   })
 
   it('never gives an old film id to another film', async () => {
