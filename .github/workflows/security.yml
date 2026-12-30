@@ -65,3 +65,41 @@ jobs:
       # --redact keeps any secret it finds out of the log.
       - name: Scan code and git history
         run: ./gitleaks git . --redact --verbose --no-banner
+
+  code-scan:
+    name: Code scan (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SEMGREP_VERSION: 1.190.0
+      SEMGREP_SEND_METRICS: 'off'
+      # Public rulesets, then our own Vue rule. The rulesets update themselves, so
+      # the weekly run can find something new in code that hasn't changed.
+      SEMGREP_RULES: >-
+        p/typescript p/javascript p/nodejs p/xss p/sql-injection p/owasp-top-ten
+        p/github-actions .semgrep/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Only the script below needs these, to read .vue files the way Vue does.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Semgrep
+        run: pipx install "semgrep==${SEMGREP_VERSION}"
+
+      - name: Copy the scripts out of the Vue components
+        run: node .github/scripts/extract-vue-scripts.mjs app vue-scripts
+
+      # Everything is printed, whatever its severity. --strict fails the step if a
+      # ruleset can't be loaded, so a broken scan can't pass as a clean one.
+      - name: Scan and list every finding
+        run: semgrep scan --strict .
+
+      - name: Fail on high-severity findings
+        run: semgrep scan --strict --severity ERROR --error .
