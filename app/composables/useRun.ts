@@ -1,7 +1,7 @@
 import type { Run } from '#shared/utils/run'
 
 /**
- * The run being played, or null before Play. It lives in memory, so a refresh
- * ends it. Saving it in the browser is SCRUM-39.
+ * The run being played, or null before Play. plugins/keep-run.client.ts saves it,
+ * so it outlasts a refresh.
  */
 export const useRun = () => useState<Run | null>('run', () => null)

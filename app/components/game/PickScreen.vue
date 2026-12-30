@@ -51,7 +51,7 @@ watch(() => props.active, announce, { flush: 'post' })
 
 <template>
   <main class="pick" :inert="!active">
-    <GameYearSign ref="sign" class="pick__sign" :year="year" tabindex="-1" />
+    <GameYearSign ref="sign" class="pick__sign" :text="year" tabindex="-1" />
 
     <div v-if="status === 'error'" class="game-message">
       <p role="alert">The films for {{ year }} didn't load.</p>

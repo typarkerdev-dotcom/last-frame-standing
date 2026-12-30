@@ -73,6 +73,10 @@ The rules are in backlog item LFS-38.
 - **Ranking and eligibility:** `vote_count`, `vote_average`, `runtime_minutes` and `poster_path` are stored, so the seed can apply the rules and they can be checked later.
 - **Rules version:** each list records the rules version that built it, so a rules change can be spotted and rebuilt.
 
+## Runs and brackets
+
+Runs aren't in the database. There are no accounts in v1, so a run lives in the player's browser: the `Run` type in [`shared/utils/run.ts`](../shared/utils/run.ts), with its bracket (the draw order and each match's winner) in the `Finals` type in [`shared/utils/finals.ts`](../shared/utils/finals.ts). Byes and rounds are worked out from the draw, so they aren't stored.
+
 ## Budgets
 
 TMDB reports an unknown budget as `0`. The seed stores it as empty instead, and a database check stops `0` or a negative amount from being saved. The app shows "Budget not reported" when it's empty. Amounts are whole US dollars as reported, not adjusted for inflation.

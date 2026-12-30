@@ -4,8 +4,9 @@ import type { Film } from '#shared/utils/run'
 
 // The moment after a pick. The kept film's poster leaves its place on the pick
 // screen and grows until it takes over, its director and budget come up under it,
-// and then the game moves on by itself, or sooner on a click.
-const props = defineProps<{ film: Film; from: DOMRect }>()
+// and then the game moves on by itself, or sooner on a click. It also crowns the
+// gauntlet's `champion`, named in place of the budget, for a little longer.
+const props = defineProps<{ film: Film; from: DOMRect; champion?: boolean }>()
 const emit = defineEmits<{
   /** The pick screen is fully hidden, so the next year can load behind this. */
   covered: []
@@ -17,6 +18,7 @@ const emit = defineEmits<{
 const GROW_MS = 600
 /** From the tap until the next year starts to show. */
 const SHOW_MS = 1900
+const CHAMPION_SHOW_MS = 2800
 
 const poster = computed(() => props.film.posterPath && posterSources(props.film.posterPath))
 const failed = ref(false)
@@ -27,7 +29,7 @@ onMounted(() => {
   grow(frame.value!)
   timers.push(
     setTimeout(() => emit('covered'), GROW_MS + 50),
-    setTimeout(() => emit('done'), SHOW_MS),
+    setTimeout(() => emit('done'), props.champion ? CHAMPION_SHOW_MS : SHOW_MS),
   )
 })
 onUnmounted(() => timers.forEach(clearTimeout))
@@ -87,8 +89,14 @@ function grow(el: HTMLElement) {
         <span v-else class="reveal__title lfs-text-heading-h2">{{ film.title }}</span>
         <span class="reveal__glint" />
       </div>
-      <p v-if="film.director" class="reveal__director">Directed by {{ film.director }}</p>
-      <GameTicketStub :budget-usd="film.budgetUsd" />
+      <template v-if="champion">
+        <p class="reveal__crown lfs-text-heading-h1">Last frame standing</p>
+        <p class="reveal__director">{{ film.title }}</p>
+      </template>
+      <template v-else>
+        <p v-if="film.director" class="reveal__director">Directed by {{ film.director }}</p>
+        <GameTicketStub :budget-usd="film.budgetUsd" />
+      </template>
     </div>
   </div>
 </template>
@@ -247,7 +255,18 @@ function grow(el: HTMLElement) {
   }
 }
 
+.reveal__crown {
+  margin: 10px 0 0;
+  color: var(--lfs-color-text-brass-light);
+  text-align: center;
+}
+
+.reveal__crown + .reveal__director {
+  margin-top: 0;
+}
+
 /* The words come up as the poster settles. */
+.reveal__crown,
 .reveal__director,
 .reveal .ticket-stub {
   animation: reveal-rise 400ms cubic-bezier(0.2, 0, 0.2, 1) 350ms backwards;
@@ -314,6 +333,7 @@ function grow(el: HTMLElement) {
     animation: reveal-fade 300ms ease-in-out backwards;
   }
 
+  .reveal__crown,
   .reveal__director,
   .reveal .ticket-stub,
   .reveal__bulbs,

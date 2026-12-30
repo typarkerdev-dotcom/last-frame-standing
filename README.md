@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-You can start a run and play it through: the start sheet picks a genre track and a start year, and the pick screen keeps one film a year or skips it. The full after-pick reveal, the decade finals and saving a run across a refresh come next.
+You can start a run and play it through: the start sheet picks a genre track and a start year, and the pick screen keeps one film a year or skips it. Then each decade gets a winner, and the gauntlet, a random head-to-head bracket of every film kept, crowns one. The end-of-run screen comes next.
 
 The database holds the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), and [the film loader](#load-the-films) fills it. The tables are described in [docs/data-model.md](docs/data-model.md).
 
@@ -58,12 +58,16 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 
 ## The game screens
 
-| Path    | Screen                                                                                                                      |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `/`     | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.                            |
-| `/play` | The run: pick screen, a short reveal of the film just kept, and a closing screen. Without a run, it goes back to the start. |
+| Path    | Screen                                                                                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`     | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.                                                            |
+| `/play` | The run: pick screen, a short reveal of the film just kept, then the decade finals, the gauntlet and its bracket. Without a run, it goes back to the start. |
 
-The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year loads behind it (a click moves on early), and Undo takes the pick back. The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
+The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year loads behind it (a click moves on early), and Undo takes the pick back.
+
+After the last year, `shared/utils/finals.ts` takes over. It stores only the decade winners, the bracket's random draw and each match's winner, and works out the rest: which screen is next, the byes that fill round 1, and the bracket recap. The run is saved in the browser tab (`app/plugins/keep-run.client.ts`), so a refresh keeps your place and the same draw.
+
+The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
 
 ## Load the films
 
