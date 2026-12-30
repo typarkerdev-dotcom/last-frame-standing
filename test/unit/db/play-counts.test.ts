@@ -1,13 +1,11 @@
-import { PGlite } from '@electric-sql/pglite'
 import { sql } from 'drizzle-orm'
-import { drizzle } from 'drizzle-orm/pglite'
-import { migrate } from 'drizzle-orm/pglite/migrator'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeAll, beforeEach, expect, it } from 'vitest'
 import { addPlayCounts, readNumbers } from '../../../server/db/play-counts'
 import * as schema from '../../../server/db/schema'
 import { saveShortlists } from '../../../server/seed/save'
 import type { PlayCount } from '../../../shared/utils/signals'
 import { film } from '../seed/fake-tmdb'
+import { createDb, emptyDb, type Db } from '../fresh-db'
 
 const drama = { id: 18, name: 'Drama' }
 const horror = { id: 27, name: 'Horror' }
@@ -17,11 +15,11 @@ const skip = (year: number, track = 'horror'): PlayCount => ({
   year,
 })
 
-let db: ReturnType<typeof drizzle<typeof schema>>
-beforeEach(async () => {
-  db = drizzle(new PGlite(), { schema })
-  await migrate(db, { migrationsFolder: './drizzle' })
+let db: Db
+beforeAll(async () => {
+  db = await createDb()
 })
+beforeEach(() => emptyDb(db))
 
 const loadFilms = () =>
   saveShortlists(db, [drama, horror], {

@@ -10,8 +10,8 @@ const inCi = Boolean(process.env.CI)
 export default defineConfig({
   testDir: 'test/e2e',
   fullyParallel: true,
-  // The tests mostly wait on the game's own pauses, so they can share a core.
-  workers: 4,
+  // The tests mostly wait on the game's own pauses, so several can share a core.
+  workers: 8,
   timeout: 60_000,
   forbidOnly: inCi,
   retries: inCi ? 1 : 0,

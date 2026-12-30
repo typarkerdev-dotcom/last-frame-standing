@@ -167,7 +167,7 @@ Every pull request runs the CI workflow in `.github/workflows/ci.yml` on GitHub 
 
 If any step fails, the pull request shows a red X on the "Lint, type check and unit tests" check, and the log names the failing step. Run the same four commands locally to reproduce it before pushing. The workflow also runs on `main` after each merge.
 
-A second job, "Browser tests", runs `npm run test:e2e` at the same time. When it fails, the run's page on GitHub has a `browser-test-report` download with a step-by-step trace of each failed test.
+A second job, "Browser tests", runs `npm run test:e2e` at the same time, on one machine for the desktop size and another for the phone size. When one fails, the run's page on GitHub has a `browser-test-report-desktop` or `browser-test-report-phone` download with a step-by-step trace of each failed test.
 
 ## Where it's hosted
 
@@ -188,7 +188,7 @@ npm run test:e2e
 
 `accessibility.spec.ts` scans every screen with [axe](https://github.com/dequelabs/axe-core), plays a run by keyboard alone, and checks reduced motion and 400% zoom. [docs/accessibility.md](docs/accessibility.md) has what the first check of the game found.
 
-They need no database or keys. `test/e2e/server.ts` starts the game on a throwaway in-memory Postgres (PGlite), filled with the made-up films in `test/e2e/films.ts`. Posters are a stand-in image, and a test fails if the page asks any other site for something, so nothing calls TMDB. `test/e2e/game.ts` has the shared moves, such as `game.keep('Harbor 1992')`; it waits half a second before each tap, because the game ignores faster ones.
+They need no database or keys. `test/e2e/server.ts` starts the game on a throwaway in-memory Postgres (PGlite), filled with the made-up films in `test/e2e/films.ts`. Posters are a stand-in image, and a test fails if the page asks any other site for something, so nothing calls TMDB. `test/e2e/game.ts` has the shared moves, such as `game.keep('Harbor 1992')`; it waits half a second before each tap, because the game ignores faster ones. Eight tests run at once, since they mostly wait, and each of the eight counts as its own visitor to the game's request limit.
 
 ## Security scans
 

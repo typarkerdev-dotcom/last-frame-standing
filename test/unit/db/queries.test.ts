@@ -1,20 +1,16 @@
-import { PGlite } from '@electric-sql/pglite'
-import { drizzle } from 'drizzle-orm/pglite'
-import { migrate } from 'drizzle-orm/pglite/migrator'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { findShortlist, listTracks } from '../../../server/db/queries'
-import * as schema from '../../../server/db/schema'
 import { saveShortlists } from '../../../server/seed/save'
 import { film } from '../seed/fake-tmdb'
+import { createDb, type Db } from '../fresh-db'
 
 const drama = { id: 18, name: 'Drama' }
 const horror = { id: 27, name: 'Horror' }
 
 // A real Postgres, in memory, filled by the film loader's own save step.
-let db: ReturnType<typeof drizzle<typeof schema>>
+let db: Db
 beforeAll(async () => {
-  db = drizzle(new PGlite(), { schema })
-  await migrate(db, { migrationsFolder: './drizzle' })
+  db = await createDb()
 })
 
 describe('with no films loaded', () => {
