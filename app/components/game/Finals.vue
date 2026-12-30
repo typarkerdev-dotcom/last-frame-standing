@@ -6,7 +6,7 @@ import {
   startGauntlet,
   undoInFinals,
 } from '#shared/utils/finals'
-import type { Film, Run } from '#shared/utils/run'
+import { undoableYear, type Film, type Run } from '#shared/utils/run'
 import type { TapGuard } from '#shared/utils/tap-guard'
 
 // Everything after the last year: the decade finals, their winners, the gauntlet
@@ -33,7 +33,8 @@ const decadesWon = computed(
 const undone = computed(() => undoInFinals(props.run))
 const undoLabel = computed(() => {
   // Before the first decade final, Undo goes back to the last year.
-  if (undone.value?.step === 'pick') return `Undo ${props.run.keepers.at(-1)!.year} pick`
+  const last = undone.value?.step === 'pick' && undoableYear(props.run)
+  if (last) return `Undo ${last.year} ${last.move}`
   return stage.value.name === 'champion' ? 'Undo final pick' : 'Undo last pick'
 })
 function undo() {

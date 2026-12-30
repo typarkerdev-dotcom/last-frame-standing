@@ -75,23 +75,29 @@ export function currentYear(run: Run): number {
   return run.years[run.yearIndex]!
 }
 
-/** The film kept on the year just before this screen, which Undo takes back, or null. */
-export function undoableFilm(run: Run): Film | null {
-  if (run.step === 'kept') return null
-  const lastYear = run.step === 'finished' ? currentYear(run) : run.years[run.yearIndex - 1]
-  const film = run.keepers.at(-1)
-  return film && film.year === lastYear ? film : null
+/** The year Undo goes back to, and whether it takes back a pick or a skip. */
+export interface UndoableYear {
+  year: number
+  move: 'pick' | 'skip'
 }
 
-/** Takes back the last pick and returns to its year. */
-export function undoPick(run: Run): Run {
-  const film = undoableFilm(run)
-  if (!film) return run
+/** The year just before this screen, or null on the first year and during a reveal. */
+export function undoableYear(run: Run): UndoableYear | null {
+  if (run.step === 'kept') return null
+  const year = run.step === 'finished' ? currentYear(run) : run.years[run.yearIndex - 1]
+  if (year === undefined) return null
+  return { year, move: run.keepers.at(-1)?.year === year ? 'pick' : 'skip' }
+}
+
+/** Goes back to the year before this screen, without the film kept from it, if any. */
+export function undoYear(run: Run): Run {
+  const last = undoableYear(run)
+  if (!last) return run
   return {
     ...run,
-    yearIndex: run.years.indexOf(film.year),
+    yearIndex: run.years.indexOf(last.year),
     step: 'pick',
-    keepers: run.keepers.slice(0, -1),
+    keepers: last.move === 'pick' ? run.keepers.slice(0, -1) : run.keepers,
   }
 }
 

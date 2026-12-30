@@ -2,7 +2,7 @@
 // random head-to-head bracket of every film kept, until one is left. Only the
 // player's choices and the draw are stored. Everything else is worked out from
 // them, so Undo just drops the last choice.
-import { shuffle, undoableFilm, undoPick, type Film, type Run } from './run.ts'
+import { shuffle, undoableYear, undoYear, type Film, type Run } from './run.ts'
 
 /** What a run stores once its years are done. Films are stored by id. */
 export interface Finals {
@@ -183,7 +183,7 @@ export function startGauntlet(run: Run, random?: () => number): Run {
 }
 
 /**
- * The run without its last pick, or null when there's none to take back. The draw
+ * The run without its last pick (or skipped year), or null when there's none to take back. The draw
  * stays once it's made, so nobody can redraw for an easier bracket.
  */
 export function undoInFinals(run: Run): Run | null {
@@ -195,5 +195,5 @@ export function undoInFinals(run: Run): Run | null {
   if (finals.decadeWinners.length > 0) {
     return { ...run, finals: { ...finals, decadeWinners: finals.decadeWinners.slice(0, -1) } }
   }
-  return undoableFilm(run) && undoPick(run)
+  return undoableYear(run) && undoYear(run)
 }

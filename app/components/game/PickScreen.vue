@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shuffle, type Film, type Shortlist } from '#shared/utils/run'
+import { shuffle, type Film, type Shortlist, type UndoableYear } from '#shared/utils/run'
 
 // One year of a run. The parent gives it a new key each year, so every year
 // starts fresh: only this year's films, in a new order. Until it's `active`, it
@@ -10,8 +10,8 @@ const props = defineProps<{
   active: boolean
   /** The film the reveal is showing, if it came from this year. */
   taken?: Film
-  /** The last pick, while it can still be taken back. */
-  undoable: Film | null
+  /** The year before this one, picked or skipped, which Undo goes back to. */
+  undoable: UndoableYear | null
 }>()
 const emit = defineEmits<{
   /** `from` is where the poster is on the screen, so the reveal can start there. */
@@ -87,7 +87,7 @@ watch(() => props.active, announce, { flush: 'post' })
 
     <div class="pick__actions game-actions">
       <GameButton v-if="undoable" variant="secondary" @click="emit('undo')">
-        Undo {{ undoable.year }} pick
+        Undo {{ undoable.year }} {{ undoable.move }}
       </GameButton>
       <GameButton :disabled="status === 'pending'" @click="emit('skip')">
         Skip this year

@@ -4,8 +4,8 @@ import {
   keepFilm,
   leaveReveal,
   skipYear,
-  undoableFilm,
-  undoPick,
+  undoableYear,
+  undoYear,
   type Film,
   type Run,
 } from '#shared/utils/run'
@@ -36,7 +36,7 @@ const screen = computed<Run | null>(() => {
 })
 const year = computed(() => (screen.value ? currentYear(screen.value) : 0))
 const finished = computed(() => screen.value?.step === 'finished')
-const undoable = computed(() => screen.value && undoableFilm(screen.value))
+const undoable = computed(() => screen.value && undoableYear(screen.value))
 
 /** What the bar says about how far along the run is, and how full its strip is. */
 const place = computed((): { status: string; progress: number } => {
@@ -83,7 +83,7 @@ function skip() {
   if (run.value && taps.accept()) run.value = skipYear(run.value)
 }
 function undo() {
-  if (run.value && taps.accept()) run.value = undoPick(run.value)
+  if (run.value && taps.accept()) run.value = undoYear(run.value)
 }
 function endReveal() {
   if (!run.value) return
