@@ -57,7 +57,49 @@ test('leaving it early brings it back, because no run began', async ({ game, pag
   await pressPlay(game)
 })
 
-test('How to play shows it again and goes back to the choices made', async ({ game, page }) => {
+test('a player already in a run can open it from the top bar and lose nothing', async ({
+  game,
+  page,
+}) => {
+  await pressPlay(game)
+  await game.tap('Skip tutorial')
+  await game.onYear(1993)
+  await game.skip()
+  await game.onYear(2001)
+  const titles = () => page.locator('.pick__film .poster-card__title').allTextContents()
+  await expect(page.locator('.pick__film')).toHaveCount(5)
+  const before = await titles()
+  const saved = () => page.evaluate(() => localStorage.getItem('last-frame-standing:run'))
+  const run = await saved()
+
+  const help = page.getByRole('button', { name: 'How to play' })
+  await help.click()
+  await expect(game.heading(STEPS[0])).toBeFocused()
+  await game.tap('Next')
+  await game.tap('Next')
+  await page.waitForTimeout(550)
+  // Skip this year is right under Done.
+  await page.getByRole('button', { name: 'Done', exact: true }).dblclick()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await game.onYear(2001)
+  expect(await titles()).toEqual(before)
+
+  await help.click()
+  await game.tap('Close')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.waitForTimeout(550)
+  await help.click()
+  await expect(game.heading(STEPS[0])).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(help).toBeFocused()
+  await game.onYear(2001)
+  expect(await saved()).toBe(run)
+  await game.skip()
+  await game.onYear(2010)
+})
+
+test('How to play goes back to the choices made on the start sheet', async ({ game, page }) => {
   await page.goto('/')
   await page.getByRole('radio', { name: 'Horror' }).check()
   await game.tap('How to play')
@@ -69,7 +111,7 @@ test('How to play shows it again and goes back to the choices made', async ({ ga
   await game.tap('Next')
   await game.tap('Next')
   await game.tap('Done')
-  await expect(game.heading('Set up your run')).toBeFocused()
+  await expect(game.heading('Set up your run')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Horror' })).toBeChecked()
 })
 

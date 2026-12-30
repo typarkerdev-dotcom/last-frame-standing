@@ -5,8 +5,8 @@ import { createTapGuard } from '#shared/utils/tap-guard'
 // through a small stage, then it holds still until the real player moves on, so
 // nobody has to read at the animation's pace. The words say it all without it.
 defineProps<{
-  /** What the last button says. */
-  doneLabel: string
+  /** Opened from the top bar, over the game, so its buttons lead back there. */
+  overGame?: boolean
 }>()
 const emit = defineEmits<{
   /** The player reached the end, or skipped the rest. */
@@ -41,11 +41,12 @@ function animate() {
 onMounted(animate)
 onUnmounted(stop)
 
+const screen = useTemplateRef<HTMLElement>('screen')
 // A player who had scrolled the start sheet still sees the step from its top.
-const toTop = () => window.scrollTo(0, 0)
+const toTop = () => (screen.value?.closest('dialog') ?? window).scrollTo(0, 0)
 onMounted(toTop)
 
-const focusHeading = useScreenFocus(useTemplateRef<HTMLElement>('screen'))
+const focusHeading = useScreenFocus(screen)
 async function show(next: number) {
   step.value = next
   animate()
@@ -95,7 +96,7 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
 </script>
 
 <template>
-  <GameShell status="How to play" :progress="(step + 1) / STEPS.length">
+  <GameShell no-help status="How to play" :progress="(step + 1) / STEPS.length">
     <main ref="screen" class="tutorial">
       <header class="tutorial__header">
         <p id="tutorial-step" class="tutorial__step lfs-text-label-eyebrow">
@@ -214,9 +215,13 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
 
       <div class="tutorial__actions game-actions">
         <GameButton v-if="last" variant="secondary" @click="again">Watch again</GameButton>
-        <GameButton v-else variant="secondary" @click="skip">Skip tutorial</GameButton>
+        <GameButton v-else variant="secondary" @click="skip">
+          {{ overGame ? 'Close' : 'Skip tutorial' }}
+        </GameButton>
         <GameButton @click="next">
-          {{ last ? doneLabel : 'Next' }}<GameIcon v-if="last" name="play" />
+          <template v-if="!last">Next</template>
+          <template v-else-if="overGame">Done</template>
+          <template v-else>Start your run<GameIcon name="play" /></template>
         </GameButton>
       </div>
     </main>
