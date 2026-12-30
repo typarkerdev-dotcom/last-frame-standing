@@ -45,9 +45,14 @@ jobs:
         run: npm test
 
   browser-tests:
-    name: Browser tests
+    name: Browser tests (${{ matrix.screen }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # One machine for each project in playwright.config.ts, at the same time.
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [desktop, phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -65,13 +70,15 @@ jobs:
       # Builds the game and plays it with made-up films in a throwaway
       # database, so it needs no secrets. See test/e2e.
       - name: Browser tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project="$SCREEN"
+        env:
+          SCREEN: ${{ matrix.screen }}
 
       # Has a trace of each failed test: every step, with screenshots.
       - name: Upload the report
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: browser-test-report
+          name: browser-test-report-${{ matrix.screen }}
           path: playwright-report
           retention-days: 7
