@@ -1,13 +1,9 @@
 <script setup lang="ts">
 // Figma's Button. Primary is brass and cut like a ticket, one per screen.
-// Quiet isn't in Figma: plain text, for a small way back such as Undo.
-withDefaults(
-  defineProps<{ variant?: 'primary' | 'secondary' | 'quiet'; type?: 'button' | 'submit' }>(),
-  {
-    variant: 'primary',
-    type: 'button',
-  },
-)
+withDefaults(defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 'submit' }>(), {
+  variant: 'primary',
+  type: 'button',
+})
 </script>
 
 <template>
@@ -94,16 +90,6 @@ withDefaults(
   border-color: var(--lfs-color-border-subtle);
   background: none;
   color: var(--lfs-color-text-disabled);
-}
-
-.game-button--quiet {
-  background: none;
-  color: var(--lfs-color-text-secondary);
-}
-
-.game-button--quiet:hover,
-.game-button--quiet:active {
-  color: var(--lfs-color-text-primary);
 }
 
 .game-button:disabled {

@@ -65,6 +65,10 @@ function endReveal() {
   // A tap meant for the reveal must not pick a film from the year behind it.
   taps.pause()
 }
+// Not right after the pick, or a double tap would never see the reveal.
+function skipReveal() {
+  if (revealed.value && taps.accept()) endReveal()
+}
 function startOver() {
   if (taps.accept()) return navigateTo('/')
 }
@@ -93,7 +97,7 @@ function startOver() {
       <h1>That's every year</h1>
       <p>You kept {{ keptCount }} {{ keptCount === 1 ? 'film' : 'films' }}.</p>
       <GameButton @click="startOver">Start a new run</GameButton>
-      <GameButton v-if="undoable" variant="quiet" @click="undo">
+      <GameButton v-if="undoable" variant="secondary" @click="undo">
         Undo {{ undoable.year }} pick
       </GameButton>
     </main>
@@ -106,6 +110,7 @@ function startOver() {
         :from="pickedFrom"
         @covered="covered = true"
         @done="endReveal"
+        @skip="skipReveal"
       />
     </Transition>
     <p class="play__news" aria-live="polite">

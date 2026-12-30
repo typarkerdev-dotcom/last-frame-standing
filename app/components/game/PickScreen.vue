@@ -81,10 +81,10 @@ watch(() => props.active, announce, { flush: 'post' })
     </template>
 
     <div class="pick__actions game-actions">
-      <GameButton v-if="undoable" variant="quiet" @click="emit('undo')">
+      <GameButton v-if="undoable" variant="secondary" @click="emit('undo')">
         Undo {{ undoable.year }} pick
       </GameButton>
-      <GameButton variant="secondary" :disabled="status === 'pending'" @click="emit('skip')">
+      <GameButton :disabled="status === 'pending'" @click="emit('skip')">
         Skip this year
       </GameButton>
     </div>
@@ -232,6 +232,24 @@ watch(() => props.active, announce, { flush: 'post' })
     max-width: none;
     margin-block: 0 auto;
     padding-block: var(--lfs-space-4) var(--lfs-space-2);
+  }
+}
+
+/* The buttons sit right under the posters, unless the window is too short to fit them. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .pick__posters {
+    margin-bottom: 0;
+  }
+
+  .pick__actions {
+    position: static;
+    margin-bottom: auto;
+    border-top: 0;
+  }
+
+  .pick__actions .game-button {
+    width: 280px;
+    height: 56px;
   }
 }
 
