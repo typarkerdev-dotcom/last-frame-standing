@@ -247,9 +247,9 @@ const failed = ref(false)
     transform: translateY(-6px) scale(1.04);
   }
 
-  /* The rest step back. */
+  /* The rest step back, but stay bright enough to read. */
   :has(> .film-button:hover) > .film-button:not(:hover) {
-    opacity: 0.6;
+    opacity: 0.75;
   }
 
   .film-button:hover .poster-card__case {

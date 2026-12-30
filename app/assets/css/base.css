@@ -13,6 +13,13 @@ html {
   color-scheme: dark;
 }
 
+/* A control reached by keyboard stops clear of the buttons stuck to the bottom of the screen. */
+@media (min-height: 481px) {
+  html:has(.game-actions) {
+    scroll-padding-bottom: 112px;
+  }
+}
+
 body {
   margin: 0;
   background: var(--lfs-color-bg-canvas);
@@ -66,11 +73,26 @@ a:hover {
   color: var(--lfs-color-text-brass-light);
 }
 
-/* Figma's Glow/Focus effect. The transparent outline still shows in Windows high contrast mode. */
+/* Figma's Glow/Focus effect: a dark gap, then a bright ring, so it shows on brass too. The transparent outline still shows in Windows high contrast mode. */
 :focus-visible {
   outline: var(--lfs-border-thick) solid transparent;
   box-shadow: var(--lfs-shadow-glow-focus);
   border-radius: var(--lfs-radius-xs);
+}
+
+/* A heading only gets focus from the game, to have a new screen read out. It isn't a control. */
+:is(h1, h2):focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 pre {

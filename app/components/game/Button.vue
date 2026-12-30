@@ -101,6 +101,13 @@ withDefaults(
   color: var(--lfs-color-text-disabled);
 }
 
+/* Windows high contrast mode drops the brass, so the edge is all that says it's a button. */
+@media (forced-colors: active) {
+  .game-button {
+    border: var(--lfs-border-thick) solid;
+  }
+}
+
 .game-button:disabled {
   cursor: default;
 }

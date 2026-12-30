@@ -5,7 +5,7 @@ import type { Film, Run } from '#shared/utils/run'
 // How the gauntlet played out, champion first. The rounds run backwards from the
 // final in the page, which suits a phone and a screen reader, and a wide screen
 // lays them out from left to right as a bracket.
-const props = defineProps<{ run: Run; champion: Film; active: boolean }>()
+const props = defineProps<{ run: Run; champion: Film; active: boolean; news: string }>()
 
 const rounds = computed(() => bracketOf(props.run))
 const byes = computed(() => rounds.value[0]?.matches.filter((match) => match.bye).length ?? 0)
@@ -34,6 +34,13 @@ const path = computed(() => {
 /** The rounds before the quarterfinals, which a phone hides until asked. */
 const earlyCount = computed(() => Math.max(0, rounds.value.length - 3))
 const showEarly = ref(false)
+const recap = useTemplateRef<HTMLElement>('recap')
+/** The button goes away, so the keyboard's place moves to the first round it showed. */
+async function showRounds() {
+  showEarly.value = true
+  await nextTick()
+  recap.value?.querySelector<HTMLElement>('.recap__round--early h2')?.focus()
+}
 const earlyLabel = computed(() => {
   if (earlyCount.value === 1) return 'Show round 1'
   return `Show rounds 1 ${earlyCount.value === 2 ? 'and' : 'to'} ${earlyCount.value}`
@@ -41,12 +48,13 @@ const earlyLabel = computed(() => {
 </script>
 
 <template>
-  <section class="recap">
+  <section ref="recap" class="recap">
     <GameFinalsHeader
       eyebrow="How the gauntlet played out"
       heading="THE GAUNTLET"
       :prompt="summary"
       :active="active"
+      :news="news"
     />
 
     <!-- An only keeper has no final to stand in. -->
@@ -65,13 +73,14 @@ const earlyLabel = computed(() => {
           'recap__round--shown': showEarly,
         }"
       >
-        <h2 class="recap__label lfs-text-label-marquee">{{ round.name }}</h2>
+        <h2 tabindex="-1" class="recap__label lfs-text-label-marquee">{{ round.name }}</h2>
         <div v-if="i === 0" class="recap__champion">
           <p class="recap__label lfs-text-label-marquee">Last frame standing</p>
           <GamePosterCard :film="champion" badge="Champion" credit />
           <p v-if="path" class="recap__path lfs-text-body-s">{{ path }}</p>
         </div>
-        <ol class="recap__matches">
+        <!-- Safari drops a list from the screen reader once its bullets are off, unless it says so. -->
+        <ol class="recap__matches" role="list">
           <li v-for="(match, m) in round.matches" :key="m" class="recap__slot">
             <div class="recap__match lfs-text-body-s">
               <p
@@ -85,7 +94,7 @@ const earlyLabel = computed(() => {
                 <span class="recap__year lfs-text-label-small">{{ film.year }}</span>
                 <span class="recap__title" :title="film.title">{{ film.title }}</span>
                 <template v-if="film === match.winner && !match.bye">
-                  <GameIcon name="check" /><span class="recap__won">won</span>
+                  <GameIcon name="check" /><span class="sr-only">won</span>
                 </template>
               </p>
               <p v-if="match.bye" class="recap__film">
@@ -102,7 +111,7 @@ const earlyLabel = computed(() => {
       v-if="earlyCount > 0 && !showEarly"
       type="button"
       class="recap__more lfs-text-label-button"
-      @click="showEarly = true"
+      @click="showRounds"
     >
       {{ earlyLabel }}<GameIcon name="chevron-down" />
     </button>
@@ -211,15 +220,6 @@ const earlyLabel = computed(() => {
 .recap__film .game-icon {
   width: 16px;
   height: 16px;
-}
-
-/* For screen readers only. */
-.recap__won {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .recap__more {

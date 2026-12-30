@@ -31,8 +31,21 @@ const lost = useRunLost()
 
 // The server can't see a saved run and draws the form, so the page must start out
 // the same in the browser.
-const ready = ref(import.meta.client && !useNuxtApp().isHydrating)
-onMounted(() => (ready.value = true))
+const arrived = import.meta.client && !useNuxtApp().isHydrating
+const ready = ref(arrived)
+onMounted(() => {
+  ready.value = true
+  // From another screen, not a fresh page load: that screen's button is gone.
+  if (arrived) focusHeading()
+})
+
+const heading = useTemplateRef<HTMLElement>('heading')
+const focusHeading = () => heading.value?.focus({ preventScroll: true })
+async function retry() {
+  await refresh()
+  await nextTick()
+  if (!error.value) focusHeading()
+}
 
 const startingOver = ref(false)
 const unfinished = computed(() =>
@@ -47,12 +60,11 @@ const gone = computed(
 
 // Play sits near where Start over was, so a double tap must not press both.
 let taps: TapGuard | undefined
-const heading = useTemplateRef<HTMLElement>('heading')
 async function startOver() {
   startingOver.value = true
   taps = createTapGuard()
   await nextTick()
-  heading.value?.focus({ preventScroll: true })
+  focusHeading()
 }
 
 async function play() {
@@ -82,7 +94,7 @@ async function play() {
       <p v-else role="alert">
         {{ error ? "The film list didn't load." : 'No films are loaded yet.' }}
       </p>
-      <GameButton variant="secondary" @click="refresh()">Try again</GameButton>
+      <GameButton variant="secondary" @click="retry">Try again</GameButton>
     </main>
 
     <main v-else class="start">
@@ -195,11 +207,6 @@ async function play() {
   color: var(--lfs-color-text-brass-light);
 }
 
-.start__title:focus {
-  outline: none;
-  box-shadow: none;
-}
-
 .start__choices {
   display: flex;
   flex-direction: column;
@@ -267,6 +274,7 @@ async function play() {
 
 .chip:has(:focus-visible),
 .mode:has(:focus-visible) {
+  outline: var(--lfs-border-thick) solid transparent;
   box-shadow: var(--lfs-shadow-glow-focus);
 }
 

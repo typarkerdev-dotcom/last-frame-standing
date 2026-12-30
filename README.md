@@ -135,6 +135,8 @@ npx playwright install chromium   # once
 npm run test:e2e
 ```
 
+`accessibility.spec.ts` scans every screen with [axe](https://github.com/dequelabs/axe-core), plays a run by keyboard alone, and checks reduced motion and 400% zoom. [docs/accessibility.md](docs/accessibility.md) has what the first check of the game found.
+
 They need no database or keys. `test/e2e/server.ts` starts the game on a throwaway in-memory Postgres (PGlite), filled with the made-up films in `test/e2e/films.ts`. Posters are a stand-in image, and a test fails if the page asks any other site for something, so nothing calls TMDB. `test/e2e/game.ts` has the shared moves, such as `game.keep('Harbor 1992')`; it waits half a second before each tap, because the game ignores faster ones.
 
 ## Security scans

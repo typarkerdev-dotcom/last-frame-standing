@@ -14,6 +14,8 @@ const props = defineProps<{
   undoable: UndoableYear | null
   /** What to say about the years the track passed over to get here. */
   leftOut: string | null
+  /** What the last move did, for screen readers. */
+  news: string
 }>()
 const emit = defineEmits<{
   /** `from` is where the poster is on the screen, so the reveal can start there. */
@@ -48,29 +50,35 @@ watch(
   { immediate: true },
 )
 
-// Tell screen readers and keyboards that a new year has started.
-const header = useTemplateRef<HTMLElement>('header')
-function announce() {
-  if (props.active) header.value?.focus({ preventScroll: true })
-}
-onMounted(announce)
-watch(() => props.active, announce, { flush: 'post' })
+const focusHeading = useScreenFocus(useTemplateRef<HTMLElement>('header'), () => props.active)
 
 // The button goes away while it loads, so the keyboard's place moves back to the top.
-function retry() {
-  announce()
+async function retry() {
   refresh()
+  await nextTick()
+  focusHeading()
 }
 </script>
 
 <template>
   <main class="pick" :inert="!active">
-    <header ref="header" class="pick__header" tabindex="-1">
+    <header ref="header" class="pick__header">
       <GameYearSign class="pick__sign" :tag="status === 'error' ? 'h1' : 'p'" :text="year" />
       <template v-if="status !== 'error'">
-        <h1 class="pick__heading">Pick your {{ year }} film</h1>
-        <p class="pick__line"><GameTapOrClick /> a poster to keep it, or skip the year.</p>
-        <p v-if="leftOut" class="pick__left-out lfs-text-body-s">{{ leftOut }}</p>
+        <h1
+          class="pick__heading"
+          tabindex="-1"
+          aria-describedby="pick-news pick-line pick-left-out"
+        >
+          Pick your {{ year }} film
+        </h1>
+        <p id="pick-news" class="sr-only">{{ news }}</p>
+        <p id="pick-line" class="pick__line">
+          <GameTapOrClick /> a poster to keep it, or skip the year.
+        </p>
+        <p v-if="leftOut" id="pick-left-out" class="pick__left-out lfs-text-body-s">
+          {{ leftOut }}
+        </p>
       </template>
     </header>
 
@@ -144,11 +152,6 @@ function retry() {
   gap: var(--lfs-space-1);
   padding: 0 var(--lfs-space-5);
   text-align: center;
-}
-
-.pick__header:focus {
-  outline: none;
-  box-shadow: none;
 }
 
 .pick__heading,
@@ -252,7 +255,11 @@ function retry() {
 
   /* No room for both lines, and by now the player knows how to pick. */
   .pick__line:has(+ .pick__left-out) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

@@ -12,18 +12,23 @@ const kept = computed(() => {
   if (length === 0) return 'No films kept yet'
   return length === 1 ? '1 film kept' : `${length} films kept`
 })
+useScreenFocus(useTemplateRef<HTMLElement>('screen'))
 /** The last few films, newest first. */
 const latest = computed(() => props.run.keepers.slice(-3).reverse())
 </script>
 
 <template>
-  <main class="start">
+  <main ref="screen" class="start">
     <div class="start__card">
       <div class="start__body">
         <div>
           <p class="start__eyebrow lfs-text-label-eyebrow">Welcome back</p>
-          <h1 class="start__heading">Continue your run?</h1>
-          <p class="start__lede">{{ run.track.name }} · {{ placeOf(run).status }} · {{ kept }}</p>
+          <h1 class="start__heading" tabindex="-1" aria-describedby="continue-where">
+            Continue your run?
+          </h1>
+          <p id="continue-where" class="start__lede">
+            {{ run.track.name }} · {{ placeOf(run).status }} · {{ kept }}
+          </p>
         </div>
         <div v-if="latest.length > 0" class="continue__films" role="group" aria-label="Kept last">
           <GamePosterCard v-for="film in latest" :key="film.id" :film="film" />

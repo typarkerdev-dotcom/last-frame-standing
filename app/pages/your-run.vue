@@ -36,9 +36,7 @@ const span =
 // Play again sits where See your run was, so a double tap must not press both.
 const taps = createTapGuard()
 
-// Tell screen readers and keyboards that a new screen has started.
-const top = useTemplateRef<HTMLElement>('top')
-onMounted(() => top.value?.focus({ preventScroll: true }))
+useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
 
 <template>
@@ -46,10 +44,12 @@ onMounted(() => top.value?.focus({ preventScroll: true }))
     <main class="wrap">
       <div class="wrap__body">
         <div class="wrap__lead">
-          <header ref="top" class="wrap__top" tabindex="-1">
+          <header ref="top" class="wrap__top">
             <p class="wrap__eyebrow lfs-text-label-eyebrow">Final curtain</p>
-            <h1 class="wrap__heading">That's a wrap</h1>
-            <p class="wrap__summary lfs-text-body-s">{{ summary }}</p>
+            <h1 class="wrap__heading" tabindex="-1" aria-describedby="wrap-summary">
+              That's a wrap
+            </h1>
+            <p id="wrap-summary" class="wrap__summary lfs-text-body-s">{{ summary }}</p>
           </header>
           <!-- The AI taste profile goes here later. What follows moves down to make room. -->
           <section v-if="champion" class="wrap__winner">
@@ -71,7 +71,7 @@ onMounted(() => top.value?.focus({ preventScroll: true }))
           <div class="wrap__decades">
             <section v-for="{ decade, years } in decades" :key="decade">
               <h3 class="wrap__label wrap__label--decade lfs-text-label-marquee">{{ decade }}s</h3>
-              <ol class="wrap__years">
+              <ol class="wrap__years" role="list">
                 <GameKeeperRow
                   v-for="{ year, film } in years"
                   :key="year"
@@ -118,11 +118,6 @@ onMounted(() => top.value?.focus({ preventScroll: true }))
   align-items: center;
   gap: var(--lfs-space-2);
   text-align: center;
-}
-
-.wrap__top:focus {
-  outline: none;
-  box-shadow: none;
 }
 
 .wrap__eyebrow,
