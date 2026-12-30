@@ -17,6 +17,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - '.github/scripts/report-refresh.mjs'
       - '.github/workflows/load-films.yml'
       - '.github/workflows/delete-films.yml'
       - 'drizzle/**'
@@ -38,9 +39,16 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: write # Only for the last step.
+      actions: write # Only for keeping the schedule on.
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Sentry emails when a refresh fails, takes too long, or never starts. See
+      # "Errors and alerts" in README.md.
+      - name: Tell Sentry the refresh started
+        run: node .github/scripts/report-refresh.mjs in_progress
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -77,6 +85,13 @@ jobs:
         run: gh workflow enable load-films.yml --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Tell Sentry how the refresh went
+        if: always()
+        run: node .github/scripts/report-refresh.mjs "$RESULT"
+        env:
+          RESULT: ${{ job.status == 'success' && 'ok' || 'error' }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
 
   try:
     name: Try the loader on a throwaway database

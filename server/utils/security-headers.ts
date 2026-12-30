@@ -15,10 +15,14 @@ export const apiPolicy = "default-src 'none'; frame-ancestors 'none'"
  * The Content Security Policy for a page. Scripts run only from our own files or with
  * this response's nonce. Styles allow inline ones, because Vue's `:style` needs them.
  *
+ * `reportsTo` is where the browser sends error reports (Sentry).
  * `vercelToolbar` adds what Vercel's comment toolbar loads; it's for previews only.
  * https://vercel.com/docs/vercel-toolbar/managing-toolbar#using-a-content-security-policy
  */
-export function pagePolicy(nonce: string, { vercelToolbar = false } = {}): string {
+export function pagePolicy(
+  nonce: string,
+  { reportsTo, vercelToolbar = false }: { reportsTo?: string; vercelToolbar?: boolean } = {},
+): string {
   const policy: Record<string, string[]> = {
     'default-src': ["'none'"],
     'script-src': ["'self'", `'nonce-${nonce}'`],
@@ -30,6 +34,7 @@ export function pagePolicy(nonce: string, { vercelToolbar = false } = {}): strin
     'form-action': ["'self'"],
     'frame-ancestors': ["'none'"],
   }
+  if (reportsTo) policy['connect-src']!.push(reportsTo)
   if (vercelToolbar) {
     const live = 'https://vercel.live'
     policy['script-src']!.push(live)

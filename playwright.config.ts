@@ -29,7 +29,8 @@ export default defineConfig({
   webServer: [
     {
       command: 'npm run build && node test/e2e/server.ts',
-      env: { PORT: String(PORT) },
+      // Nothing listens there: errors.spec.ts catches the reports in the browser.
+      env: { PORT: String(PORT), NUXT_PUBLIC_SENTRY_DSN: 'http://key@127.0.0.1:4999/1' },
       url: `http://127.0.0.1:${PORT}/api/tracks`,
       timeout: 180_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },

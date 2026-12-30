@@ -4,7 +4,7 @@ import { apiPolicy, securityHeaders } from './server/utils/security-headers'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', '@sentry/nuxt/module'],
   // Self-hosted fonts, then the design tokens from Figma, then the global
   // styles built on them. See docs/design-tokens.md.
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
@@ -29,5 +29,22 @@ export default defineNuxtConfig({
     databaseUrl: '',
     // How many pages and API answers one address can ask for. NUXT_REQUESTS_PER_MINUTE changes it.
     requestsPerMinute: 300,
+    public: {
+      sentry: {
+        // Where error reports go. NUXT_PUBLIC_SENTRY_DSN sets it; empty turns reporting off.
+        dsn: '',
+        environment: process.env.VERCEL_ENV || 'local',
+      },
+    },
   },
+  // Uploads source maps, so errors point at our code and not the minified files. Only
+  // builds on Vercel have the token. See "Errors and alerts" in README.md.
+  sentry: {
+    org: 'typarkerdev',
+    project: 'last-frame-standing',
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    telemetry: false,
+    bundleSizeOptimizations: { excludeTracing: true },
+  },
+  sourcemap: { client: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false },
 })

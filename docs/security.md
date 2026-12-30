@@ -34,6 +34,7 @@ flowchart LR
   end
   db[(Neon Postgres)]
   tmdb[TMDB]
+  sentry[Sentry]
 
   page <--> saved
   page -- 1. HTTPS --> edge --> nitro
@@ -42,13 +43,17 @@ flowchart LR
   keys --> seed
   seed -- 4. film data --> tmdb
   seed -- 5. SQL over TLS --> db
+  page -- 6. error reports --> sentry
+  nitro -- 6. error reports --> sentry
+  seed -- 6. refresh result --> sentry
 ```
 
-1. **Browser to server.** Anyone can send anything. The server reads the genre track and year in `/api/shortlists/<track>/<year>`, the period in `/api/numbers`, and the body of `POST /api/counts`; `/api/tracks` and `/api/health` take nothing. `POST /api/counts` is the only route that writes, and all it can do is add to the daily play counts.
+1. **Browser to server.** Anyone can send anything. The server reads the genre track and year in `/api/shortlists/<track>/<year>`, the period in `/api/numbers`, and the body of `POST /api/counts`; `/api/tracks`, `/api/health` and `/api/health/database` take nothing. `POST /api/counts` is the only route that writes, and all it can do is add to the daily play counts.
 2. **Browser to TMDB.** Posters come straight from `image.tmdb.org`, so TMDB sees the player's address.
 3. **Server to database.** Nitro holds the connection string in a server-only setting.
 4. **Loader to TMDB.** The answers are outside data. They are saved to the database and later shown as text.
 5. **Loader to database.** Only two workflows write film data to the hosted database, "Load films" and "Delete films", and both run only from `main`.
+6. **Error reports to Sentry.** Only what `cleanReport` in `shared/utils/error-report.ts` lets through. Sentry sees a player's address when their browser sends a report, but is set not to store it. Anyone can send made-up reports to the address in the page; at worst that uses up the month's free reports.
 
 ## Top threats
 
@@ -80,14 +85,14 @@ flowchart LR
 
 - **Strict-Transport-Security:** two years. It leaves out subdomains, since the game shares its address with the portfolio and the rule would cover sites that aren't this one.
 - **X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy:** no guessing file types, no framing, no full addresses sent to other sites, and no camera, microphone, location, payment or USB.
-- **Content-Security-Policy:** pages get theirs from `server/plugins/page-policy.ts`, with a new nonce each time. Scripts, fonts and requests come only from the site, and images also from `image.tmdb.org`. API answers get a policy that allows nothing.
+- **Content-Security-Policy:** pages get theirs from `server/plugins/page-policy.ts`, with a new nonce each time. Scripts and fonts come only from the site, images also from `image.tmdb.org`, and requests go only to the site and to Sentry. API answers get a policy that allows nothing.
 
 Two exceptions to know about:
 
 - Inline styles are allowed, because Vue's `:style` writes them. Inline scripts aren't.
 - On Vercel previews only, the policy also allows Vercel's comment toolbar.
 
-A new outside service (analytics, error reporting) won't load until its address is added to `pagePolicy`. The dev server sends no page policy, because hot reload needs scripts it would block, so check such a change with `npm run build` and `npm run preview`.
+A new outside service won't load until its address is added to `pagePolicy`. The dev server sends no page policy, because hot reload needs scripts it would block, so check such a change with `npm run build` and `npm run preview`.
 
 ## Rate limits
 
