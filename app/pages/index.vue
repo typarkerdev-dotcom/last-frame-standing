@@ -68,26 +68,17 @@ async function startOver() {
 }
 
 const { seen, markSeen } = useTutorial()
-/** Why the tutorial is up: it leads into the first run, or the player asked to see it. */
-const tutorial = ref<'before-run' | 'replay'>()
+/** The tutorial comes between Play and the first run. */
+const tutorial = ref(false)
 
 function play() {
   if (!track.value || startYear.value === undefined || (taps && !taps.accept())) return
   if (seen()) return begin()
-  tutorial.value = 'before-run'
+  tutorial.value = true
 }
-function howToPlay() {
-  if (taps && !taps.accept()) return
-  tutorial.value = 'replay'
-}
-/** The player reached the end of the tutorial, or skipped it. */
-async function leaveTutorial() {
+function leaveTutorial() {
   markSeen()
-  if (tutorial.value === 'before-run') return begin()
-  tutorial.value = undefined
-  taps = createTapGuard()
-  await nextTick()
-  focusHeading()
+  return begin()
 }
 
 async function begin() {
@@ -99,11 +90,7 @@ async function begin() {
 </script>
 
 <template>
-  <GameTutorial
-    v-if="tutorial"
-    :done-label="tutorial === 'before-run' ? 'Start your run' : 'Done'"
-    @done="leaveTutorial"
-  />
+  <GameTutorial v-if="tutorial" @done="leaveTutorial" />
 
   <GameShell
     v-else
@@ -193,7 +180,6 @@ async function begin() {
         </div>
 
         <div class="start__actions game-actions">
-          <GameButton variant="secondary" @click="howToPlay">How to play</GameButton>
           <GameButton type="submit">Play<GameIcon name="play" /></GameButton>
         </div>
       </form>
