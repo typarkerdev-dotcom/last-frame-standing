@@ -4,3 +4,8 @@
 node_modules
 package-lock.json
 drizzle
+# Generated from the Figma snapshot by `npm run tokens`
+app/assets/css/tokens.css
+design/figma-tokens.json
+# Font-face rules with unicode-range lists copied as-is from Google Fonts
+app/assets/css/fonts.css

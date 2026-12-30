@@ -3,6 +3,30 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
+  // Self-hosted fonts, then the design tokens from Figma, then the global
+  // styles built on them. See docs/design-tokens.md.
+  css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
+  app: {
+    head: {
+      // Start the Latin font files early, since every page uses both.
+      link: [
+        {
+          rel: 'preload',
+          href: '/fonts/big-shoulders-display/big-shoulders-display-latin.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+        {
+          rel: 'preload',
+          href: '/fonts/inter/inter-latin.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      ],
+    },
+  },
   runtimeConfig: {
     // Server-only. Set NUXT_DATABASE_URL in .env (see .env.example).
     databaseUrl: '',

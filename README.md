@@ -43,6 +43,7 @@ Then open http://localhost:3000. The sample API route is at http://localhost:300
 | `npm run format`      | Format files with Prettier (`format:check` to check) |
 | `npm run typecheck`   | Type-check the app and server                        |
 | `npm test`            | Run unit tests once (`test:watch` to keep watching)  |
+| `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot         |
 | `npm run db:generate` | Generate a migration from `server/db/schema.ts`      |
 | `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)         |
 
@@ -82,7 +83,8 @@ app/            Vue pages and components (the game UI)
 server/api/     API routes, one file per endpoint
 server/db/      Drizzle schema (see docs/data-model.md)
 shared/utils/   Plain TypeScript used by both the app and the server
-docs/           Design notes, such as the data model
+docs/           Design notes, such as the data model and design tokens
+design/         Snapshot of the Figma design tokens (see docs/design-tokens.md)
 test/unit/      Vitest unit tests
 public/         Static files served as-is
 ```
@@ -96,6 +98,10 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `NUXT_DATABASE_URL` | Postgres connection string, once a database exists |
 
 No database, TMDB key or AI key has been created yet. Each of those waits for Tyler's go-ahead, as noted on the Notion board.
+
+## Design tokens
+
+Colors, spacing, radius, borders, type and shadows come from the Figma design system as CSS variables, such as `--lfs-color-bg-canvas` and `--lfs-space-4`. They are generated into `app/assets/css/tokens.css` from a Figma snapshot in `design/figma-tokens.json`; run `npm run tokens` after refreshing the snapshot. [docs/design-tokens.md](docs/design-tokens.md) explains the names and how to update them.
 
 ## Data credits
 

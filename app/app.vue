@@ -7,11 +7,10 @@
 </template>
 
 <style>
+/* 40rem is a reading width, not a Figma token yet. */
 .shell {
   max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1.5rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  margin: var(--lfs-space-16) auto;
+  padding: 0 var(--lfs-space-6);
 }
 </style>
