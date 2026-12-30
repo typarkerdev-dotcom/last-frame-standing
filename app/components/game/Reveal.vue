@@ -2,7 +2,7 @@
 import { CARD_POSTER_SIZES, posterSources } from '#shared/utils/posters'
 import type { Film } from '#shared/utils/run'
 
-// The moment after a pick: the kept film's poster and budget take over the whole
+// The moment after a pick: the kept film's poster, director and budget take over the whole
 // screen, then the game moves on by itself.
 const props = defineProps<{ film: Film }>()
 const emit = defineEmits<{ done: [] }>()
@@ -42,6 +42,7 @@ onUnmounted(() => clearTimeout(timer))
         </template>
         <span v-else class="reveal__title lfs-text-heading-h2">{{ film.title }}</span>
       </div>
+      <p v-if="film.director" class="reveal__director">Directed by {{ film.director }}</p>
       <GameTicketStub :budget-usd="film.budgetUsd" />
     </div>
   </div>
@@ -61,16 +62,16 @@ onUnmounted(() => clearTimeout(timer))
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--lfs-space-5);
+  gap: var(--lfs-space-4);
   margin: auto;
 }
 
-/* As big as the screen allows, with room under it for the ticket. */
+/* As big as the screen allows, with room under it for the director and ticket. */
 .reveal__poster {
   position: relative;
   display: flex;
-  height: min(100vh - 164px, (100vw - 40px) * 1.5);
-  height: min(100svh - 164px, (100vw - 40px) * 1.5);
+  height: min(100vh - 188px, (100vw - 40px) * 1.5);
+  height: min(100svh - 188px, (100vw - 40px) * 1.5);
   aspect-ratio: 2 / 3;
   border: var(--lfs-space-1) solid var(--lfs-color-decor-brass-light);
   border-radius: var(--lfs-radius-md);
@@ -96,14 +97,25 @@ onUnmounted(() => clearTimeout(timer))
   overflow-wrap: break-word;
 }
 
+/* A long list of directors is cut short. */
+.reveal__director {
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  overflow: hidden;
+  color: var(--lfs-color-text-primary);
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-height: 645px) {
   .reveal__show {
     gap: var(--lfs-space-3);
   }
 
   .reveal__poster {
-    height: min(100vh - 122px, (100vw - 40px) * 1.5);
-    height: min(100svh - 122px, (100vw - 40px) * 1.5);
+    height: min(100vh - 146px, (100vw - 40px) * 1.5);
+    height: min(100svh - 146px, (100vw - 40px) * 1.5);
   }
 
   .reveal .ticket-stub {

@@ -93,7 +93,9 @@ function startOver() {
     </Transition>
     <p class="play__news" aria-live="polite">
       <template v-if="revealed">
-        You kept {{ revealed.title }}. Budget: {{ formatBudget(revealed.budgetUsd) }}.
+        You kept {{ revealed.title
+        }}<template v-if="revealed.director">, directed by {{ revealed.director }}</template
+        >. Budget: {{ formatBudget(revealed.budgetUsd) }}.
       </template>
     </p>
   </GameShell>
