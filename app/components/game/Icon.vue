@@ -1,0 +1,31 @@
+<script setup lang="ts">
+// Outline icons from the Figma Components page. They take the text color around them.
+const paths = {
+  check: 'M20 6L9 17L4 12',
+  'chevron-down': 'M6 9L12 15L18 9',
+  play: 'M7 4.5L19 12L7 19.5V4.5Z',
+  star: 'M12 2.5L14.9 8.4L21.5 9.4L16.7 14L17.8 20.5L12 17.4L6.2 20.5L7.3 14L2.5 9.4L9.1 8.4L12 2.5Z',
+}
+
+defineProps<{ name: keyof typeof paths }>()
+</script>
+
+<template>
+  <svg class="game-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      :d="paths[name]"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</template>
+
+<style>
+.game-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+</style>

@@ -1,0 +1,155 @@
+<script setup lang="ts">
+// The frame every game screen shares: marquee lights, the progress strip during
+// a run, and the bar with the game's name. It fills the visible screen, so the
+// site footer sits just below it.
+defineProps<{
+  /** Quiet text on the right, such as "Year 3 of 34". */
+  status?: string
+  /** Share of the run done, 0 to 1. Leave out for no strip. */
+  progress?: number
+}>()
+</script>
+
+<template>
+  <div class="game-shell">
+    <div class="game-shell__lights" aria-hidden="true" />
+    <div v-if="progress !== undefined" class="game-shell__strip" aria-hidden="true">
+      <div class="game-shell__fill" :style="{ width: `${progress * 100}%` }" />
+    </div>
+    <header class="game-shell__bar">
+      <p class="game-shell__name lfs-text-heading-h3">Last Frame Standing</p>
+      <p v-if="status" class="game-shell__status lfs-text-label-small">{{ status }}</p>
+    </header>
+    <slot />
+  </div>
+</template>
+
+<style>
+.game-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Figma's Marquee lights: a 9px brass bulb every 20px, over a brass edge. */
+.game-shell__lights {
+  flex: none;
+  height: 32px;
+  border-bottom: var(--lfs-border-heavy) solid var(--lfs-color-decor-brass);
+  background: radial-gradient(
+      circle at 10px 15px,
+      var(--lfs-color-decor-brass-light) 4px,
+      transparent 5px
+    )
+    5.5px 0 / 20px 30px var(--lfs-color-bg-velvet-deep);
+}
+
+.game-shell__strip {
+  flex: none;
+  height: 3px;
+  background: var(--lfs-color-border-subtle);
+}
+
+.game-shell__fill {
+  height: 100%;
+  background: var(--lfs-color-decor-brass);
+  transition: width 200ms ease-out;
+}
+
+.game-shell__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lfs-space-3);
+  height: 56px;
+  padding: 0 var(--lfs-space-5);
+}
+
+.game-shell__name {
+  margin: 0;
+  color: var(--lfs-color-text-brass);
+  white-space: nowrap;
+}
+
+.game-shell__status {
+  margin: 0;
+  color: var(--lfs-color-text-secondary);
+  white-space: nowrap;
+}
+
+/* The buttons stay in view at the bottom of the screen. */
+.game-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: var(--lfs-space-3);
+  padding: var(--lfs-space-5);
+  border-top: var(--lfs-border-thin) solid var(--lfs-color-border-subtle);
+  background: var(--lfs-color-bg-canvas);
+}
+
+.game-message {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lfs-space-4);
+  padding: var(--lfs-space-6) var(--lfs-space-5);
+  text-align: center;
+}
+
+.game-message > * {
+  margin: 0;
+}
+
+.game-message .game-button {
+  flex: none;
+  min-width: 240px;
+}
+
+@media (min-width: 900px) {
+  .game-shell__bar {
+    padding-inline: min(8.33vw, 120px);
+  }
+
+  .game-actions {
+    gap: var(--lfs-space-4);
+  }
+
+  .game-actions .game-button {
+    flex: none;
+    width: 240px;
+  }
+}
+
+/* Phones with the browser's own bars showing, and short laptop windows. */
+@media (max-width: 899px) and (max-height: 809px), (min-width: 900px) and (max-height: 739px) {
+  .game-shell__bar {
+    height: 44px;
+  }
+
+  .game-actions {
+    padding-block: var(--lfs-space-3);
+  }
+}
+
+/* The smallest phones drop the lights. */
+@media (max-width: 899px) and (max-height: 645px) {
+  .game-shell__lights {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell__fill {
+    transition: none;
+  }
+}
+</style>

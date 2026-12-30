@@ -6,7 +6,9 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), and [the film loader](#load-the-films) fills it. The game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
+You can start a run and play it through: the start sheet picks a genre track and a start year, and the pick screen keeps one film a year or skips it. The full after-pick reveal, the decade finals and saving a run across a refresh come next.
+
+The database holds the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), and [the film loader](#load-the-films) fills it. The tables are described in [docs/data-model.md](docs/data-model.md).
 
 ## Tech stack
 
@@ -26,11 +28,11 @@ You need Node 22 (see `.nvmrc`) and npm.
 
 ```bash
 npm install
-cp .env.example .env   # optional for now: no page reads the database yet
+cp .env.example .env   # then set up a local database, below
 npm run dev
 ```
 
-Then open http://localhost:3000. The sample API route is at http://localhost:3000/api/health.
+Then open http://localhost:3000. The start sheet needs a database with films in it; without one it says the film list didn't load.
 
 ### Set up a local database
 
@@ -53,6 +55,15 @@ npm run db:migrate
 ```
 
 The tables start empty; [Load the films](#load-the-films) fills them. It's safe to run again, since it only applies migrations the database doesn't have yet. After changing `server/db/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
+
+## The game screens
+
+| Path    | Screen                                                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| `/`     | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.          |
+| `/play` | The run: pick screen, the film just kept, and a closing screen. Without a run, it goes back to the start. |
+
+The rules of a run (which years, what Keep and Skip do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time and leaves the budget out, since that shows only after the pick. The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
 
 ## Load the films
 
@@ -119,7 +130,7 @@ Dependabot alerts are also on in the repo settings, so GitHub flags new advisori
 ```text
 app/            Vue pages and components (the game UI)
 server/api/     API routes, one file per endpoint
-server/db/      Drizzle schema (see docs/data-model.md)
+server/db/      Drizzle schema (see docs/data-model.md) and the queries the API uses
 server/seed/    The film loader (see Load the films)
 drizzle/        Database migrations generated from the schema
 shared/utils/   Plain TypeScript used by both the app and the server
@@ -133,10 +144,10 @@ public/         Static files served as-is
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
-| Name                | Used for                                                          |
-| ------------------- | ----------------------------------------------------------------- |
-| `NUXT_DATABASE_URL` | Postgres connection string, used by `db:migrate` and `films:load` |
-| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                |
+| Name                | Used for                                                                   |
+| ------------------- | -------------------------------------------------------------------------- |
+| `NUXT_DATABASE_URL` | Postgres connection string, used by the app, `db:migrate` and `films:load` |
+| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                         |
 
 The hosted database's connection string belongs in Vercel's environment variables and the repository's GitHub Actions secrets, never in the code.
 
