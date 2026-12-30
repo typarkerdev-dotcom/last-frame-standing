@@ -3,18 +3,26 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
-  // Design tokens from Figma first, then the global styles built on them.
-  // See docs/design-tokens.md.
-  css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
+  // Self-hosted fonts, then the design tokens from Figma, then the global
+  // styles built on them. See docs/design-tokens.md.
+  css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   app: {
     head: {
-      // The two Figma text-style fonts, only the weights the styles use.
+      // Start the Latin font files early, since every page uses both.
       link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
         {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&display=swap',
+          rel: 'preload',
+          href: '/fonts/big-shoulders-display/big-shoulders-display-latin.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+        {
+          rel: 'preload',
+          href: '/fonts/inter/inter-latin.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
         },
       ],
     },

@@ -9,8 +9,13 @@ The app's colors, spacing, corner radius, borders, type and shadows come from th
 - `app/assets/css/tokens.css`: the generated CSS. Don't edit it by hand.
 - `app/assets/css/base.css`: global styles (page background, text, headings, links, focus ring) built only from tokens.
 - `test/unit/design-tokens.test.ts`: fails in CI if `tokens.css` no longer matches the snapshot.
+- `app/assets/css/fonts.css` and `public/fonts/`: the two fonts, served from the app itself, with each font's license (`OFL.txt`) beside it.
 
-Both CSS files load on every page through `css` in `nuxt.config.ts`. The two fonts load from Google Fonts in the same file.
+All three CSS files load on every page through `css` in `nuxt.config.ts`, which also preloads the two Latin font files.
+
+## Fonts
+
+Big Shoulders Display and Inter are both under the SIL Open Font License 1.1, which lets the app serve them as long as the license travels with the files. The files are the variable versions Google Fonts serves (weights 700 to 900 and 400 to 600, covering every Figma text style), saved on Dec 30, 2026, in Latin and Latin Extended parts. Visitors' browsers load them from this site, so nothing contacts Google.
 
 ## How names map to Figma
 
@@ -45,7 +50,7 @@ Text style properties are `font-family`, `font-size`, `font-weight`, `line-heigh
 3. Run `npm run tokens`. It rewrites `app/assets/css/tokens.css` from the snapshot.
 4. Run `npm test` and commit the snapshot and the CSS together.
 
-A new Figma font family also needs a font stack in `FONT_STACKS` in `shared/utils/design-tokens.ts` and its weights in the Google Fonts link in `nuxt.config.ts`.
+A new Figma font family, or a weight outside the ranges above, also needs a font stack in `FONT_STACKS` in `shared/utils/design-tokens.ts`, its font files and license in `public/fonts/`, and `@font-face` rules in `app/assets/css/fonts.css`.
 
 ## Known gaps between Figma and code
 
