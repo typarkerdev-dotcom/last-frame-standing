@@ -156,7 +156,7 @@ test('every step plays to its end in 5 seconds and passes the automatic checks',
 test('with reduced motion, each step opens on its last picture', async ({ game, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await pressPlay(game)
-  await expect(page.locator('.tutorial__kept')).toHaveCount(3, { timeout: 500 })
+  await expect(page.locator('.tutorial__kept')).toHaveCount(2, { timeout: 500 })
   await expect(page.locator('.tutorial__pointer')).toHaveCount(0)
   await game.tap('Next')
   await expect(page.locator('.tutorial__decade')).toHaveCount(3, { timeout: 500 })

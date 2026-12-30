@@ -18,9 +18,9 @@ const emit = defineEmits<{
  * step ends within 5 seconds, past which WCAG 2.2.2 asks for a pause button.
  */
 const STEPS = [
-  { heading: 'Keep one film a year', beats: [900, 1500, 2400, 2900, 3800, 4400] },
-  { heading: 'Pick each decade’s winner', beats: [900, 1700] },
-  { heading: 'Crown one winner', beats: [900, 1600, 2500, 3200] },
+  { heading: 'Keep one film a year', beats: [1200, 2100, 3300, 4100] },
+  { heading: 'Pick each decade’s winner', beats: [1200, 2300] },
+  { heading: 'Crown one winner', beats: [1200, 2100, 3300, 4000] },
 ]
 
 const step = ref(0)
@@ -69,17 +69,16 @@ function again() {
   if (taps.accept()) show(0)
 }
 
-// Step 1: keep a film, skip a year, keep another. Films are numbers, drawn by TutorialArt.
+// Step 1: keep a film, skip a year (null), and stop on a third, left
+// to choose. Films are numbers, drawn by TutorialArt.
 const YEARS = [
   { year: 1994, films: [1, 2, 3], kept: 1 },
   { year: 1995, films: [4, 5, 6], kept: null },
-  { year: 1996, films: [8, 7, 9], kept: 7 },
+  { year: 1996, films: [8, 7, 9], kept: undefined },
 ]
 const turn = computed(() => (beat.value < 2 ? 0 : beat.value < 4 ? 1 : 2))
 const showing = computed(() => YEARS[turn.value]!)
-const tapped = computed(() => [1, 3, 5, 6].includes(beat.value))
-/** How many years are over, and so on the shelf. */
-const shelved = computed(() => (beat.value >= 6 ? 3 : turn.value))
+const tapped = computed(() => [1, 3].includes(beat.value))
 
 // Step 2: one tap decides the 1990s, then every decade's winner lines up.
 const NINETIES = [1, 10, 7, 13]
@@ -89,7 +88,7 @@ const WINNERS = [
   { decade: 2000, film: 18 },
 ]
 
-// Step 3: the film kept in 1996 beats two others and takes the crown.
+// Step 3: the 1990s winner beats two others and takes the crown.
 const CHAMPION = 7
 const rival = computed(() => (beat.value < 2 ? 19 : 18))
 const matchWon = computed(() => beat.value === 1 || beat.value === 3)
@@ -147,8 +146,8 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
           <div class="tutorial__shelf">
             <span v-for="({ year, kept }, i) in YEARS" :key="year" class="tutorial__slot">
               <span class="tutorial__case">
-                <span v-if="i < shelved" class="tutorial__kept lfs-text-caption">
-                  <GameTutorialArt v-if="kept !== null" :film="kept" />
+                <span v-if="i < turn" class="tutorial__kept lfs-text-caption">
+                  <GameTutorialArt v-if="kept" :film="kept" />
                   <template v-else>Skip</template>
                 </span>
               </span>
@@ -300,7 +299,7 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
   align-items: center;
   justify-content: center;
   gap: calc(12 * var(--u));
-  animation: tutorial-fade 240ms ease-out backwards;
+  animation: tutorial-fade 320ms ease-out backwards;
 }
 
 .tutorial .tutorial__sign {
@@ -369,22 +368,22 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
   align-items: center;
   gap: var(--lfs-space-2);
   width: var(--card);
-  animation: tutorial-deal 320ms cubic-bezier(0.2, 0, 0.2, 1) backwards;
+  animation: tutorial-deal 430ms cubic-bezier(0.2, 0, 0.2, 1) backwards;
   transition:
-    opacity 200ms ease-out,
-    transform 240ms cubic-bezier(0.2, 0, 0.2, 1);
+    opacity 270ms ease-out,
+    transform 320ms cubic-bezier(0.2, 0, 0.2, 1);
 }
 
 .tutorial__film:nth-child(2) {
-  animation-delay: 60ms;
+  animation-delay: 80ms;
 }
 
 .tutorial__film:nth-child(3) {
-  animation-delay: 120ms;
+  animation-delay: 160ms;
 }
 
 .tutorial__film:nth-child(4) {
-  animation-delay: 180ms;
+  animation-delay: 240ms;
 }
 
 .tutorial__film--rival {
@@ -421,7 +420,7 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
   border-radius: var(--lfs-radius-full);
   background: var(--lfs-color-text-on-velvet);
   box-shadow: var(--lfs-shadow-elevation-2);
-  animation: tutorial-point 900ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation: tutorial-point 1200ms cubic-bezier(0.3, 0, 0.2, 1) both;
 }
 
 .tutorial__skip {
@@ -433,8 +432,8 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
   color: var(--lfs-color-text-primary);
   font-size: calc(13 * var(--u));
   transition:
-    background 150ms ease-out,
-    color 150ms ease-out;
+    background 200ms ease-out,
+    color 200ms ease-out;
 }
 
 .tutorial__skip--pressed {
@@ -467,7 +466,7 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
   width: 100%;
   height: 100%;
   color: var(--lfs-color-text-secondary);
-  animation: tutorial-shelve 360ms cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+  animation: tutorial-shelve 490ms cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
 }
 
 .tutorial__kept .poster-card__art {
@@ -505,13 +504,13 @@ const matchWon = computed(() => beat.value === 1 || beat.value === 3)
 
 .tutorial__champion {
   width: calc(140 * var(--u));
-  animation: tutorial-crown 520ms cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+  animation: tutorial-crown 700ms cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
 }
 
 .tutorial__crown {
   color: var(--lfs-color-text-brass-light);
   font-size: calc(28 * var(--u));
-  animation: tutorial-deal 400ms cubic-bezier(0.2, 0, 0.2, 1) 200ms backwards;
+  animation: tutorial-deal 540ms cubic-bezier(0.2, 0, 0.2, 1) 270ms backwards;
 }
 
 .tutorial__actions {
