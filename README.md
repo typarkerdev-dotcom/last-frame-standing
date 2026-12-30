@@ -162,9 +162,9 @@ Colors, spacing, radius, borders, type and shadows come from the Figma design sy
 
 ## Data credits
 
-Movie data comes from TMDB and facts will come from Wikipedia. The wording follows the terms notes in SCRUM-70, and lives in `shared/utils/credits.ts` (unit tests in `test/unit/credits.test.ts` keep it word for word).
+Movie data comes from TMDB. Facts from Wikipedia come in a later release. The wording follows the terms notes in SCRUM-70, and lives in `shared/utils/credits.ts` (unit tests in `test/unit/credits.test.ts` keep it word for word).
 
 - **Footer (every page):** the TMDB logo, linked to TMDB, with TMDB's required notice that it doesn't endorse the game, plus a link to the Credits page.
-- **Credits page (`/credits`):** the TMDB credit and notice, and the site-wide Wikipedia line with links to Wikipedia and the CC BY-SA 4.0 license.
+- **Credits page (`/credits`):** the TMDB credit and notice.
 - **TMDB logo:** `public/tmdb-logo.svg` is TMDB's official logo from its [Logos & Attribution page](https://www.themoviedb.org/about/logos-attribution), used unchanged. It shows 1.5rem tall, smaller than the Last Frame Standing title, as TMDB's terms ask.
-- **Per-fact Wikipedia credit:** each fact's own source link and license line come with the facts work, in a later release.
+- **Wikipedia credit:** not shown yet, because the game has no facts. The site-wide line and links are ready in `shared/utils/credits.ts`; they go on the Credits page with the facts work, along with each fact's own source link and license line.
