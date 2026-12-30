@@ -87,7 +87,7 @@ A pull request that changes the loader also runs it twice against a throwaway da
 
 ### Keep the films fresh
 
-TMDB's API terms don't allow keeping its data for more than 6 months. "Load films" also runs by itself on the 1st of each month at 14:23 UTC. Each run applies any new migrations, loads the films, then deletes film data that hasn't been refreshed in 145 days, even if the load failed. That's early enough that nothing passes 6 months before the next run, and it leaves about four failed months before the game loses its films. The run page says how old the data is, and GitHub emails about a failed run.
+TMDB's API terms don't allow keeping its data for more than 6 months. "Load films" also runs by itself on the 1st of each month at 14:23 UTC. Each run applies any new migrations, loads the films, then deletes film data that hasn't been refreshed in 145 days, even if the load failed. That's early enough that nothing passes 6 months before the next run, and it leaves about four failed months before the game loses its films. The run page says how old the data is, and GitHub emails about a failed run. To run just that clean-up on a local database, use `npm run films:delete-old`.
 
 `updated_at` on `movies` and `genres` and `built_at` on `shortlists` record when each row was fetched. The rows that link them are fetched at the same time as the film or list they belong to.
 
@@ -107,21 +107,19 @@ For a local database, run `npm run films:delete-all -- "delete all films"`.
 
 ## Scripts
 
-| Command                    | What it does                                             |
-| -------------------------- | -------------------------------------------------------- |
-| `npm run dev`              | Start the dev server with hot reload                     |
-| `npm run build`            | Build for production                                     |
-| `npm run preview`          | Serve the production build locally                       |
-| `npm run lint`             | Check code with ESLint (`lint:fix` to auto-fix)          |
-| `npm run format`           | Format files with Prettier (`format:check` to check)     |
-| `npm run typecheck`        | Type-check the app and server                            |
-| `npm test`                 | Run unit tests once (`test:watch` to keep watching)      |
-| `npm run tokens`           | Rebuild `tokens.css` from the Figma snapshot             |
-| `npm run db:generate`      | Generate a migration from `server/db/schema.ts`          |
-| `npm run db:migrate`       | Apply migrations (needs `NUXT_DATABASE_URL`)             |
-| `npm run films:load`       | Load the films (needs `NUXT_DATABASE_URL`, `TMDB_TOKEN`) |
-| `npm run films:delete-old` | Delete film data that's too old to keep                  |
-| `npm run films:delete-all` | Delete all TMDB data (asks for a typed confirmation)     |
+| Command               | What it does                                             |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Start the dev server with hot reload                     |
+| `npm run build`       | Build for production                                     |
+| `npm run preview`     | Serve the production build locally                       |
+| `npm run lint`        | Check code with ESLint (`lint:fix` to auto-fix)          |
+| `npm run format`      | Format files with Prettier (`format:check` to check)     |
+| `npm run typecheck`   | Type-check the app and server                            |
+| `npm test`            | Run unit tests once (`test:watch` to keep watching)      |
+| `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot             |
+| `npm run db:generate` | Generate a migration from `server/db/schema.ts`          |
+| `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)             |
+| `npm run films:load`  | Load the films (needs `NUXT_DATABASE_URL`, `TMDB_TOKEN`) |
 
 ## Checks on pull requests
 
