@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "tokens": "vitest run test/unit/design-tokens.test.ts --update",
+    "test:built": "vitest run --config vitest.built.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "films:load": "node --env-file-if-exists=.env server/seed/load-films.ts"

@@ -141,17 +141,25 @@ They need no database or keys. `test/e2e/server.ts` starts the game on a throwaw
 
 ## Security scans
 
-The workflow in `.github/workflows/security.yml` runs two scans on every pull request, on `main` after each merge, and every Monday at 14:00 UTC. You can also start it by hand from the Actions tab ("Run workflow").
+The workflow in `.github/workflows/security.yml` runs these four checks on every pull request, on `main` after each merge, and every Monday at 14:00 UTC. You can also start it by hand from the Actions tab ("Run workflow").
 
-| Check                        | What it looks at                                                                 | When it fails                                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Dependency audit (npm audit) | Every package in `package-lock.json`, direct or nested, against npm's advisories | A package has a known high or critical vulnerability. Moderate and low ones only show in the log. |
-| Secret scan (gitleaks)       | The code and the whole git history, for API keys, tokens, passwords and the like | Something that looks like a secret was committed, even if a later commit deleted it.              |
+| Check                        | What it looks at                                                                                        | When it fails                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Dependency audit (npm audit) | Every package in `package-lock.json`, direct or nested, against npm's advisories                        | A package has a known high or critical vulnerability. Moderate and low ones only show in the log. |
+| Secret scan (gitleaks)       | The code and the whole git history, for API keys, tokens, passwords and the like                        | Something that looks like a secret was committed, even if a later commit deleted it.              |
+| Code scan (Semgrep)          | Our TypeScript, Vue components and workflows, against Semgrep's public rules and our own in `.semgrep/` | A high-severity finding. Medium and low ones only show in the log.                                |
+| Built site                   | The security headers, the rate limit, odd API addresses, and whether server settings reach the browser  | Any of its tests in `test/built` fails.                                                           |
 
 What to do when one fails:
 
 - **Dependency audit:** open the log to see the package and advisory. Run `npm audit` locally for the same report. `npm audit fix` updates what can be updated without breaking changes; if the fix needs a newer version of a package we depend on, that's its own pull request.
 - **Secret scan:** the log names the file, line and commit but hides the value. Treat the key as leaked: revoke it with its provider and make a new one first, then remove it from the code. Deleting the line alone isn't enough, because the old commit still holds it.
+- **Code scan:** the log names the rule, file and line, with a link that explains it. A path starting with `vue-scripts/` is a component: `vue-scripts/app/app.vue.ts` line 5 is `app/app.vue` line 5. Fix the code, or if the rule is wrong there, add `// nosemgrep: <rule id>` to the line with the reason beside it.
+- **Built site:** run `npm run build`, then `npm run test:built`.
+
+GitHub Actions in the workflows are pinned to exact commits. To update one, replace the commit with the new version's and keep the version in the comment.
+
+[docs/security.md](docs/security.md) has the threat model, the OWASP ASVS Level 1 checklist, how the headers and rate limits work, and what the scans have found and how each was fixed.
 
 `package.json` has one override: it makes `@mapbox/node-pre-gyp` (pulled in by Nuxt's build tools) use `tar` 8, which fixes high-severity `tar` advisories that its own `tar ^7` range can't reach. Remove it once that package depends on `tar` 8 itself.
 
