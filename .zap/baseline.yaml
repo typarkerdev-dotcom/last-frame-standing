@@ -28,6 +28,14 @@ jobs:
       - ruleId: '10055-6'
         ruleName: 'CSP: style-src unsafe-inline'
         newRisk: Info
+      # Vercel lets any site read our static files, which are public. Pages and API answers
+      # aren't on this list, so the scan still fails if one of them gets the header.
+      # ZAP doesn't fill in ${SITE} here.
+      - ruleId: '10098'
+        ruleName: Cross-Domain Misconfiguration
+        newRisk: Info
+        url: 'https?://[^/]+/(last-frame-standing/)?((_nuxt|fonts)/.*|[^/]+\.(svg|ico|txt))'
+        urlRegex: true
 
   # The pages the game draws in the browser aren't linked in its HTML, so the spider can't
   # find them, and neither can it find the API. A different status fails the scan, so a site
