@@ -4,7 +4,8 @@
  * covering every weight the styles use, split into Latin and Latin Extended
  * so most pages download only the Latin file. Both fonts are under the SIL
  * Open Font License; the license sits next to each font. See
- * docs/design-tokens.md.
+ * docs/design-tokens.md. The unicode-range lists are copied as-is from
+ * Google Fonts, so Prettier leaves this file alone (.prettierignore).
  */
 
 @font-face {
