@@ -155,6 +155,11 @@ const failed = ref(false)
   height: 14px;
 }
 
+/* It leaves with the poster. */
+.poster-card--taken .poster-card__action {
+  visibility: hidden;
+}
+
 /* Room for the half of it that hangs below the poster. */
 .poster-card--action .poster-card__words {
   margin-top: 10px;
@@ -209,6 +214,84 @@ const failed = ref(false)
     font-size: var(--lfs-text-title-card-font-size);
     font-weight: var(--lfs-text-title-card-font-weight);
     line-height: var(--lfs-text-title-card-line-height);
+  }
+}
+
+/* A card inside a button, for a film to pick: the lamp comes on under the mouse, the one picked lights up, and
+   the rest go dark. */
+.film-button {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lfs-radius-md);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    opacity 200ms ease-out,
+    transform 240ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.film-button:focus-visible {
+  box-shadow: none;
+}
+
+.film-button:focus-visible .poster-card__case {
+  box-shadow: var(--lfs-shadow-glow-focus);
+}
+
+@media (hover: hover) {
+  .film-button:hover {
+    transform: translateY(-6px) scale(1.04);
+  }
+
+  /* The rest step back. */
+  :has(> .film-button:hover) > .film-button:not(:hover) {
+    opacity: 0.6;
+  }
+
+  .film-button:hover .poster-card__case {
+    background: var(--lfs-color-decor-brass-light);
+    animation: none;
+  }
+
+  .film-button:hover .poster-card__action {
+    background: var(--lfs-color-decor-brass-light);
+  }
+
+  .film-button:hover .poster-card__lamp,
+  .film-button:hover:not(:focus-visible) .poster-card__case {
+    box-shadow: var(--lfs-shadow-glow-spotlight);
+  }
+}
+
+.film-button:active .poster-card__case,
+.film-button.film-button--won .poster-card__case {
+  background: var(--lfs-color-decor-brass-light);
+  box-shadow: var(--lfs-shadow-glow-spotlight);
+}
+
+.film-button.film-button--won {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.film-button.film-button--won .poster-card__action {
+  background: var(--lfs-color-decor-brass-light);
+}
+
+:is(.decade, .match) .film-button.film-button--lost {
+  opacity: 0.25;
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-button:hover,
+  .film-button.film-button--won,
+  :is(.decade, .match) .film-button.film-button--lost {
+    transform: none;
   }
 }
 </style>
