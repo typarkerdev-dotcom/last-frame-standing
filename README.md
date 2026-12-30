@@ -104,6 +104,31 @@ Each step of a run counts once, even after a refresh or an Undo: the saved run r
 
 A change to the table needs a run of "Load films" on `main` after the merge, because that's what applies migrations to the hosted database.
 
+## Errors and alerts
+
+Errors go to [Sentry](https://typarkerdev.sentry.io/issues/?project=4512692570423296), on its free plan. It emails Tyler when a new kind of problem appears on the live site, or one that was settled comes back, but not each time the same one repeats.
+
+| What broke                                    | How Sentry hears about it                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| The server                                    | `sentry.server.config.ts` reports every unexpected error. A 404 or a refused request isn't one       |
+| The game in a player's browser                | `sentry.client.config.ts` reports crashes. Films that don't load are the server's to report          |
+| The game or its database can't be reached     | Sentry opens `/api/health/database` every 30 minutes, which fails if there's no database or no films |
+| A film refresh failed, hung, or never started | "Load films" tells Sentry when it starts and ends. Sentry expects that on the 1st of each month      |
+
+Each report has the error, the page, the time and the app version (the commit), plus the browser and system versions. `cleanReport` in `shared/utils/error-report.ts` picks what's sent and hides connection strings, tokens, emails and IP addresses in error messages. No visits, clicks, recordings or player IDs are sent. The browser does connect to Sentry to send a report, so the Sentry project is also set to never store IP addresses.
+
+Reporting is off unless these are set:
+
+| Setting                  | Where                    | What for                                                                               |
+| ------------------------ | ------------------------ | -------------------------------------------------------------------------------------- |
+| `NUXT_PUBLIC_SENTRY_DSN` | Vercel                   | Where the app sends reports. It ends up in the page, so it isn't a secret              |
+| `SENTRY_AUTH_TOKEN`      | Vercel, marked sensitive | Uploads source maps during a build, so errors point at our code. It can't read reports |
+| `SENTRY_DSN`             | GitHub, a variable       | The same address, for the film refresh                                                 |
+
+Previews report too, marked `preview`, but don't send emails. If the "Load films" schedule changes, change it in `.github/scripts/report-refresh.mjs` as well. After "Delete all films", turn off the film refresh monitor in Sentry, or it emails every month.
+
+Checking the database more often than every 30 minutes would use up Neon's free hours: each check keeps the database awake for 5 minutes, so this already takes about 30 of the 100 hours a month.
+
 ## Load the films
 
 The loader in `server/seed/` asks TMDB for the most-voted films of each year from 1980 to 2025, works out the All Genres and Horror shortlists, and saves them with each film's title, year, director, poster path, genres and budget. The rules (how many films, the vote floor, the years, the tracks) are in `server/seed/rules.ts`.

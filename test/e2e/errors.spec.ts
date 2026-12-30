@@ -44,3 +44,28 @@ test("a bad link shows the game's own page, with a way back", async ({ game, pag
   await page.getByRole('link', { name: 'Back to the start' }).press('Enter')
   await expect(game.heading('Set up your run')).toBeVisible()
 })
+
+test('a crash in the browser is reported, with nothing about the player', async ({
+  game,
+  page,
+}) => {
+  const reports: string[] = []
+  await page.route('http://127.0.0.1:4999/**', async (route) => {
+    reports.push(route.request().postData() ?? '')
+    await route.fulfill({ json: {} })
+  })
+  // A list the game can't read.
+  await page.route('**/api/shortlists/all-genres/1989', (route) =>
+    route.fulfill({ json: { films: null } }),
+  )
+  await game.start(1988)
+  expect(reports).toEqual([])
+  await game.skip()
+
+  await expect.poll(() => reports.length).toBeGreaterThan(0)
+  const report = reports.join('\n')
+  expect(report).toContain('/play')
+  expect(report).toContain('"exception"')
+  expect(report).toContain('"infer_ip":"never"')
+  expect(report).not.toMatch(/ip_address|"user"|"headers"|"cookies"|"breadcrumbs"|"type":"session"/)
+})

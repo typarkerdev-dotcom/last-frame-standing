@@ -13,6 +13,13 @@ describe('pagePolicy', () => {
     expect(pagePolicy('abc')).toContain("img-src 'self' https://image.tmdb.org;")
   })
 
+  it('lets error reports go out only when they have somewhere to go', () => {
+    expect(pagePolicy('abc')).toContain("connect-src 'self';")
+    expect(pagePolicy('abc', { reportsTo: 'https://o1.ingest.us.sentry.io' })).toContain(
+      "connect-src 'self' https://o1.ingest.us.sentry.io;",
+    )
+  })
+
   it('allows the Vercel toolbar only when asked', () => {
     expect(pagePolicy('abc')).not.toContain('vercel')
     expect(pagePolicy('abc', { vercelToolbar: true })).toContain('frame-src https://vercel.live')

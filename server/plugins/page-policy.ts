@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { reportOrigin } from '#shared/utils/error-report'
 
 /** Gives every page a Content Security Policy with a nonce of its own. */
 export default defineNitroPlugin((nitro) => {
@@ -12,7 +13,8 @@ export default defineNitroPlugin((nitro) => {
     html.head = html.head.map((part) => addNonce(part, nonce))
     html.bodyAppend = html.bodyAppend.map((part) => addNonce(part, nonce))
     const vercelToolbar = process.env.VERCEL_ENV === 'preview'
-    setHeader(event, 'content-security-policy', pagePolicy(nonce, { vercelToolbar }))
+    const reportsTo = reportOrigin(useRuntimeConfig(event).public.sentry.dsn)
+    setHeader(event, 'content-security-policy', pagePolicy(nonce, { reportsTo, vercelToolbar }))
   })
 
   nitro.hooks.hook('render:response', (response) => {
