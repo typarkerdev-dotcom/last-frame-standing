@@ -47,7 +47,7 @@ flowchart LR
 2. **Browser to TMDB.** Posters come straight from `image.tmdb.org`, so TMDB sees the player's address.
 3. **Server to database.** Nitro holds the connection string in a server-only setting.
 4. **Loader to TMDB.** The answers are outside data. They are saved to the database and later shown as text.
-5. **Loader to database.** The "Load films" workflow is the only thing that writes. It loads the hosted database only from `main`.
+5. **Loader to database.** Only two workflows write to the hosted database, "Load films" and "Delete films", and both run only from `main`.
 
 ## Top threats
 
