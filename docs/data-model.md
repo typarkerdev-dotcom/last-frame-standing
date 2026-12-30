@@ -26,12 +26,14 @@ erDiagram
         int vote_count
         real vote_average
         bigint budget_usd "empty = not reported, never 0"
+        timestamptz updated_at "last fetched"
     }
     genres {
         int id PK "TMDB genre id"
         text name
         text slug UK
         bool is_track
+        timestamptz updated_at "last fetched"
     }
     movie_genres {
         int movie_id PK, FK
@@ -42,6 +44,7 @@ erDiagram
         smallint year
         int genre_id FK "empty = All Genres"
         text rules_version
+        timestamptz built_at "last fetched"
     }
     shortlist_movies {
         int shortlist_id PK, FK
@@ -72,6 +75,12 @@ The rules are in backlog item LFS-38.
 - **Horror years with fewer than 5 films:** that year simply has no Horror list, which is how the run knows to skip it.
 - **Ranking and eligibility:** `vote_count`, `vote_average`, `runtime_minutes` and `poster_path` are stored, so the seed can apply the rules and they can be checked later.
 - **Rules version:** each list records the rules version that built it, so a rules change can be spotted and rebuilt.
+
+## How old the data is
+
+TMDB's terms limit stored data to 6 months. `movies.updated_at`, `genres.updated_at` and `shortlists.built_at` record when each row was last fetched. `movie_genres` and `shortlist_movies` have no date of their own, because they're always fetched and replaced with their film or list. A monthly job refreshes everything and deletes what it couldn't refresh in time; see "Keep the films fresh" in the [README](../README.md).
+
+A later table that holds TMDB data needs a fetched date too, and a place in `server/seed/retention.ts`.
 
 ## Runs and brackets
 
