@@ -9,6 +9,7 @@ import {
   type Film,
   type Run,
 } from '#shared/utils/run'
+import { finalsStage } from '#shared/utils/finals'
 import { formatBudget } from '#shared/utils/budget'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
@@ -34,14 +35,39 @@ const screen = computed<Run | null>(() => {
   return { ...run.value, step: 'pick', keepers: run.value.keepers.slice(0, -1) }
 })
 const year = computed(() => (screen.value ? currentYear(screen.value) : 0))
-const yearNumber = computed(() => (screen.value ? screen.value.yearIndex + 1 : 0))
-const yearCount = computed(() => screen.value?.years.length ?? 1)
 const finished = computed(() => screen.value?.step === 'finished')
 const undoable = computed(() => screen.value && undoableFilm(screen.value))
-const keptCount = computed(() => screen.value?.keepers.length ?? 0)
+
+/** What the bar says about how far along the run is, and how full its strip is. */
+const place = computed((): { status: string; progress: number } => {
+  if (!screen.value) return { status: '', progress: 0 }
+  if (!finished.value) {
+    const { yearIndex, years } = screen.value
+    const progress = (yearIndex + 1) / years.length
+    return { status: `Year ${yearIndex + 1} of ${years.length}`, progress }
+  }
+  const stage = finalsStage(screen.value)
+  switch (stage.name) {
+    case 'decade-final': {
+      const { number, count } = stage
+      return { status: `Decade final ${number} of ${count}`, progress: number / count }
+    }
+    case 'decade-winners':
+      return { status: 'Decade winners', progress: 1 }
+    case 'match': {
+      const { round, roundCount, played, total } = stage
+      const at = round === roundCount ? 'The final' : `Round ${round} of ${roundCount}`
+      return { status: `Gauntlet · ${at}`, progress: (played + 1) / total }
+    }
+    case 'champion':
+      return { status: 'Gauntlet complete', progress: 1 }
+    default:
+      return { status: 'Run finished', progress: 1 }
+  }
+})
 
 useHead({
-  title: () => `${finished.value ? 'Run finished' : year.value} · Last Frame Standing`,
+  title: () => `${finished.value ? place.value.status : year.value} · Last Frame Standing`,
 })
 
 // A double tap must not count as two moves.
@@ -69,17 +95,10 @@ function endReveal() {
 function skipReveal() {
   if (revealed.value && taps.accept()) endReveal()
 }
-function startOver() {
-  if (taps.accept()) return navigateTo('/')
-}
 </script>
 
 <template>
-  <GameShell
-    v-if="run"
-    :status="finished ? 'Run finished' : `Year ${yearNumber} of ${yearCount}`"
-    :progress="yearNumber / yearCount"
-  >
+  <GameShell v-if="run" :status="place.status" :progress="place.progress">
     <GamePickScreen
       v-if="!finished"
       :key="year"
@@ -92,15 +111,14 @@ function startOver() {
       @skip="skip"
       @undo="undo"
     />
-    <!-- Decade finals and the gauntlet (SCRUM-61) take over from here. -->
-    <main v-else class="game-message" :inert="!!revealed">
-      <h1>That's every year</h1>
-      <p>You kept {{ keptCount }} {{ keptCount === 1 ? 'film' : 'films' }}.</p>
-      <GameButton @click="startOver">Start a new run</GameButton>
-      <GameButton v-if="undoable" variant="secondary" @click="undo">
-        Undo {{ undoable.year }} pick
-      </GameButton>
-    </main>
+    <GameFinals
+      v-else-if="screen"
+      :run="screen"
+      :active="!revealed"
+      :taps="taps"
+      @update="run = $event"
+      @restart="navigateTo('/')"
+    />
 
     <Transition name="reveal">
       <GameReveal

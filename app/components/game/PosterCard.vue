@@ -4,15 +4,26 @@ import type { Film } from '#shared/utils/run'
 
 // Figma's Poster card: a poster in a brass display case with a lamp above. With
 // no film it's an empty case, shown while the films load. `taken` empties the case
-// while the reveal has its poster.
-const props = defineProps<{ film?: Film; taken?: boolean }>()
+// while the reveal has its poster. A `badge` marks a winner, in full light.
+const props = defineProps<{
+  film?: Film
+  taken?: boolean
+  badge?: string
+  /** Show the director and year under the title. */
+  credit?: boolean
+  /** The card is as wide on a phone as on a wide screen. */
+  large?: boolean
+}>()
 
 const poster = computed(() => props.film?.posterPath && posterSources(props.film.posterPath))
 const failed = ref(false)
 </script>
 
 <template>
-  <span class="poster-card" :class="{ 'poster-card--taken': taken }">
+  <span
+    class="poster-card"
+    :class="{ 'poster-card--taken': taken, 'poster-card--lit': badge, 'poster-card--large': large }"
+  >
     <span class="poster-card__lamp" />
     <span class="poster-card__case">
       <!-- The placeholder art behind it shows until the poster loads, or if it can't. -->
@@ -21,12 +32,20 @@ const failed = ref(false)
         class="poster-card__art"
         :src="poster.src"
         :srcset="poster.srcset"
-        :sizes="CARD_POSTER_SIZES"
+        :sizes="large ? '152px' : CARD_POSTER_SIZES"
         alt=""
         @error="failed = true"
       />
+      <span v-if="badge" class="poster-card__badge lfs-text-caption">
+        <GameIcon name="star" />{{ badge }}
+      </span>
     </span>
-    <span v-if="film" class="poster-card__title">{{ film.title }}</span>
+    <span v-if="film" class="poster-card__words">
+      <span class="poster-card__title">{{ film.title }}</span>
+      <span v-if="credit" class="poster-card__credit lfs-text-caption">
+        {{ film.director ? `${film.director} · ${film.year}` : film.year }}
+      </span>
+    </span>
   </span>
 </template>
 
@@ -79,9 +98,40 @@ const failed = ref(false)
   visibility: hidden;
 }
 
-.poster-card__title {
+.poster-card--lit .poster-card__case {
+  background: var(--lfs-color-decor-brass-light);
+  box-shadow: var(--lfs-shadow-glow-spotlight);
+}
+
+.poster-card__badge {
+  position: absolute;
+  top: var(--lfs-space-2);
+  left: var(--lfs-space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--lfs-space-1);
+  padding: var(--lfs-space-1) var(--lfs-space-2);
+  border-radius: var(--lfs-radius-full);
+  background: var(--lfs-color-bg-brass);
+  color: var(--lfs-color-text-on-brass);
+}
+
+.poster-card__badge .game-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.poster-card__words {
   width: 100%;
   text-align: left;
+}
+
+.poster-card__credit {
+  display: block;
+  color: var(--lfs-color-text-secondary);
+}
+
+.poster-card__title {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -92,6 +142,12 @@ const failed = ref(false)
   font-weight: var(--lfs-text-label-small-font-weight);
   line-height: var(--lfs-text-label-small-line-height);
   overflow-wrap: break-word;
+}
+
+.poster-card--large .poster-card__title {
+  font-size: var(--lfs-text-title-card-font-size);
+  font-weight: var(--lfs-text-title-card-font-weight);
+  line-height: var(--lfs-text-title-card-line-height);
 }
 
 @media (min-width: 900px) {

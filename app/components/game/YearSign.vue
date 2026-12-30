@@ -1,15 +1,23 @@
 <script setup lang="ts">
 // Figma's Year sign: a velvet panel in a ring of brass bulbs. Every size in it
 // is the Figma component's, times --sign-scale.
-defineProps<{ year: number }>()
+withDefaults(
+  defineProps<{
+    text: string | number
+    caption?: string
+    /** For a word longer than a year. */
+    wide?: boolean
+  }>(),
+  { caption: 'Now showing' },
+)
 </script>
 
 <template>
-  <h1 class="year-sign">
+  <h1 class="year-sign" :class="{ 'year-sign--wide': wide }">
     <svg class="year-sign__bulbs" aria-hidden="true"><rect width="100%" height="100%" /></svg>
     <span class="year-sign__panel">
-      <span class="year-sign__caption">Now showing</span>{{ ' ' }}
-      <span class="year-sign__year">{{ year }}</span>
+      <span class="year-sign__caption">{{ caption }}</span>{{ ' ' }}
+      <span class="year-sign__year">{{ text }}</span>
     </span>
   </h1>
 </template>
@@ -20,13 +28,17 @@ defineProps<{ year: number }>()
 
   position: relative;
   flex: none;
-  width: calc(260px * var(--sign-scale));
+  width: calc(var(--sign-width, 260px) * var(--sign-scale));
   margin: 0;
   padding: calc(18px * var(--sign-scale));
   overflow: hidden;
   border-radius: calc(12px * var(--sign-scale));
   background: var(--lfs-color-bg-surface);
   letter-spacing: 0;
+}
+
+.year-sign--wide {
+  --sign-width: 350px;
 }
 
 .year-sign__bulbs {
@@ -58,6 +70,7 @@ defineProps<{ year: number }>()
 }
 
 .year-sign__caption {
+  text-transform: uppercase;
   color: var(--lfs-color-text-brass-light);
   font-size: calc(var(--lfs-text-label-marquee-font-size) * var(--sign-scale));
   font-weight: var(--lfs-text-label-marquee-font-weight);
@@ -66,6 +79,7 @@ defineProps<{ year: number }>()
 }
 
 .year-sign__year {
+  text-transform: none;
   color: var(--lfs-color-text-on-velvet);
   font-size: calc(var(--lfs-text-display-year-font-size) * var(--sign-scale));
   font-weight: var(--lfs-text-display-year-font-weight);

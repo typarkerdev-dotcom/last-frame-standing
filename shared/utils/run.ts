@@ -1,5 +1,6 @@
 // The rules of one run: which years it walks through, and what happens on Keep
 // and Skip. Plain functions that return a new run, so they're easy to test.
+import type { Finals } from './finals.ts'
 
 /** A genre track and the years the database has a shortlist for, oldest first. */
 export interface Track {
@@ -36,6 +37,8 @@ export interface Run {
   step: 'pick' | 'kept' | 'finished'
   /** The films kept so far, oldest first. A skipped year has none. */
   keepers: Film[]
+  /** The decade finals and gauntlet, once they've begun. See finals.ts. */
+  finals?: Finals
 }
 
 /** The slug for the track that isn't limited to one genre. */
