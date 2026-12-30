@@ -30,12 +30,9 @@ const notes = computed(() => {
 <template>
   <section class="winners" :class="{ 'winners--many': winners.length > 3 }">
     <GameFinalsHeader
-      eyebrow="Decade finals"
-      heading="Winners"
       sign="WINNERS"
       caption="Decade finals"
       :prompt="prompt"
-      sign-on-phone
       wide
       :active="active"
     />
@@ -154,13 +151,6 @@ const notes = computed(() => {
 
   .winners__winner {
     gap: var(--lfs-space-3);
-  }
-}
-
-/* Leaves room for the note above the buttons. */
-@media (min-width: 900px) and (min-height: 890px) and (max-height: 999px) {
-  .winners .year-sign {
-    --sign-scale: 1.1;
   }
 }
 

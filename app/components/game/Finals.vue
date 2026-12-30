@@ -107,7 +107,10 @@ watch(screenKey, () => window.scrollTo(0, 0))
     <div
       v-if="undone || !['decade-final', 'match'].includes(stage.name)"
       class="finals__actions game-actions"
-      :class="{ 'finals__actions--bar': stage.name === 'champion' }"
+      :class="{
+        'finals__actions--bar': stage.name === 'champion',
+        'finals__actions--quiet': ['decade-final', 'match'].includes(stage.name),
+      }"
     >
       <GameButton v-if="undone" variant="secondary" @click="undo">{{ undoLabel }}</GameButton>
       <GameButton
@@ -180,8 +183,22 @@ watch(screenKey, () => window.scrollTo(0, 0))
 }
 
 @media (hover: hover) {
+  .film-button:hover {
+    transform: translateY(-6px) scale(1.04);
+  }
+
+  /* The rest step back. */
+  :has(> .film-button:hover) > .film-button:not(:hover) {
+    opacity: 0.6;
+  }
+
   .film-button:hover .poster-card__case {
-    background: var(--lfs-color-decor-brass);
+    background: var(--lfs-color-decor-brass-light);
+    animation: none;
+  }
+
+  .film-button:hover .poster-card__action {
+    background: var(--lfs-color-decor-brass-light);
   }
 
   .film-button:hover .poster-card__lamp,
@@ -196,11 +213,16 @@ watch(screenKey, () => window.scrollTo(0, 0))
   box-shadow: var(--lfs-shadow-glow-spotlight);
 }
 
-.film-button--won {
-  transform: scale(1.05);
+.film-button.film-button--won {
+  opacity: 1;
+  transform: scale(1.06);
 }
 
-.film-button--lost {
+.film-button.film-button--won .poster-card__action {
+  background: var(--lfs-color-decor-brass-light);
+}
+
+:is(.decade, .match) .film-button.film-button--lost {
   opacity: 0.25;
   transform: scale(0.95);
 }
@@ -258,10 +280,19 @@ watch(screenKey, () => window.scrollTo(0, 0))
   }
 }
 
+/* While there's a film to pick, Undo stays smaller than the posters. */
+.finals .finals__actions--quiet .game-button {
+  flex: none;
+  width: 200px;
+  height: 44px;
+  border-color: var(--lfs-color-border-strong);
+  color: var(--lfs-color-text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .film-button,
-  .film-button--won,
-  .film-button--lost {
+  .film-button:hover,
+  .film-button.film-button--won,
+  :is(.decade, .match) .film-button.film-button--lost {
     transform: none;
   }
 }

@@ -43,11 +43,8 @@ const earlyLabel = computed(() => {
 <template>
   <section class="recap">
     <GameFinalsHeader
-      class="recap__header"
       eyebrow="How the gauntlet played out"
       heading="THE GAUNTLET"
-      sign=""
-      caption=""
       :prompt="summary"
       :active="active"
     />
@@ -119,19 +116,6 @@ const earlyLabel = computed(() => {
   align-items: center;
   gap: var(--lfs-space-3);
   width: 100%;
-}
-
-/* No sign here, on any screen, so the bracket starts high up. */
-.recap__header .finals-header__sign {
-  display: none;
-}
-
-.recap__header .finals-header__words {
-  display: flex;
-}
-
-.recap__header {
-  gap: var(--lfs-space-1);
 }
 
 .recap__rounds {

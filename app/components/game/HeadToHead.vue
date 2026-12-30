@@ -37,24 +37,24 @@ function pick(film: Film, event: MouseEvent) {
 </script>
 
 <template>
-  <section class="match">
+  <section class="match" :class="{ 'match--final': isFinal }">
     <GameFinalsHeader
       v-if="isFinal"
-      :eyebrow="`Round ${stage.round} of ${stage.roundCount}`"
-      heading="THE FINAL"
+      eyebrow="The final"
+      heading="PICK THE LAST FRAME STANDING"
       sign="FINAL"
       caption="The gauntlet"
-      prompt="Tap the film to crown."
+      outcome="to crown it"
       wide
       :active="active"
     />
     <GameFinalsHeader
       v-else
       :eyebrow="`Round ${stage.round} · ${caption}`"
-      heading="HEAD TO HEAD"
+      heading="WHICH FILM GOES ON?"
       :sign="`ROUND ${stage.round}`"
       :caption="caption"
-      prompt="Tap the film that goes on."
+      outcome="to send it on"
       wide
       :active="active"
     />
@@ -76,7 +76,13 @@ function pick(film: Film, event: MouseEvent) {
             </template>
             <template v-else>{{ film.year }}</template>
           </span>
-          <GamePosterCard :film="film" large :taken="crowned?.id === film.id" />
+          <GamePosterCard
+            :film="film"
+            large
+            :action="isFinal ? 'Crown' : 'Pick'"
+            :won="lit?.id === film.id"
+            :taken="crowned?.id === film.id"
+          />
         </button>
       </template>
     </div>
@@ -93,12 +99,19 @@ function pick(film: Film, event: MouseEvent) {
 
 .match__films {
   /* Two across, and short enough to fit under the header. */
-  --card: min(160px, (100vw - 72px) / 2, (100svh - 310px) / 1.5);
+  --card: min(160px, (100vw - 72px) / 2, (100svh - 330px) / 1.5);
 
   display: flex;
   align-items: flex-start;
   justify-content: center;
   gap: 6px;
+}
+
+/* The final's headline takes two lines on a phone. */
+@media (max-width: 899px) {
+  .match--final .match__films {
+    --card: min(160px, (100vw - 72px) / 2, (100svh - 372px) / 1.5);
+  }
 }
 
 .match .match__film {
@@ -145,6 +158,12 @@ function pick(film: Film, event: MouseEvent) {
     --card: 160px;
 
     gap: var(--lfs-space-12);
+  }
+}
+
+@media (min-width: 900px) and (max-height: 889px) {
+  .match__films {
+    --card: 130px;
   }
 }
 

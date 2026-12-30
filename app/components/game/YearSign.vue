@@ -7,19 +7,21 @@ withDefaults(
     caption?: string
     /** For a word longer than a year. */
     wide?: boolean
+    /** `p` where the screen has another heading. */
+    tag?: 'h1' | 'p'
   }>(),
-  { caption: 'Now showing' },
+  { caption: 'Now showing', tag: 'h1' },
 )
 </script>
 
 <template>
-  <h1 class="year-sign" :class="{ 'year-sign--wide': wide }">
+  <component :is="tag" class="year-sign" :class="{ 'year-sign--wide': wide }">
     <svg class="year-sign__bulbs" aria-hidden="true"><rect width="100%" height="100%" /></svg>
     <span class="year-sign__panel">
       <span class="year-sign__caption">{{ caption }}</span>{{ ' ' }}
       <span class="year-sign__year">{{ text }}</span>
     </span>
-  </h1>
+  </component>
 </template>
 
 <style>
@@ -34,6 +36,7 @@ withDefaults(
   overflow: hidden;
   border-radius: calc(12px * var(--sign-scale));
   background: var(--lfs-color-bg-surface);
+  font-family: var(--lfs-font-display);
   letter-spacing: 0;
 }
 
