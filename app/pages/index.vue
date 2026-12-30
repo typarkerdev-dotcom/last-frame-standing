@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { createRun, startYearFor, type Track } from '#shared/utils/run'
+import { canContinue } from '#shared/utils/saved-run'
+import { createTapGuard, type TapGuard } from '#shared/utils/tap-guard'
+import { placeOf } from '#shared/utils/place'
 
 useHead({ title: 'Last Frame Standing' })
 
-const { data: tracks, error, refresh } = await useFetch<Track[]>('/api/tracks')
+const {
+  data: tracks,
+  error,
+  status,
+  refresh,
+} = await useFetch<Track[]>('/api/tracks', { timeout: LOAD_TIMEOUT_MS })
 
 const trackSlug = ref(tracks.value?.[0]?.slug)
 const track = computed(
@@ -19,18 +27,59 @@ watch(track, (next) => {
 })
 
 const run = useRun()
+const lost = useRunLost()
+
+// The server can't see a saved run and draws the form, so the page must start out
+// the same in the browser.
+const ready = ref(import.meta.client && !useNuxtApp().isHydrating)
+onMounted(() => (ready.value = true))
+
+const startingOver = ref(false)
+const unfinished = computed(() =>
+  ready.value && !startingOver.value && canContinue(run.value, tracks.value) ? run.value : null,
+)
+/** There was a run to carry on, but it can't be played any more. */
+const gone = computed(
+  () =>
+    ready.value &&
+    (lost.value || (canContinue(run.value) && !canContinue(run.value, tracks.value))),
+)
+
+// Play sits near where Start over was, so a double tap must not press both.
+let taps: TapGuard | undefined
+const heading = useTemplateRef<HTMLElement>('heading')
+async function startOver() {
+  startingOver.value = true
+  taps = createTapGuard()
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+}
+
 async function play() {
-  if (!track.value || startYear.value === undefined) return
+  if (!track.value || startYear.value === undefined || (taps && !taps.accept())) return
+  lost.value = false
   run.value = createRun(track.value, startYear.value)
   await navigateTo('/play')
 }
 </script>
 
 <template>
-  <GameShell status="New run">
-    <main v-if="error || !track" class="game-message">
-      <h1>Set up your run</h1>
-      <p role="alert">
+  <GameShell
+    :status="unfinished ? 'Run saved' : 'New run'"
+    :progress="unfinished ? placeOf(unfinished).progress : undefined"
+  >
+    <GameContinueRun
+      v-if="unfinished"
+      :run="unfinished"
+      @continue="navigateTo('/play')"
+      @start-over="startOver"
+    />
+
+    <main v-else-if="error || !track" class="game-message">
+      <h1 ref="heading" class="start__title" tabindex="-1">Set up your run</h1>
+      <!-- Taken away during a retry, so screen readers hear the message again if that fails too. -->
+      <p v-if="status === 'pending'" role="status">Loading the film list…</p>
+      <p v-else role="alert">
         {{ error ? "The film list didn't load." : 'No films are loaded yet.' }}
       </p>
       <GameButton variant="secondary" @click="refresh()">Try again</GameButton>
@@ -41,9 +90,12 @@ async function play() {
         <div class="start__body">
           <div>
             <p class="start__eyebrow lfs-text-label-eyebrow">Tonight’s program</p>
-            <h1 class="start__heading">Set up your run</h1>
+            <h1 ref="heading" class="start__heading start__title" tabindex="-1">Set up your run</h1>
             <p class="start__lede">
               Pick a genre track and a start year. Then keep one film from each year.
+            </p>
+            <p v-if="gone" class="start__gone lfs-text-body-s" role="status">
+              Your last run can't be reopened, so here's a fresh start.
             </p>
           </div>
 
@@ -136,6 +188,16 @@ async function play() {
 .start__lede {
   margin: 0;
   color: var(--lfs-color-text-secondary);
+}
+
+.start__gone {
+  margin: var(--lfs-space-3) 0 0;
+  color: var(--lfs-color-text-brass-light);
+}
+
+.start__title:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .start__choices {

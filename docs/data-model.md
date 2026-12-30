@@ -75,7 +75,7 @@ The rules are in backlog item LFS-38.
 
 ## Runs and brackets
 
-Runs aren't in the database. There are no accounts in v1, so a run lives in the player's browser: the `Run` type in [`shared/utils/run.ts`](../shared/utils/run.ts), with its bracket (the draw order and each match's winner) in the `Finals` type in [`shared/utils/finals.ts`](../shared/utils/finals.ts). Byes and rounds are worked out from the draw, so they aren't stored.
+Runs aren't in the database. There are no accounts in v1, so a run lives in the player's browser (for 150 days at most): the `Run` type in [`shared/utils/run.ts`](../shared/utils/run.ts), with its bracket (the draw order and each match's winner) in the `Finals` type in [`shared/utils/finals.ts`](../shared/utils/finals.ts). Byes and rounds are worked out from the draw, so they aren't stored.
 
 ## Budgets
 

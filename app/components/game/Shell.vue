@@ -5,6 +5,8 @@
 defineProps<{
   /** Quiet text on the right, such as "Year 3 of 34". */
   status?: string
+  /** Quiet text before the status, such as the genre track. On a phone it's above it. */
+  track?: string
   /** Share of the run done, 0 to 1. Leave out for no strip. */
   progress?: number
 }>()
@@ -18,7 +20,13 @@ defineProps<{
     </div>
     <header class="game-shell__bar">
       <p class="game-shell__name lfs-text-heading-h3">Last Frame Standing</p>
-      <p v-if="status" class="game-shell__status lfs-text-label-small">{{ status }}</p>
+      <p v-if="status" class="game-shell__status lfs-text-label-small">
+        <template v-if="track">
+          <span class="game-shell__track">{{ track }}</span>
+          <span class="game-shell__dot"> · </span>
+        </template>
+        <span>{{ status }}</span>
+      </p>
     </header>
     <slot />
   </div>
@@ -77,7 +85,21 @@ defineProps<{
 .game-shell__status {
   margin: 0;
   color: var(--lfs-color-text-secondary);
+  text-align: right;
   white-space: nowrap;
+}
+
+/* Two short lines on a phone, where one long one would run into the game's name. */
+@media (max-width: 899px) {
+  .game-shell__status > span {
+    display: block;
+    line-height: 1.3;
+  }
+
+  .game-shell__status > .game-shell__dot {
+    position: absolute;
+    opacity: 0;
+  }
 }
 
 /* The buttons stay in view at the bottom of the screen. */

@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import {
   currentYear,
+  dropYear,
   keepFilm,
   leaveReveal,
+  leftOutLine,
   skipYear,
   undoableYear,
   undoYear,
   type Film,
   type Run,
 } from '#shared/utils/run'
-import { finalsStage } from '#shared/utils/finals'
 import { formatBudget } from '#shared/utils/budget'
+import { placeOf } from '#shared/utils/place'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
 definePageMeta({
@@ -36,35 +38,10 @@ const screen = computed<Run | null>(() => {
 })
 const year = computed(() => (screen.value ? currentYear(screen.value) : 0))
 const finished = computed(() => screen.value?.step === 'finished')
+const leftOut = computed(() => screen.value && leftOutLine(screen.value))
 const undoable = computed(() => screen.value && undoableYear(screen.value))
 
-/** What the bar says about how far along the run is, and how full its strip is. */
-const place = computed((): { status: string; progress: number } => {
-  if (!screen.value) return { status: '', progress: 0 }
-  if (!finished.value) {
-    const { yearIndex, years } = screen.value
-    const progress = (yearIndex + 1) / years.length
-    return { status: `Year ${yearIndex + 1} of ${years.length}`, progress }
-  }
-  const stage = finalsStage(screen.value)
-  switch (stage.name) {
-    case 'decade-final': {
-      const { number, count } = stage
-      return { status: `Decade final ${number} of ${count}`, progress: number / count }
-    }
-    case 'decade-winners':
-      return { status: 'Decade winners', progress: 1 }
-    case 'match': {
-      const { round, roundCount, played, total } = stage
-      const at = round === roundCount ? 'The final' : `Round ${round} of ${roundCount}`
-      return { status: `Gauntlet · ${at}`, progress: (played + 1) / total }
-    }
-    case 'champion':
-      return { status: 'Gauntlet complete', progress: 1 }
-    default:
-      return { status: 'Run finished', progress: 1 }
-  }
-})
+const place = computed(() => (screen.value ? placeOf(screen.value) : { status: '', progress: 0 }))
 
 useHead({
   title: () => `${finished.value ? place.value.status : year.value} · Last Frame Standing`,
@@ -82,6 +59,9 @@ function keep(film: Film, from: DOMRect) {
 function skip() {
   if (run.value && taps.accept()) run.value = skipYear(run.value)
 }
+function drop() {
+  if (run.value && taps.accept()) run.value = dropYear(run.value)
+}
 function undo() {
   if (run.value && taps.accept()) run.value = undoYear(run.value)
 }
@@ -98,7 +78,12 @@ function skipReveal() {
 </script>
 
 <template>
-  <GameShell v-if="run" :status="place.status" :progress="place.progress">
+  <GameShell
+    v-if="run"
+    :status="place.status"
+    :track="finished ? undefined : run.track.name"
+    :progress="place.progress"
+  >
     <GamePickScreen
       v-if="!finished"
       :key="year"
@@ -107,8 +92,11 @@ function skipReveal() {
       :active="!revealed"
       :taken="revealed"
       :undoable="undoable"
+      :left-out="leftOut"
       @keep="keep"
       @skip="skip"
+      @drop="drop"
+      @restart="navigateTo('/')"
       @undo="undo"
     />
     <GameFinals
