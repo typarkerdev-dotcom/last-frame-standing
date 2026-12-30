@@ -43,3 +43,35 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+  browser-tests:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      # Builds the game and plays it with made-up films in a throwaway
+      # database, so it needs no secrets. See test/e2e.
+      - name: Browser tests
+        run: npm run test:e2e
+
+      # Has a trace of each failed test: every step, with screenshots.
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-test-report
+          path: playwright-report
+          retention-days: 7
