@@ -8,7 +8,7 @@ export interface Track {
   years: number[]
 }
 
-/** One film on the pick screen. Its budget stays out, since that shows only after the pick. */
+/** One film on a shortlist. */
 export interface Film {
   id: number
   title: string
@@ -16,6 +16,8 @@ export interface Film {
   director: string | null
   /** TMDB poster path, e.g. "/abc123.jpg". See shared/utils/posters.ts. */
   posterPath: string | null
+  /** In US dollars, or null when TMDB doesn't know it. Shown only after the pick. */
+  budgetUsd: number | null
 }
 
 export interface Shortlist {
@@ -68,6 +70,26 @@ export function createRun(track: Track, startYear: number): Run {
 
 export function currentYear(run: Run): number {
   return run.years[run.yearIndex]!
+}
+
+/** The film kept on the year just before this screen, which Undo takes back, or null. */
+export function undoableFilm(run: Run): Film | null {
+  if (run.step === 'kept') return null
+  const lastYear = run.step === 'finished' ? currentYear(run) : run.years[run.yearIndex - 1]
+  const film = run.keepers.at(-1)
+  return film && film.year === lastYear ? film : null
+}
+
+/** Takes back the last pick and returns to its year. */
+export function undoPick(run: Run): Run {
+  const film = undoableFilm(run)
+  if (!film) return run
+  return {
+    ...run,
+    yearIndex: run.years.indexOf(film.year),
+    step: 'pick',
+    keepers: run.keepers.slice(0, -1),
+  }
 }
 
 /** The year after this one, or null on the last year. */

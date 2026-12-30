@@ -8,6 +8,8 @@ import {
   shuffle,
   skipYear,
   startYearFor,
+  undoableFilm,
+  undoPick,
   type Film,
   type Track,
 } from '../../shared/utils/run'
@@ -19,6 +21,7 @@ const film = (year: number): Film => ({
   year,
   director: null,
   posterPath: null,
+  budgetUsd: null,
 })
 
 describe('startYearFor', () => {
@@ -110,5 +113,28 @@ describe('shuffle', () => {
 
   it('follows the random numbers it is given', () => {
     expect(shuffle([1, 2, 3], () => 0)).toEqual([2, 3, 1])
+  })
+})
+
+describe('undoing a pick', () => {
+  const kept1992 = leaveReveal(keepFilm(createRun(track, 1992), film(1992)))
+
+  it('returns to the year of the pick, with the film taken back', () => {
+    expect(undoableFilm(kept1992)).toEqual(film(1992))
+    expect(undoPick(kept1992)).toEqual(createRun(track, 1992))
+  })
+
+  it('works from the closing screen', () => {
+    const finished = leaveReveal(keepFilm(createRun(track, 1994), film(1994)))
+    expect(finished.step).toBe('finished')
+    expect(undoPick(finished)).toEqual(createRun(track, 1994))
+  })
+
+  it('offers nothing after a skip, before the first pick, or during a reveal', () => {
+    const start = createRun(track, 1992)
+    for (const run of [start, skipYear(kept1992), keepFilm(start, film(1992))]) {
+      expect(undoableFilm(run)).toBeNull()
+      expect(undoPick(run)).toBe(run)
+    }
   })
 })

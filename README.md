@@ -58,12 +58,12 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 
 ## The game screens
 
-| Path    | Screen                                                                                                    |
-| ------- | --------------------------------------------------------------------------------------------------------- |
-| `/`     | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.          |
-| `/play` | The run: pick screen, the film just kept, and a closing screen. Without a run, it goes back to the start. |
+| Path    | Screen                                                                                                                      |
+| ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/`     | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.                            |
+| `/play` | The run: pick screen, a short reveal of the film just kept, and a closing screen. Without a run, it goes back to the start. |
 
-The rules of a run (which years, what Keep and Skip do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time and leaves the budget out, since that shows only after the pick. The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
+The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster and budget fill the screen for 1.5 seconds while the next year loads behind them, and Undo takes the pick back. The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
 
 ## Load the films
 

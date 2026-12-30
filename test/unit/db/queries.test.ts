@@ -27,8 +27,8 @@ describe('with films loaded', () => {
   beforeAll(async () => {
     await saveShortlists(db, [drama, horror], {
       movies: [
-        film(11, { title: 'The Shining', genres: [drama, horror] }),
-        film(12, { credits: { crew: [] } }),
+        film(11, { title: 'The Shining', genres: [drama, horror], budget: 19_000_000 }),
+        film(12, { credits: { crew: [] }, budget: 0 }),
         film(13, { release_date: '1981-03-01' }),
       ],
       shortlists: [
@@ -47,7 +47,7 @@ describe('with films loaded', () => {
     ])
   })
 
-  it("loads one year's films in rank order, without the budget", async () => {
+  it("loads one year's films in rank order, with an unknown budget as null", async () => {
     expect(await findShortlist(db, 'all-genres', 1980)).toEqual({
       track: 'all-genres',
       year: 1980,
@@ -58,6 +58,7 @@ describe('with films loaded', () => {
           year: 1980,
           director: null,
           posterPath: '/poster-12.jpg',
+          budgetUsd: null,
         },
         {
           id: expect.any(Number),
@@ -65,6 +66,7 @@ describe('with films loaded', () => {
           year: 1980,
           director: 'Director 11',
           posterPath: '/poster-11.jpg',
+          budgetUsd: 19_000_000,
         },
       ],
     })

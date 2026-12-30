@@ -15,4 +15,10 @@ it('takes one tap, then ignores more until the pause is over', () => {
   expect(tapAt(1300)).toBe(false)
   // An ignored tap doesn't make the pause longer.
   expect(tapAt(1500)).toBe(true)
+
+  // The screen changed by itself, so the pause starts again.
+  time = 3000
+  taps.pause()
+  expect(tapAt(3300)).toBe(false)
+  expect(tapAt(3500)).toBe(true)
 })

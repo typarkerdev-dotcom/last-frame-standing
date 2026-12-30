@@ -41,6 +41,7 @@ export async function findShortlist<T extends PgQueryResultHKT>(
       year: movies.releaseYear,
       director: movies.director,
       posterPath: movies.posterPath,
+      budgetUsd: movies.budgetUsd,
     })
     .from(shortlists)
     .leftJoin(genres, eq(shortlists.genreId, genres.id))

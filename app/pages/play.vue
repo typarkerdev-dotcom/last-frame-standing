@@ -5,8 +5,11 @@ import {
   keepFilm,
   leaveReveal,
   skipYear,
+  undoableFilm,
+  undoPick,
   type Film,
 } from '#shared/utils/run'
+import { formatBudget } from '#shared/utils/budget'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
 definePageMeta({
@@ -22,13 +25,20 @@ const yearNumber = computed(() => (run.value ? run.value.yearIndex + 1 : 0))
 const yearCount = computed(() => run.value?.years.length ?? 1)
 const finished = computed(() => run.value?.step === 'finished')
 const lastKept = computed(() => run.value?.keepers.at(-1))
+const revealed = computed(() => (run.value?.step === 'kept' ? lastKept.value : undefined))
+// During a reveal the next year is already there behind it, loading its films.
+const pickYear = computed(() => {
+  if (!run.value || finished.value) return null
+  return revealed.value ? followingYear(run.value) : year.value
+})
+const undoable = computed(() => run.value && undoableFilm(run.value))
 const keptCount = computed(() => run.value?.keepers.length ?? 0)
 
 useHead({
   title: () => `${finished.value ? 'Run finished' : year.value} · Last Frame Standing`,
 })
 
-// A double tap must not skip two years or pass the kept film.
+// A double tap must not count as two moves.
 const taps = createTapGuard()
 
 function keep(film: Film) {
@@ -37,8 +47,14 @@ function keep(film: Film) {
 function skip() {
   if (run.value && taps.accept()) run.value = skipYear(run.value)
 }
-function next() {
-  if (run.value && taps.accept()) run.value = leaveReveal(run.value)
+function undo() {
+  if (run.value && taps.accept()) run.value = undoPick(run.value)
+}
+function endReveal() {
+  if (!run.value) return
+  run.value = leaveReveal(run.value)
+  // A tap meant for the reveal must not pick a film from the year behind it.
+  taps.pause()
 }
 function startOver() {
   if (taps.accept()) return navigateTo('/')
@@ -52,24 +68,45 @@ function startOver() {
     :progress="yearNumber / yearCount"
   >
     <GamePickScreen
-      v-if="run.step === 'pick'"
-      :key="year"
+      v-if="pickYear"
+      :key="pickYear"
       :track="run.track.slug"
-      :year="year"
+      :year="pickYear"
+      :active="!revealed"
+      :undoable="undoable"
       @keep="keep"
       @skip="skip"
-    />
-    <GameKeptScreen
-      v-else-if="run.step === 'kept' && lastKept"
-      :film="lastKept"
-      :next-year="followingYear(run)"
-      @next="next"
+      @undo="undo"
     />
     <!-- Decade finals and the gauntlet (SCRUM-61) take over from here. -->
-    <main v-else class="game-message">
+    <main v-else-if="finished" class="game-message">
       <h1>That's every year</h1>
       <p>You kept {{ keptCount }} {{ keptCount === 1 ? 'film' : 'films' }}.</p>
       <GameButton @click="startOver">Start a new run</GameButton>
+      <GameButton v-if="undoable" variant="quiet" @click="undo">
+        Undo {{ undoable.year }} pick
+      </GameButton>
     </main>
+
+    <Transition name="reveal">
+      <GameReveal v-if="revealed" :key="revealed.id" :film="revealed" @done="endReveal" />
+    </Transition>
+    <p class="play__news" aria-live="polite">
+      <template v-if="revealed">
+        You kept {{ revealed.title }}. Budget: {{ formatBudget(revealed.budgetUsd) }}.
+      </template>
+    </p>
   </GameShell>
 </template>
+
+<style>
+/* For screen readers only. */
+.play__news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+</style>

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { posterSources } from '#shared/utils/posters'
+import { CARD_POSTER_SIZES, posterSources } from '#shared/utils/posters'
 import type { Film } from '#shared/utils/run'
 
 // Figma's Poster card: a poster in a brass display case with a lamp above. With
 // no film it's an empty case, shown while the films load.
-const props = defineProps<{ film?: Film; state?: 'default' | 'tapped' | 'kept' }>()
+const props = defineProps<{ film?: Film }>()
 
 const poster = computed(() => props.film?.posterPath && posterSources(props.film.posterPath))
 const failed = ref(false)
 </script>
 
 <template>
-  <span class="poster-card" :class="`poster-card--${state ?? 'default'}`">
+  <span class="poster-card">
     <span class="poster-card__lamp" />
     <span class="poster-card__case">
       <!-- The placeholder art behind it shows until the poster loads, or if it can't. -->
@@ -20,22 +20,12 @@ const failed = ref(false)
         class="poster-card__art"
         :src="poster.src"
         :srcset="poster.srcset"
-        sizes="(min-width: 900px) 152px, 96px"
+        :sizes="CARD_POSTER_SIZES"
         alt=""
         @error="failed = true"
       />
-      <span v-if="state === 'kept'" class="poster-card__badge lfs-text-caption">
-        <GameIcon name="star" />Kept
-      </span>
     </span>
-    <span v-if="film" class="poster-card__text">
-      <span class="poster-card__title">{{ film.title }}</span>
-      <span v-if="state && state !== 'default'" class="poster-card__meta lfs-text-caption">
-        <template v-if="film.director">
-          <span class="poster-card__director">{{ film.director }}</span>&nbsp;·&nbsp;</template
-        >{{ film.year }}
-      </span>
-    </span>
+    <span v-if="film" class="poster-card__title">{{ film.title }}</span>
   </span>
 </template>
 
@@ -80,15 +70,9 @@ const failed = ref(false)
   object-fit: cover;
 }
 
-.poster-card__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.poster-card__title {
   width: 100%;
   text-align: left;
-}
-
-.poster-card__title {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -99,51 +83,6 @@ const failed = ref(false)
   font-weight: var(--lfs-text-label-small-font-weight);
   line-height: var(--lfs-text-label-small-line-height);
   overflow-wrap: break-word;
-}
-
-.poster-card__meta {
-  display: flex;
-  color: var(--lfs-color-text-secondary);
-  white-space: nowrap;
-}
-
-/* A long list of directors is cut short, so the year always shows. */
-.poster-card__director {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.poster-card--tapped .poster-card__case {
-  background: var(--lfs-color-decor-brass);
-}
-
-.poster-card--kept .poster-card__case {
-  background: var(--lfs-color-decor-brass-light);
-}
-
-.poster-card--tapped .poster-card__lamp,
-.poster-card--tapped .poster-card__case,
-.poster-card--kept .poster-card__lamp,
-.poster-card--kept .poster-card__case {
-  box-shadow: var(--lfs-shadow-glow-spotlight);
-}
-
-.poster-card__badge {
-  position: absolute;
-  top: var(--lfs-space-2);
-  left: var(--lfs-space-2);
-  display: flex;
-  align-items: center;
-  gap: var(--lfs-space-1);
-  padding: var(--lfs-space-1) var(--lfs-space-2);
-  border-radius: var(--lfs-radius-full);
-  background: var(--lfs-color-bg-brass);
-  color: var(--lfs-color-text-on-brass);
-}
-
-.poster-card__badge .game-icon {
-  width: 12px;
-  height: 12px;
 }
 
 @media (min-width: 900px) {
