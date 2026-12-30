@@ -28,8 +28,9 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
-    // The run is saved in the browser, so the server can't draw this page.
+    // The run is saved in the browser, so the server can't draw these pages.
     '/play': { ssr: false },
+    '/your-run': { ssr: false },
   },
   runtimeConfig: {
     // Server-only. Set NUXT_DATABASE_URL in .env (see .env.example).

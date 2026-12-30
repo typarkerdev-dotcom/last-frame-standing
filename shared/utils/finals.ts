@@ -67,6 +67,19 @@ export function decadesOf(run: Run): Decade[] {
   }))
 }
 
+/** Every year of the run by decade, oldest first, with the film kept, or null if it was skipped. */
+export function yearsByDecade(
+  run: Run,
+): { decade: number; years: { year: number; film: Film | null }[] }[] {
+  const kept = new Map(run.keepers.map((film) => [film.year, film]))
+  return decadesOf(run).map(({ decade }) => ({
+    decade,
+    years: run.years
+      .filter((year) => decadeOf(year) === decade)
+      .map((year) => ({ year, film: kept.get(year) ?? null })),
+  }))
+}
+
 /** A decade with one keeper is won without a pick, so only these get a screen. */
 const contestedDecades = (run: Run) => decadesOf(run).filter((d) => d.keepers.length > 1)
 

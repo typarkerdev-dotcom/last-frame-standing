@@ -118,6 +118,7 @@ function skipReveal() {
       :taps="taps"
       @update="run = $event"
       @restart="navigateTo('/')"
+      @see-run="navigateTo('/your-run')"
     />
 
     <Transition name="reveal">

@@ -7,6 +7,7 @@ import {
   pickInFinals,
   startGauntlet,
   undoInFinals,
+  yearsByDecade,
 } from '../../shared/utils/finals'
 import {
   createRun,
@@ -220,5 +221,39 @@ describe('a refresh', () => {
     expect(loadRun(null)).toBeNull()
     expect(loadRun('not json')).toBeNull()
     expect(loadRun('{"version":0,"run":{}}')).toBeNull()
+  })
+})
+
+describe('the years of a finished run', () => {
+  it('lists every year in order by decade, with null for a skipped one', () => {
+    const run = finishedRun(1998, 2011, [1998, 2000, 2011])
+    const listed = yearsByDecade(run).map(({ decade, years }) => [
+      decade,
+      years.map(({ year, film }) => [year, film?.title ?? null]),
+    ])
+    expect(listed[0]).toEqual([
+      1990,
+      [
+        [1998, 'Film 1998'],
+        [1999, null],
+      ],
+    ])
+    expect(listed.map(([decade]) => decade)).toEqual([1990, 2000, 2010])
+    expect(yearsByDecade(run).flatMap(({ years }) => years.map(({ year }) => year))).toEqual(
+      run.years,
+    )
+  })
+
+  it("leaves out years the track doesn't have", () => {
+    const run = createRun({ slug: 'horror', name: 'Horror', years: [1981, 1984] }, 1981)
+    expect(yearsByDecade(run)).toEqual([
+      {
+        decade: 1980,
+        years: [
+          { year: 1981, film: null },
+          { year: 1984, film: null },
+        ],
+      },
+    ])
   })
 })
