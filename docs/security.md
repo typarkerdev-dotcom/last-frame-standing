@@ -51,16 +51,16 @@ flowchart LR
 
 ## Top threats
 
-| Threat                                                        | How it's handled                                                                                                                                                                                         |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A key leaks through the code, the logs or the browser bundle  | Keys live in Vercel and GitHub settings. gitleaks reads the whole git history on every pull request. A test builds the site with made-up keys and fails if one shows up in the browser's files.          |
-| A package we use has a known hole, or is taken over           | `npm ci` installs only what `package-lock.json` lists. npm audit fails on high and critical advisories, and Dependabot alerts are on. GitHub Actions are pinned to exact commits.                        |
-| A film title or other outside text runs as a script (XSS)     | Vue escapes text, and the code scan fails on raw HTML (`v-html`). If something still got in, the Content Security Policy runs only our own files and scripts carrying that response's nonce.             |
-| SQL injection through the track or year                       | Both must match a strict pattern before the database is asked, and Drizzle sends them as parameters.                                                                                                     |
-| A flood of requests uses up the free plans                    | Good API answers are cached at the edge for an hour. Each address gets 300 pages and API answers a minute, then a 429. Vercel's own DDoS protection is in front. See [the limit's limits](#rate-limits). |
-| Another site shows the game in a frame to trick clicks        | `frame-ancestors 'none'` and `X-Frame-Options: DENY`.                                                                                                                                                    |
-| A pull request from a stranger reads the repository's secrets | GitHub gives pull requests from forks no secrets, and the trial load skips them. The hosted load runs only from `main`.                                                                                  |
-| Someone edits their saved run                                 | It only changes what they see. The server never reads it.                                                                                                                                                |
+| Threat                                                        | How it's handled                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A key leaks through the code, the logs or the browser bundle  | Keys live in Vercel and GitHub settings. gitleaks reads the whole git history on every pull request. A test builds the site with made-up keys and fails if one shows up in the browser's files.                                                                 |
+| A package we use has a known hole, or is taken over           | `npm ci` installs only what `package-lock.json` lists. npm audit fails on high and critical advisories, and Dependabot alerts are on. GitHub Actions are pinned to exact commits.                                                                               |
+| A film title or other outside text runs as a script (XSS)     | Vue escapes text, and the code scan fails on raw HTML (`v-html`). If something still got in, the Content Security Policy runs only our own files and scripts carrying that response's nonce.                                                                    |
+| SQL injection through the track or year                       | Both must match a strict pattern before the database is asked, and Drizzle sends them as parameters.                                                                                                                                                            |
+| A flood of requests uses up the free plans                    | Good API answers are cached at the edge for an hour. Each address gets 300 pages and API answers a minute, then a 429. In front of that, a Vercel firewall rule limits the API, and Vercel has its own DDoS protection. See [the limit's limits](#rate-limits). |
+| Another site shows the game in a frame to trick clicks        | `frame-ancestors 'none'` and `X-Frame-Options: DENY`.                                                                                                                                                                                                           |
+| A pull request from a stranger reads the repository's secrets | GitHub gives pull requests from forks no secrets, and the trial load skips them. The hosted load runs only from `main`.                                                                                                                                         |
+| Someone edits their saved run                                 | It only changes what they see. The server never reads it.                                                                                                                                                                                                       |
 
 ## Rules for input
 
@@ -74,7 +74,7 @@ flowchart LR
 
 `nuxt.config.ts` sends these with every response. The values are in `server/utils/security-headers.ts`.
 
-- **Strict-Transport-Security:** two years. It leaves out subdomains, since the final address isn't chosen yet and the rule would cover sites that aren't this one.
+- **Strict-Transport-Security:** two years. It leaves out subdomains, since the game shares its address with the portfolio and the rule would cover sites that aren't this one.
 - **X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy:** no guessing file types, no framing, no full addresses sent to other sites, and no camera, microphone, location, payment or USB.
 - **Content-Security-Policy:** pages get theirs from `server/plugins/page-policy.ts`, with a new nonce each time. Scripts, fonts and requests come only from the site, and images also from `image.tmdb.org`. API answers get a policy that allows nothing.
 
@@ -89,7 +89,9 @@ A new outside service (analytics, error reporting) won't load until its address 
 
 `server/middleware/rate-limit.ts` counts requests per address and minute. Playing doesn't come close: one year needs one request. `NUXT_REQUESTS_PER_MINUTE` changes the limit.
 
-The counts live in the memory of each running copy of the server. When Vercel runs several copies, or starts a fresh one, an address can get more than 300. That slows a single noisy visitor but won't stop a spread-out attack. A rate limiting rule in Vercel's firewall counts in front of the site instead; the Hobby plan [includes one](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting). It's a setting in the Vercel dashboard, so it's an open item below.
+The counts live in the memory of each running copy of the server. When Vercel runs several copies, or starts a fresh one, an address can get more than 300. That slows a single noisy visitor but won't stop a spread-out attack.
+
+A [rate limiting rule in Vercel's firewall](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) counts in front of the site instead. It allows 100 requests a minute per address to paths starting with `/last-frame-standing/api`, then denies the rest. It's set in the Vercel dashboard, not in this repository, so if the game's path changes, the rule has to change too.
 
 ## When a package has a known vulnerability
 
@@ -122,8 +124,8 @@ ASVS 5.0.0 has 70 Level 1 requirements. These are the 25 that apply to the game.
 | 3.5.3          | Changes don't use GET                          | ✅ No route changes anything                                                                     |
 | 4.1.1          | Correct content type on every response         | ✅ Set by Nitro, UTF-8 for pages                                                                 |
 | 11.4.1         | Approved hashing and random numbers            | ✅ The nonce comes from Node's `crypto`. The gauntlet's draw is only a game, so it isn't covered |
-| 12.1.1         | TLS 1.2 or 1.3 only                            | ⬜ Vercel handles it; check it on the final address (SCRUM-59)                                   |
-| 12.2.1, 12.2.2 | HTTPS everywhere, with a trusted certificate   | ⬜ Vercel handles it; check it on the final address (SCRUM-59)                                   |
+| 12.1.1         | TLS 1.2 or 1.3 only                            | ⬜ Vercel handles it; check it on the live address                                               |
+| 12.2.1, 12.2.2 | HTTPS everywhere, with a trusted certificate   | ⬜ Vercel handles it; check it on the live address                                               |
 | 13.4.1         | No `.git` folder on the site                   | ✅ Only the build output is published                                                            |
 | 14.2.1         | Nothing sensitive in addresses                 | ✅ Addresses hold only a track and a year                                                        |
 | 15.1.1         | Time frames for fixing packages                | ⬜ Proposed [above](#when-a-package-has-a-known-vulnerability); needs Tyler's OK                 |
@@ -134,8 +136,7 @@ The other 45 don't apply, because the game has none of what they cover: running 
 
 ### Open items
 
-- Add a rate limiting rule in Vercel's firewall. It needs Tyler, since it changes a Vercel setting.
-- Check TLS and the certificate once the live address is set (SCRUM-59).
+- Check TLS and the certificate on the live address.
 - Scan the running site with OWASP ZAP (SCRUM-51).
 - Agree on the time frames for fixing packages.
 
