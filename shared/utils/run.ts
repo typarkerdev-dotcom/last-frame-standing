@@ -37,6 +37,8 @@ export interface Run {
   step: 'pick' | 'kept' | 'finished'
   /** The films kept so far, oldest first. A skipped year has none. */
   keepers: Film[]
+  /** When Play was pressed, in milliseconds. See the age limit in saved-run.ts. */
+  startedAt: number
   /** The decade finals and gauntlet, once they've begun. See finals.ts. */
   finals?: Finals
 }
@@ -68,6 +70,7 @@ export function createRun(track: Track, startYear: number): Run {
     yearIndex: 0,
     step: 'pick',
     keepers: [],
+    startedAt: Date.now(),
   }
 }
 
@@ -118,6 +121,31 @@ export function keepFilm(run: Run, film: Film): Run {
 /** Moves on with nothing kept. */
 export function skipYear(run: Run): Run {
   return run.step === 'pick' ? advance(run) : run
+}
+
+/**
+ * Takes the current year out of the run, for a year whose shortlist is gone from
+ * the database. It doesn't count as a skip.
+ */
+export function dropYear(run: Run): Run {
+  if (run.step !== 'pick') return run
+  const years = run.years.filter((year) => year !== currentYear(run))
+  if (run.yearIndex < years.length) return { ...run, years }
+  return { ...run, years, yearIndex: Math.max(0, years.length - 1), step: 'finished' }
+}
+
+/**
+ * What to say about the years passed over just before this one, or null when none
+ * were. A track leaves out a year with too few films (see server/seed/rules.ts).
+ */
+export function leftOutLine(run: Run): string | null {
+  const before = run.years[run.yearIndex - 1]
+  if (before === undefined) return null
+  const [first, last] = [before + 1, currentYear(run) - 1]
+  if (first > last) return null
+  const films = run.track.slug === ALL_GENRES ? 'films' : `${run.track.name} films`
+  if (first === last) return `${first} is left out: too few ${films}.`
+  return `${first} ${last - first === 1 ? 'and' : 'to'} ${last} are left out: too few ${films}.`
 }
 
 /** Leaves the reveal for the next year. */

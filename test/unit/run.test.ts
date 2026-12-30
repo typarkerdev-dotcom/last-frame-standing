@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
   createRun,
   currentYear,
+  dropYear,
   followingYear,
   keepFilm,
   leaveReveal,
+  leftOutLine,
   shuffle,
   skipYear,
   startYearFor,
@@ -23,6 +25,11 @@ const film = (year: number): Film => ({
   posterPath: null,
   budgetUsd: null,
 })
+
+// A run records when it started, so runs made in one test must share a time to be equal.
+const NOW = Date.parse('2026-12-30T12:00:00Z')
+vi.setSystemTime(NOW)
+afterAll(() => vi.useRealTimers())
 
 describe('startYearFor', () => {
   it('opens on 1992, as in the design', () => {
@@ -54,6 +61,7 @@ describe('createRun', () => {
       yearIndex: 0,
       step: 'pick',
       keepers: [],
+      startedAt: NOW,
     })
   })
 
@@ -148,5 +156,56 @@ describe('undoing a year', () => {
       expect(undoableYear(run)).toBeNull()
       expect(undoYear(run)).toBe(run)
     }
+  })
+})
+
+describe('a year whose shortlist is gone', () => {
+  it('is dropped from the run, not skipped', () => {
+    const run = dropYear(skipYear(createRun(track, 1992)))
+    expect(run).toMatchObject({ years: [1992, 1994], step: 'pick', keepers: [] })
+    expect(currentYear(run)).toBe(1994)
+    expect(undoableYear(run)).toEqual({ year: 1992, move: 'skip' })
+  })
+
+  it('finishes the run when it was the last year', () => {
+    const kept = leaveReveal(keepFilm(createRun(track, 1993), film(1993)))
+    const run = dropYear(kept)
+    expect(run).toMatchObject({ years: [1993], step: 'finished', keepers: [film(1993)] })
+    expect(undoYear(run)).toEqual({ ...createRun(track, 1993), years: [1993] })
+  })
+
+  it('finishes with nothing to undo when it was the only year', () => {
+    const run = dropYear(createRun(track, 1994))
+    expect(run).toMatchObject({ years: [], step: 'finished', keepers: [] })
+    expect(undoableYear(run)).toBeNull()
+  })
+
+  it("can't be dropped once a film is kept from it", () => {
+    const kept = keepFilm(createRun(track, 1992), film(1992))
+    expect(dropYear(kept)).toBe(kept)
+  })
+})
+
+describe('leftOutLine', () => {
+  const lineAt = (years: number[], name = 'Horror') =>
+    leftOutLine(skipYear(createRun({ slug: name.toLowerCase(), name, years }, years[0]!)))
+
+  it('names a year the track passes over', () => {
+    expect(lineAt([1990, 1992])).toBe('1991 is left out: too few Horror films.')
+  })
+
+  it('names several years in a row', () => {
+    expect(lineAt([1990, 1993])).toBe('1991 and 1992 are left out: too few Horror films.')
+    expect(lineAt([1990, 1995])).toBe('1991 to 1994 are left out: too few Horror films.')
+  })
+
+  it("doesn't name All Genres as a genre", () => {
+    const run = createRun({ slug: 'all-genres', name: 'All Genres', years: [1990, 1992] }, 1990)
+    expect(leftOutLine(skipYear(run))).toBe('1991 is left out: too few films.')
+  })
+
+  it('says nothing when no year is missing, or on the first year', () => {
+    expect(lineAt([1990, 1991])).toBeNull()
+    expect(leftOutLine(createRun(track, 1992))).toBeNull()
   })
 })

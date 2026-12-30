@@ -12,7 +12,13 @@ import type { TapGuard } from '#shared/utils/tap-guard'
 // Everything after the last year: the decade finals, their winners, the gauntlet
 // and its recap. Which one shows comes from the run. Until it's `active`, it
 // loads behind the last year's reveal, out of reach.
-const props = defineProps<{ run: Run; active: boolean; taps: TapGuard }>()
+const props = defineProps<{
+  run: Run
+  active: boolean
+  taps: TapGuard
+  /** What the last yearly move did, for screen readers. */
+  news: string
+}>()
 const emit = defineEmits<{ update: [run: Run]; restart: []; seeRun: [] }>()
 
 const stage = computed(() => finalsStage(props.run))
@@ -25,7 +31,16 @@ const screenKey = computed(() => {
 })
 
 const accept = () => props.taps.accept()
-const pick = (film: Film) => emit('update', pickInFinals(props.run, film))
+/** What the last move did, for screen readers. */
+const said = ref(props.news)
+function pick(film: Film) {
+  const { value } = stage
+  said.value =
+    value.name === 'decade-final'
+      ? `${film.title} wins the ${value.decade.decade}s.`
+      : `${film.title} goes on.`
+  emit('update', pickInFinals(props.run, film))
+}
 const decadesWon = computed(
   () => new Map(decadeWinners(props.run).map(({ decade, film }) => [film.id, decade])),
 )
@@ -38,13 +53,16 @@ const undoLabel = computed(() => {
   return stage.value.name === 'champion' ? 'Undo final pick' : 'Undo last pick'
 })
 function undo() {
-  if (undone.value && accept()) emit('update', undone.value)
+  if (!undone.value || !accept()) return
+  said.value = 'Last pick undone.'
+  emit('update', undone.value)
 }
 
 /** The film being crowned, while its reveal plays, and the run once it has been. */
 const crowning = shallowRef<{ film: Film; from: DOMRect; run: Run }>()
 function crown(film: Film, from: DOMRect) {
   crowning.value = { film, from, run: pickInFinals(props.run, film) }
+  said.value = `${film.title} is your last frame standing.`
 }
 /** The reveal hides the final, so the recap can take its place. */
 function recordCrown() {
@@ -74,6 +92,7 @@ watch(screenKey, () => window.scrollTo(0, 0))
           v-if="stage.name === 'decade-final'"
           :decade="stage.decade"
           :active="inPlay"
+          :news="said"
           :accept="accept"
           @pick="pick"
         />
@@ -81,6 +100,7 @@ watch(screenKey, () => window.scrollTo(0, 0))
           v-else-if="stage.name === 'decade-winners'"
           :run="run"
           :active="inPlay"
+          :news="said"
         />
         <GameHeadToHead
           v-else-if="stage.name === 'match'"
@@ -88,6 +108,7 @@ watch(screenKey, () => window.scrollTo(0, 0))
           :decades-won="decadesWon"
           :crowned="crowning?.film"
           :active="inPlay"
+          :news="said"
           :accept="accept"
           @pick="pick"
           @crown="crown"
@@ -97,11 +118,9 @@ watch(screenKey, () => window.scrollTo(0, 0))
           :run="run"
           :champion="stage.champion"
           :active="inPlay"
+          :news="said"
         />
-        <div v-else class="game-message">
-          <h1>That's every year</h1>
-          <p>You didn't keep any films, so there's nothing to face off.</p>
-        </div>
+        <GameNothingKept v-else :active="inPlay" :news="said" />
       </div>
     </Transition>
 
@@ -129,6 +148,8 @@ watch(screenKey, () => window.scrollTo(0, 0))
     </div>
   </main>
 
+  <!-- The reveal is only a picture to a screen reader, so its words are here. -->
+  <p class="sr-only" aria-live="polite">{{ crowning ? said : '' }}</p>
   <Transition name="reveal">
     <GameReveal
       v-if="crowning"

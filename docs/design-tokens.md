@@ -19,13 +19,13 @@ Big Shoulders Display and Inter are both under the SIL Open Font License 1.1, wh
 
 ## How names map to Figma
 
-| Figma                                          | CSS                                                             | Example                                                     |
-| ---------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| Primitives, such as `ink/900`                  | `--lfs-color-<name>`                                            | `--lfs-color-ink-900: #0e0b0a`                              |
-| Color, mode Theater, such as `color/bg/canvas` | `--lfs-color-<name>`, pointing at a primitive                   | `--lfs-color-bg-canvas: var(--lfs-color-ink-900)`           |
-| Layout `space/*`, `radius/*`, `border/*`       | `--lfs-space-*`, `--lfs-radius-*`, `--lfs-border-*` in px       | `--lfs-space-4: 16px`                                       |
-| Text style, such as `Display/Year XL`          | `--lfs-text-<style>-<property>` and a `.lfs-text-<style>` class | `--lfs-text-display-year-xl-font-size: 8.25rem`             |
-| Effect style, such as `Glow/Focus`             | `--lfs-shadow-<style>`                                          | `--lfs-shadow-glow-focus: 0 0 0 3px rgb(232 210 162 / 70%)` |
+| Figma                                          | CSS                                                             | Example                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Primitives, such as `ink/900`                  | `--lfs-color-<name>`                                            | `--lfs-color-ink-900: #0e0b0a`                                  |
+| Color, mode Theater, such as `color/bg/canvas` | `--lfs-color-<name>`, pointing at a primitive                   | `--lfs-color-bg-canvas: var(--lfs-color-ink-900)`               |
+| Layout `space/*`, `radius/*`, `border/*`       | `--lfs-space-*`, `--lfs-radius-*`, `--lfs-border-*` in px       | `--lfs-space-4: 16px`                                           |
+| Text style, such as `Display/Year XL`          | `--lfs-text-<style>-<property>` and a `.lfs-text-<style>` class | `--lfs-text-display-year-xl-font-size: 8.25rem`                 |
+| Effect style, such as `Glow/Spotlight`         | `--lfs-shadow-<style>`                                          | `--lfs-shadow-glow-spotlight: 0 0 32px 0 rgb(200 161 90 / 35%)` |
 
 Variable names come straight from each Figma variable's Web code syntax, so Figma's Dev Mode shows the same names you use in code. Text and effect styles have no code syntax in Figma, so their names are the style name in lower case with dashes.
 
@@ -55,6 +55,6 @@ A new Figma font family, or a weight outside the ranges above, also needs a font
 ## Known gaps between Figma and code
 
 - Text and effect styles aren't bound to variables in Figma, so their tokens are named from the style names.
-- The Glow/Spotlight and Glow/Focus shadow colors are typed in Figma as plain colors. They equal brass/500 at 35% and brass/300 at 70%, but they won't follow a change to brass unless the styles change too.
+- The Glow/Spotlight and Glow/Focus shadow colors are typed in Figma as plain colors. They equal brass/500 at 35%, and ink/900 under brass/300, but they won't follow a change to brass unless the styles change too.
 - Figma names one font family per style. The fallback fonts are a code choice.
 - The page's reading width (40rem) and the TMDB logo height (1.5rem, kept small for TMDB's terms) have no Figma tokens.

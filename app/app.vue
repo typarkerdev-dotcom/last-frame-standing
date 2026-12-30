@@ -1,6 +1,6 @@
 <template>
   <div>
-    <NuxtRouteAnnouncer />
+    <!-- No route announcer: every screen moves focus to its own heading, which screen readers read. -->
     <NuxtPage />
     <SiteFooter />
   </div>

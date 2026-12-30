@@ -12,12 +12,19 @@ const props = defineProps<{
   taken?: Film
   /** The year before this one, picked or skipped, which Undo goes back to. */
   undoable: UndoableYear | null
+  /** What to say about the years the track passed over to get here. */
+  leftOut: string | null
+  /** What the last move did, for screen readers. */
+  news: string
 }>()
 const emit = defineEmits<{
   /** `from` is where the poster is on the screen, so the reveal can start there. */
   keep: [film: Film, from: DOMRect]
   skip: []
   undo: []
+  /** This year's shortlist is gone, so carry on without the year. */
+  drop: []
+  restart: []
 }>()
 
 function keep(film: Film, event: MouseEvent) {
@@ -27,10 +34,13 @@ function keep(film: Film, event: MouseEvent) {
 
 const films = ref<Film[]>([])
 
-const { data, status, refresh } = useFetch<Shortlist>(
+const { data, error, status, refresh } = useFetch<Shortlist>(
   () => `/api/shortlists/${props.track}/${props.year}`,
-  { lazy: true },
+  { lazy: true, timeout: LOAD_TIMEOUT_MS },
 )
+/** The database no longer has a shortlist for this year, so trying again can't help. */
+const missing = computed(() => status.value === 'error' && error.value?.statusCode === 404)
+
 // Shuffled here, not on the server, because the server's answer is cached for everyone.
 watch(
   data,
@@ -40,28 +50,51 @@ watch(
   { immediate: true },
 )
 
-// Tell screen readers and keyboards that a new year has started.
-const header = useTemplateRef<HTMLElement>('header')
-function announce() {
-  if (props.active) header.value?.focus({ preventScroll: true })
+const focusHeading = useScreenFocus(useTemplateRef<HTMLElement>('header'), () => props.active)
+
+// The button goes away while it loads, so the keyboard's place moves back to the top.
+async function retry() {
+  refresh()
+  await nextTick()
+  focusHeading()
 }
-onMounted(announce)
-watch(() => props.active, announce, { flush: 'post' })
 </script>
 
 <template>
   <main class="pick" :inert="!active">
-    <header ref="header" class="pick__header" tabindex="-1">
+    <header ref="header" class="pick__header">
       <GameYearSign class="pick__sign" :tag="status === 'error' ? 'h1' : 'p'" :text="year" />
       <template v-if="status !== 'error'">
-        <h1 class="pick__heading">Pick your {{ year }} film</h1>
-        <p class="pick__line"><GameTapOrClick /> a poster to keep it, or skip the year.</p>
+        <h1
+          class="pick__heading"
+          tabindex="-1"
+          aria-describedby="pick-news pick-line pick-left-out"
+        >
+          Pick your {{ year }} film
+        </h1>
+        <p id="pick-news" class="sr-only">{{ news }}</p>
+        <p id="pick-line" class="pick__line">
+          <GameTapOrClick /> a poster to keep it, or skip the year.
+        </p>
+        <p v-if="leftOut" id="pick-left-out" class="pick__left-out lfs-text-body-s">
+          {{ leftOut }}
+        </p>
       </template>
     </header>
 
-    <div v-if="status === 'error'" class="game-message">
-      <p role="alert">The films for {{ year }} didn't load.</p>
-      <GameButton variant="secondary" @click="refresh()">Try again</GameButton>
+    <div v-if="missing" class="game-message">
+      <p role="alert">
+        The film list has changed, and {{ year }} is no longer in it. Moving on doesn't count as a
+        skip.
+      </p>
+      <GameButton variant="secondary" @click="emit('restart')">Start a new run</GameButton>
+    </div>
+    <div v-else-if="status === 'error'" class="game-message">
+      <p role="alert">
+        The films for {{ year }} didn't load. Your run is safe. Check your connection, then try
+        again.
+      </p>
+      <GameButton @click="retry">Try again</GameButton>
     </div>
     <template v-else>
       <div
@@ -89,7 +122,13 @@ watch(() => props.active, announce, { flush: 'post' })
       <GameButton v-if="undoable" variant="secondary" @click="emit('undo')">
         Undo {{ undoable.year }} {{ undoable.move }}
       </GameButton>
-      <GameButton :disabled="status === 'pending'" @click="emit('skip')">
+      <GameButton v-if="missing" @click="emit('drop')">Move on</GameButton>
+      <GameButton
+        v-else
+        :variant="status === 'error' ? 'secondary' : 'primary'"
+        :disabled="status === 'pending'"
+        @click="emit('skip')"
+      >
         Skip this year
       </GameButton>
     </div>
@@ -115,14 +154,18 @@ watch(() => props.active, announce, { flush: 'post' })
   text-align: center;
 }
 
-.pick__header:focus {
-  outline: none;
-  box-shadow: none;
+.pick__heading,
+.pick__line,
+.pick__left-out {
+  margin: 0;
 }
 
-.pick__heading,
-.pick__line {
-  margin: 0;
+.pick__left-out {
+  color: var(--lfs-color-text-secondary);
+}
+
+.pick .game-message p {
+  max-width: 26rem;
 }
 
 .pick__heading {
@@ -208,6 +251,15 @@ watch(() => props.active, announce, { flush: 'post' })
 @media (max-width: 899px) and (max-height: 645px) {
   .pick__sign {
     top: 9px;
+  }
+
+  /* No room for both lines, and by now the player knows how to pick. */
+  .pick__line:has(+ .pick__left-out) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

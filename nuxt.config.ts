@@ -7,6 +7,7 @@ export default defineNuxtConfig({
   // styles built on them. See docs/design-tokens.md.
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   app: {
+    head: { htmlAttrs: { lang: 'en' } },
     // The game lives at tylerparkerdev.com/last-frame-standing, so on Vercel every
     // address starts with that. Elsewhere it stays at `/`. See README.md.
     baseURL: process.env.VERCEL ? '/last-frame-standing/' : '/',

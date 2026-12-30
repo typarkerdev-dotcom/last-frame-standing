@@ -31,7 +31,9 @@ describe('design tokens', () => {
   })
 
   it('turns Figma effect styles into box-shadows', () => {
-    expect(css).toContain('--lfs-shadow-glow-focus: 0 0 0 3px rgb(232 210 162 / 70%);')
+    expect(css).toContain(
+      '--lfs-shadow-glow-focus: 0 0 0 2px rgb(14 11 10 / 100%), 0 0 0 5px rgb(232 210 162 / 100%);',
+    )
   })
 
   it('slugifies Figma style names', () => {
