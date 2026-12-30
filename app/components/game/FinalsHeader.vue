@@ -45,10 +45,7 @@ watch(() => props.active, announce, { flush: 'post' })
     <p v-if="eyebrow" class="finals-header__eyebrow lfs-text-label-eyebrow">{{ eyebrow }}</p>
     <h1 v-if="heading" class="finals-header__heading">{{ heading }}</h1>
     <p class="finals-header__prompt" :class="{ 'finals-header__prompt--action': outcome }">
-      <template v-if="outcome">
-        <span class="finals-header__tap">Tap</span><span class="finals-header__click">Click</span> a
-        poster {{ outcome }}
-      </template>
+      <template v-if="outcome"> <GameTapOrClick /> a poster {{ outcome }} </template>
       <template v-else>{{ prompt }}</template>
     </p>
   </header>
@@ -96,21 +93,6 @@ watch(() => props.active, announce, { flush: 'post' })
 .finals-header__prompt--action {
   color: var(--lfs-color-text-brass-light);
   font-size: var(--lfs-text-body-m-font-size);
-}
-
-/* The word that fits what the player is holding. */
-.finals-header__click {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .finals-header__tap {
-    display: none;
-  }
-
-  .finals-header__click {
-    display: inline;
-  }
 }
 
 .finals-header--sign-only {

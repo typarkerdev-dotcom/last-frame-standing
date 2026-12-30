@@ -195,7 +195,13 @@ describe('undo in the finals', () => {
 
   it('goes back to the last year before the first decade final', () => {
     expect(undoInFinals(finishedRun(1980, 1983))).toMatchObject({ step: 'pick', yearIndex: 3 })
-    expect(undoInFinals(finishedRun(1980, 1983, [1980, 1981]))).toBeNull()
+    // The last year was skipped, so there's no film to take back.
+    const skippedLast = finishedRun(1980, 1983, [1980, 1981])
+    expect(undoInFinals(skippedLast)).toMatchObject({
+      step: 'pick',
+      yearIndex: 3,
+      keepers: skippedLast.keepers,
+    })
   })
 })
 

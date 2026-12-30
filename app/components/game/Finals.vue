@@ -6,7 +6,7 @@ import {
   startGauntlet,
   undoInFinals,
 } from '#shared/utils/finals'
-import type { Film, Run } from '#shared/utils/run'
+import { undoableYear, type Film, type Run } from '#shared/utils/run'
 import type { TapGuard } from '#shared/utils/tap-guard'
 
 // Everything after the last year: the decade finals, their winners, the gauntlet
@@ -33,7 +33,8 @@ const decadesWon = computed(
 const undone = computed(() => undoInFinals(props.run))
 const undoLabel = computed(() => {
   // Before the first decade final, Undo goes back to the last year.
-  if (undone.value?.step === 'pick') return `Undo ${props.run.keepers.at(-1)!.year} pick`
+  const last = undone.value?.step === 'pick' && undoableYear(props.run)
+  if (last) return `Undo ${last.year} ${last.move}`
   return stage.value.name === 'champion' ? 'Undo final pick' : 'Undo last pick'
 })
 function undo() {
@@ -156,76 +157,6 @@ watch(screenKey, () => window.scrollTo(0, 0))
   padding: var(--lfs-space-3) var(--lfs-space-5);
 }
 
-/* A film to tap: the lamp comes on under the mouse, the one picked lights up, and
-   the rest go dark. */
-.film-button {
-  display: flex;
-  align-items: flex-start;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--lfs-radius-md);
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  transition:
-    opacity 200ms ease-out,
-    transform 240ms cubic-bezier(0.2, 0, 0.2, 1);
-}
-
-.film-button:focus-visible {
-  box-shadow: none;
-}
-
-.film-button:focus-visible .poster-card__case {
-  box-shadow: var(--lfs-shadow-glow-focus);
-}
-
-@media (hover: hover) {
-  .film-button:hover {
-    transform: translateY(-6px) scale(1.04);
-  }
-
-  /* The rest step back. */
-  :has(> .film-button:hover) > .film-button:not(:hover) {
-    opacity: 0.6;
-  }
-
-  .film-button:hover .poster-card__case {
-    background: var(--lfs-color-decor-brass-light);
-    animation: none;
-  }
-
-  .film-button:hover .poster-card__action {
-    background: var(--lfs-color-decor-brass-light);
-  }
-
-  .film-button:hover .poster-card__lamp,
-  .film-button:hover:not(:focus-visible) .poster-card__case {
-    box-shadow: var(--lfs-shadow-glow-spotlight);
-  }
-}
-
-.film-button:active .poster-card__case,
-.film-button.film-button--won .poster-card__case {
-  background: var(--lfs-color-decor-brass-light);
-  box-shadow: var(--lfs-shadow-glow-spotlight);
-}
-
-.film-button.film-button--won {
-  opacity: 1;
-  transform: scale(1.06);
-}
-
-.film-button.film-button--won .poster-card__action {
-  background: var(--lfs-color-decor-brass-light);
-}
-
-:is(.decade, .match) .film-button.film-button--lost {
-  opacity: 0.25;
-  transform: scale(0.95);
-}
-
 .finals-leave-active {
   transition: opacity 100ms ease-in;
 }
@@ -286,13 +217,5 @@ watch(screenKey, () => window.scrollTo(0, 0))
   height: 44px;
   border-color: var(--lfs-color-border-strong);
   color: var(--lfs-color-text-secondary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .film-button:hover,
-  .film-button.film-button--won,
-  :is(.decade, .match) .film-button.film-button--lost {
-    transform: none;
-  }
 }
 </style>
