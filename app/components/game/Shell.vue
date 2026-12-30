@@ -9,11 +9,24 @@ defineProps<{
   track?: string
   /** Share of the run done, 0 to 1. Leave out for no strip. */
   progress?: number
+  /** Leaves out the "How to play" button, for the tutorial itself. */
+  noHelp?: boolean
 }>()
+
+// The tutorial's last button sits over the screen's own, so a double tap on it must
+// not also press what's underneath.
+const settling = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+function settle() {
+  settling.value = true
+  clearTimeout(timer)
+  timer = setTimeout(() => (settling.value = false), 500)
+}
+onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div class="game-shell">
+  <div class="game-shell" :class="{ 'game-shell--settling': settling }">
     <div class="game-shell__lights" aria-hidden="true" />
     <div v-if="progress !== undefined" class="game-shell__strip" aria-hidden="true">
       <div class="game-shell__fill" :style="{ width: `${progress * 100}%` }" />
@@ -27,6 +40,7 @@ defineProps<{
         </template>
         <span>{{ status }}</span>
       </p>
+      <GameHowToPlay v-if="!noHelp" @closing="settle" />
     </header>
     <slot />
   </div>
@@ -39,6 +53,10 @@ defineProps<{
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
+}
+
+.game-shell--settling {
+  pointer-events: none;
 }
 
 /* Figma's Marquee lights: a 9px brass bulb every 20px, over a brass edge. */
@@ -70,14 +88,13 @@ defineProps<{
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
   gap: var(--lfs-space-3);
   height: 56px;
   padding: 0 var(--lfs-space-5);
 }
 
 .game-shell__name {
-  margin: 0;
+  margin: 0 auto 0 0;
   color: var(--lfs-color-text-brass);
   white-space: nowrap;
 }
@@ -94,6 +111,12 @@ defineProps<{
   .game-shell__status > span {
     display: block;
     line-height: 1.3;
+  }
+
+  /* So a long one, such as "Gauntlet · Round 1 of 5", fits beside the button. */
+  .game-shell__status {
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .game-shell__status > .game-shell__dot {
@@ -178,8 +201,12 @@ defineProps<{
 
 /* The narrowest screens, such as a laptop zoomed to 400%: words wrap in place of running off. */
 @media (max-width: 359px) {
+  .game-shell__bar {
+    gap: var(--lfs-space-2);
+  }
+
   .game-shell__name {
-    font-size: 1.375rem;
+    font-size: 1.125rem;
   }
 
   .game-shell__status,
