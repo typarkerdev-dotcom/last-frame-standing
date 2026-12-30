@@ -146,12 +146,11 @@ The other 45 don't apply, because the game has none of what they cover: running 
 ### Open items
 
 - Check TLS and the certificate on the live address.
-- Scan the running site with OWASP ZAP (SCRUM-51).
 - Agree on the time frames for fixing packages.
 
 ## What gets scanned
 
-All of these run on every pull request, on `main` after a merge, and every Monday. The [README](../README.md#security-scans) says what to do when one fails.
+All of these run on every pull request, on `main` after a merge, and every Monday, except the scan of the live site, which runs only on Mondays and by hand. The [README](../README.md#security-scans) says what to do when one fails.
 
 | Scan                    | What it checks                                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -159,6 +158,7 @@ All of these run on every pull request, on `main` after a merge, and every Monda
 | gitleaks                | The code and the whole git history, for keys and passwords                                           |
 | Semgrep                 | Our TypeScript, Vue components and workflows, for insecure patterns                                  |
 | Tests of the built site | The headers, the rate limit, odd API addresses, and that no server setting is in the browser's files |
+| OWASP ZAP               | What the running game sends back, both the built game and the live one                               |
 
 ## What the scans found
 
