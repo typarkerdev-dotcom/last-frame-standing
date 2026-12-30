@@ -70,7 +70,9 @@ jobs:
       # Builds the game and plays it with made-up films in a throwaway
       # database, so it needs no secrets. See test/e2e.
       - name: Browser tests
-        run: npm run test:e2e -- --project=${{ matrix.screen }}
+        run: npm run test:e2e -- --project="$SCREEN"
+        env:
+          SCREEN: ${{ matrix.screen }}
 
       # Has a trace of each failed test: every step, with screenshots.
       - name: Upload the report
