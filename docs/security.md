@@ -14,6 +14,7 @@ The game is small on purpose: no accounts, no payments, no forms that send text,
 | Hosting and database usage            | Both are on free plans. A flood of requests could take the game offline.             |
 | The film data                         | It's public, and the loader can rebuild it, but wrong data breaks the game.          |
 | The run saved in the player's browser | It holds only film picks. It never goes to the server.                               |
+| The play counts                       | They're anonymous totals, so a leak harms nobody, but fake ones would mislead us.    |
 
 ## Entry points and trust boundaries
 
@@ -43,11 +44,11 @@ flowchart LR
   seed -- 5. SQL over TLS --> db
 ```
 
-1. **Browser to server.** Anyone can send anything. The only input the server reads is the genre track and year in `/api/shortlists/<track>/<year>`; `/api/tracks` and `/api/health` take none. Every route only reads.
+1. **Browser to server.** Anyone can send anything. The server reads the genre track and year in `/api/shortlists/<track>/<year>`, the period in `/api/numbers`, and the body of `POST /api/counts`; `/api/tracks` and `/api/health` take nothing. `POST /api/counts` is the only route that writes, and all it can do is add to the daily play counts.
 2. **Browser to TMDB.** Posters come straight from `image.tmdb.org`, so TMDB sees the player's address.
 3. **Server to database.** Nitro holds the connection string in a server-only setting.
 4. **Loader to TMDB.** The answers are outside data. They are saved to the database and later shown as text.
-5. **Loader to database.** Only two workflows write to the hosted database, "Load films" and "Delete films", and both run only from `main`.
+5. **Loader to database.** Only two workflows write film data to the hosted database, "Load films" and "Delete films", and both run only from `main`.
 
 ## Top threats
 
@@ -60,15 +61,18 @@ flowchart LR
 | A flood of requests uses up the free plans                    | Good API answers are cached at the edge for an hour. Each address gets 300 pages and API answers a minute, then a 429. In front of that, a Vercel firewall rule limits the API, and Vercel has its own DDoS protection. See [the limit's limits](#rate-limits). |
 | Another site shows the game in a frame to trick clicks        | `frame-ancestors 'none'` and `X-Frame-Options: DENY`.                                                                                                                                                                                                           |
 | A pull request from a stranger reads the repository's secrets | GitHub gives pull requests from forks no secrets, and the trial load skips them. The hosted load runs only from `main`.                                                                                                                                         |
+| Someone sends made-up play counts                             | Other sites are refused, and skips must name a real shortlist. A script can still pose as a player within the rate limits, so treat a sudden jump with doubt.                                                                                                   |
 | Someone edits their saved run                                 | It only changes what they see. The server never reads it.                                                                                                                                                                                                       |
 
 ## Rules for input
 
-| Input                    | Accepted                                                   | Otherwise                            |
-| ------------------------ | ---------------------------------------------------------- | ------------------------------------ |
-| Track in the API address | 1 to 50 lowercase letters, digits and hyphens              | 404, without asking the database     |
-| Year in the API address  | Four digits, starting 19 or 20                             | 404, without asking the database     |
-| Saved run in the browser | JSON saved by a version of the game that this one can read | Dropped, and the player starts fresh |
+| Input                      | Accepted                                                                  | Otherwise                                                                              |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Track in the API address   | 1 to 50 lowercase letters, digits and hyphens                             | 404, without asking the database                                                       |
+| Year in the API address    | Four digits, starting 19 or 20                                            | 404, without asking the database                                                       |
+| Body of `POST /api/counts` | 1 to 100 known signals; a skip also needs a track and a whole-number year | 400, without asking the database. A skip of a shortlist that doesn't exist is left out |
+| Period in `/api/numbers`   | `7`, `30` or `all`                                                        | 400, without asking the database                                                       |
+| Saved run in the browser   | JSON saved by a version of the game that this one can read                | Dropped, and the player starts fresh                                                   |
 
 ## Security headers
 
@@ -87,7 +91,7 @@ A new outside service (analytics, error reporting) won't load until its address 
 
 ## Rate limits
 
-`server/middleware/rate-limit.ts` counts requests per address and minute. Playing doesn't come close: one year needs one request. `NUXT_REQUESTS_PER_MINUTE` changes the limit.
+`server/middleware/rate-limit.ts` counts requests per address and minute. Playing doesn't come close: one year needs one request, and play counts go out together, at most every 10 seconds or when the player leaves the tab. `NUXT_REQUESTS_PER_MINUTE` changes the limit.
 
 The counts live in the memory of each running copy of the server. When Vercel runs several copies, or starts a fresh one, an address can get more than 300. That slows a single noisy visitor but won't stop a spread-out attack.
 
@@ -107,30 +111,30 @@ These time frames are a proposal, sized for one person's side project.
 
 ASVS 5.0.0 has 70 Level 1 requirements. These are the 25 that apply to the game.
 
-| Requirement    | What it asks                                   | Status                                                                                           |
-| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1.2.1          | Encode output for where it goes                | ✅ Vue escapes text and attributes                                                               |
-| 1.2.2          | Build addresses safely                         | ✅ Links are fixed; poster addresses always start with `https://image.tmdb.org`                  |
-| 1.2.3          | Escape data placed in scripts                  | ✅ Nuxt writes page data as escaped JSON                                                         |
-| 1.2.4          | Parameterized queries                          | ✅ Every query goes through Drizzle                                                              |
-| 1.3.2          | No `eval` or the like                          | ✅ None in our code; the page policy blocks it too                                               |
-| 2.1.1          | Write down the input rules                     | ✅ [Rules for input](#rules-for-input)                                                           |
-| 2.2.1, 2.2.2   | Check input against them, on the server        | ✅ In the shortlist route, with tests                                                            |
-| 3.2.1          | Browsers can't misread an API answer as a page | ✅ `nosniff`, a JSON content type and the API policy                                             |
-| 3.2.2          | Show text as text                              | ✅ No `v-html`; the code scan fails on it                                                        |
-| 3.4.1          | HSTS for at least a year                       | ✅ Two years                                                                                     |
-| 3.4.2          | Cross-origin access is fixed or checked        | ✅ No CORS headers, so other sites can't read the API                                            |
-| 3.5.1, 3.5.2   | Refuse forged cross-site requests              | ✅ Nothing to forge: no accounts, and no route changes anything                                  |
-| 3.5.3          | Changes don't use GET                          | ✅ No route changes anything                                                                     |
-| 4.1.1          | Correct content type on every response         | ✅ Set by Nitro, UTF-8 for pages                                                                 |
-| 11.4.1         | Approved hashing and random numbers            | ✅ The nonce comes from Node's `crypto`. The gauntlet's draw is only a game, so it isn't covered |
-| 12.1.1         | TLS 1.2 or 1.3 only                            | ⬜ Vercel handles it; check it on the live address                                               |
-| 12.2.1, 12.2.2 | HTTPS everywhere, with a trusted certificate   | ⬜ Vercel handles it; check it on the live address                                               |
-| 13.4.1         | No `.git` folder on the site                   | ✅ Only the build output is published                                                            |
-| 14.2.1         | Nothing sensitive in addresses                 | ✅ Addresses hold only a track and a year                                                        |
-| 15.1.1         | Time frames for fixing packages                | ⬜ Proposed [above](#when-a-package-has-a-known-vulnerability); needs Tyler's OK                 |
-| 15.2.1         | No package past its time frame                 | ✅ Nothing high or critical is open. The moderate ones are listed [below](#what-the-scans-found) |
-| 15.3.1         | Return only the fields needed                  | ✅ Each query names its columns                                                                  |
+| Requirement    | What it asks                                   | Status                                                                                                              |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1.2.1          | Encode output for where it goes                | ✅ Vue escapes text and attributes                                                                                  |
+| 1.2.2          | Build addresses safely                         | ✅ Links are fixed; poster addresses always start with `https://image.tmdb.org`                                     |
+| 1.2.3          | Escape data placed in scripts                  | ✅ Nuxt writes page data as escaped JSON                                                                            |
+| 1.2.4          | Parameterized queries                          | ✅ Every query goes through Drizzle                                                                                 |
+| 1.3.2          | No `eval` or the like                          | ✅ None in our code; the page policy blocks it too                                                                  |
+| 2.1.1          | Write down the input rules                     | ✅ [Rules for input](#rules-for-input)                                                                              |
+| 2.2.1, 2.2.2   | Check input against them, on the server        | ✅ In each route that takes input, with tests                                                                       |
+| 3.2.1          | Browsers can't misread an API answer as a page | ✅ `nosniff`, a JSON content type and the API policy                                                                |
+| 3.2.2          | Show text as text                              | ✅ No `v-html`; the code scan fails on it                                                                           |
+| 3.4.1          | HSTS for at least a year                       | ✅ Two years                                                                                                        |
+| 3.4.2          | Cross-origin access is fixed or checked        | ✅ No CORS headers, so other sites can't read the API                                                               |
+| 3.5.1, 3.5.2   | Refuse forged cross-site requests              | ✅ `POST /api/counts` refuses requests a browser marks as coming from another site. There are no accounts to misuse |
+| 3.5.3          | Changes don't use GET                          | ✅ The only route that changes anything is a POST                                                                   |
+| 4.1.1          | Correct content type on every response         | ✅ Set by Nitro, UTF-8 for pages                                                                                    |
+| 11.4.1         | Approved hashing and random numbers            | ✅ The nonce comes from Node's `crypto`. The gauntlet's draw is only a game, so it isn't covered                    |
+| 12.1.1         | TLS 1.2 or 1.3 only                            | ⬜ Vercel handles it; check it on the live address                                                                  |
+| 12.2.1, 12.2.2 | HTTPS everywhere, with a trusted certificate   | ⬜ Vercel handles it; check it on the live address                                                                  |
+| 13.4.1         | No `.git` folder on the site                   | ✅ Only the build output is published                                                                               |
+| 14.2.1         | Nothing sensitive in addresses                 | ✅ Addresses hold only a track, a year or a period                                                                  |
+| 15.1.1         | Time frames for fixing packages                | ⬜ Proposed [above](#when-a-package-has-a-known-vulnerability); needs Tyler's OK                                    |
+| 15.2.1         | No package past its time frame                 | ✅ Nothing high or critical is open. The moderate ones are listed [below](#what-the-scans-found)                    |
+| 15.3.1         | Return only the fields needed                  | ✅ Each query names its columns                                                                                     |
 
 The other 45 don't apply, because the game has none of what they cover: running system commands (1.2.5), rich text input (1.3.1), XML (1.5.1), a multi-step process on the server (2.3.1), cookies (3.3.1), WebSockets (4.4.1), file uploads or files named by users (chapter 5), passwords and sign-in (chapter 6), sessions (chapter 7), private data or roles (chapter 8), signed tokens (chapter 9), OAuth (chapter 10), encryption of its own (11.3.1, 11.3.2), and signed-in data in the browser (14.3.1). Adding accounts or saved runs on the server would bring many of them back.
 

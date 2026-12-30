@@ -41,7 +41,7 @@ export function canContinue(run: Run | null, tracks?: Track[]): run is Run {
 
 /** Checks everything the screens rely on. It may throw instead, on a value of the wrong type. */
 function isPlayable(run: Run): boolean {
-  const { track, years, yearIndex, step, keepers, startedAt, finals } = run
+  const { track, years, yearIndex, step, keepers, startedAt, finals, counted } = run
   const year = years[yearIndex]
   const isText = (value: unknown) => typeof value === 'string'
   const isTextOrNull = (value: unknown) => value === null || isText(value)
@@ -66,6 +66,7 @@ function isPlayable(run: Run): boolean {
     keepers.every((film) => years.includes(film.year)) &&
     keepers.every((film) => (step === 'pick' ? film.year < year : film.year <= year)) &&
     (step !== 'kept' || keepers.at(-1)?.year === year) &&
+    (counted === undefined || (Array.isArray(counted) && counted.every(isText))) &&
     (!finals || areFinalsPlayable(run, finals))
   )
 }

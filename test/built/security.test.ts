@@ -91,6 +91,30 @@ it('turns away tracks and years that cannot exist', async () => {
   }
 })
 
+describe('play counts', () => {
+  const send = (body: unknown, headers = {}) =>
+    fetch(`${SITE}/api/counts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': 'counts', ...headers },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    })
+  const counts = [{ signal: 'run-started' }]
+
+  // There's no database here, so a request that gets through is a 500.
+  it('come only from the game', async () => {
+    expect((await send({ counts }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    expect((await send({ counts }, { 'sec-fetch-site': 'same-origin' })).status).toBe(500)
+  })
+
+  it('are refused when they make no sense', async () => {
+    for (const body of ['not json', {}, { counts: [{ signal: 'made-up' }] }]) {
+      expect((await send(body)).status, JSON.stringify(body)).toBe(400)
+    }
+    visitor = 'odd period'
+    expect((await get('/api/numbers?period=1%20or%201=1')).status).toBe(400)
+  })
+})
+
 it('keeps server settings out of the files the browser gets', () => {
   const files = globSync('.output/public/**/*.{js,css,html,json,map}')
   expect(files.length).toBeGreaterThan(0)

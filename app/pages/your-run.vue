@@ -35,6 +35,11 @@ const span =
 
 // Play again sits where See your run was, so a double tap must not press both.
 const taps = createTapGuard()
+function playAgain() {
+  if (!taps.accept()) return
+  countPlay({ signal: 'play-again' })
+  navigateTo('/')
+}
 
 useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
@@ -85,7 +90,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
       </div>
 
       <div class="game-actions">
-        <GameButton @click="taps.accept() && navigateTo('/')">Play again</GameButton>
+        <GameButton @click="playAgain">Play again</GameButton>
       </div>
     </main>
   </GameShell>

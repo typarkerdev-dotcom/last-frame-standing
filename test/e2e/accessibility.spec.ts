@@ -21,6 +21,9 @@ test('every screen passes the automatic checks', async ({ game, page }) => {
   await scan(page, 'start sheet')
   await page.goto('/credits')
   await scan(page, 'credits')
+  await page.goto('/numbers')
+  await expect(game.heading('Where players leave')).toBeVisible()
+  await scan(page, 'play numbers')
   await page.goto('/no-such-page')
   await scan(page, 'bad link')
 

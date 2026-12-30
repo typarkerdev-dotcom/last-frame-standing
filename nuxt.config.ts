@@ -21,6 +21,8 @@ export default defineNuxtConfig({
     // The run is saved in the browser, so the server can't draw these pages.
     '/play': { ssr: false },
     '/your-run': { ssr: false },
+    // Not linked from the game, and not for search engines.
+    '/numbers': { ssr: false, headers: { 'x-robots-tag': 'noindex' } },
   },
   runtimeConfig: {
     // Server-only. Set NUXT_DATABASE_URL in .env (see .env.example).
