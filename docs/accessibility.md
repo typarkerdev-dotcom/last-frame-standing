@@ -38,6 +38,7 @@ What was checked on the v1 game on Dec 30, 2026 (SCRUM-41), what was wrong, and 
 
 - **Poster images have empty alt text.** The film's title is always written beside its poster, inside the same button, so a screen reader hears "Pick Heat". Alt text would say the title twice.
 - **The reveal still moves on by itself after about 2 seconds.** That is the game's pace. Someone who needs longer to read the budget has no way to hold it.
+- **The tutorial waits for the player.** Each step's animation ends within 5 seconds and nothing moves on by itself, so it needs no pause button. With reduced motion each step is a still picture. Screen readers skip the pictures and get the heading and one line of text, which say the same thing.
 - **No route announcer.** Each screen moves focus to its own heading, so Nuxt's announcer only repeated it.
 
 ## Try it with VoiceOver

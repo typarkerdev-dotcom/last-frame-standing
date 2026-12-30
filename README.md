@@ -65,6 +65,8 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 | `/your-run` | The end of a run: the film that won, then every year by decade with the film kept or "Skipped". Play again goes to the start sheet. Before the run is over, it goes back to `/play`. |
 | `/numbers`  | Play numbers, for Tyler: totals only. Nothing links to it, and search engines are told to skip it, but anyone with the address can open it.                                          |
 
+The first time a player presses Play, a three-step animated tutorial (`app/components/game/Tutorial.vue`) comes before the run: keep one film a year, pick each decade's winner, crown one winner. "Skip tutorial" goes straight to the run. Finished or skipped, it doesn't come back in that browser, but "How to play" on the start sheet shows it again. Each step's animation ends within 5 seconds and then waits for the player, and its posters are drawn in code, so it favors no real film.
+
 The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year loads behind it (a click moves on early), and Undo goes back a year, whether it was picked or skipped.
 
 After the last year, `shared/utils/finals.ts` takes over. It stores only the decade winners, the bracket's random draw and each match's winner, and works out the rest: which screen is next, the byes that fill round 1, and the bracket recap.
@@ -177,7 +179,7 @@ Nuxt adds that path to links, `useFetch`, and `url()` in CSS. It doesn't for a f
 
 ## Browser tests
 
-The Playwright tests in `test/e2e/` play the built game in Chromium, at a desktop size and a phone size: starting a run, keeping and skipping films, the reveal, Undo, a refresh, the decade finals, the gauntlet and the end-of-run screen.
+The Playwright tests in `test/e2e/` play the built game in Chromium, at a desktop size and a phone size: starting a run, keeping and skipping films, the reveal, Undo, a refresh, the decade finals, the gauntlet, the end-of-run screen and the tutorial. Every test but the tutorial's own starts in a browser that has already seen it.
 
 ```bash
 npx playwright install chromium   # once

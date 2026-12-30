@@ -9,15 +9,6 @@ const KEY = 'last-frame-standing:run'
  */
 const stores = [() => sessionStorage, () => localStorage]
 
-/** Storage can be blocked or full. The game still plays, but the run may not be saved. */
-function attempt<T>(use: () => T): T | undefined {
-  try {
-    return use()
-  } catch {
-    return undefined
-  }
-}
-
 export default defineNuxtPlugin(() => {
   const run = useRun()
   const lost = useRunLost()
