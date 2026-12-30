@@ -96,7 +96,6 @@ A pull request that changes the loader also runs it twice against a throwaway da
 | `npm run format`      | Format files with Prettier (`format:check` to check)     |
 | `npm run typecheck`   | Type-check the app and server                            |
 | `npm test`            | Run unit tests once (`test:watch` to keep watching)      |
-| `npm run test:built`  | Test the production build (run `npm run build` first)    |
 | `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot             |
 | `npm run db:generate` | Generate a migration from `server/db/schema.ts`          |
 | `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)             |
@@ -148,7 +147,7 @@ server/db/      Drizzle schema (see docs/data-model.md) and the queries the API 
 server/seed/    The film loader (see Load the films)
 drizzle/        Database migrations generated from the schema
 shared/utils/   Plain TypeScript used by both the app and the server
-docs/           Design notes, such as the data model, design tokens and security
+docs/           Design notes, such as the data model and design tokens
 design/         Snapshot of the Figma design tokens (see docs/design-tokens.md)
 test/unit/      Vitest unit tests
 public/         Static files served as-is
@@ -158,11 +157,10 @@ public/         Static files served as-is
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
-| Name                       | Used for                                                                   |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `NUXT_DATABASE_URL`        | Postgres connection string, used by the app, `db:migrate` and `films:load` |
-| `NUXT_REQUESTS_PER_MINUTE` | Optional. How many pages and API answers one address gets a minute (300)   |
-| `TMDB_TOKEN`               | TMDB's API Read Access Token, used by `films:load`                         |
+| Name                | Used for                                                                   |
+| ------------------- | -------------------------------------------------------------------------- |
+| `NUXT_DATABASE_URL` | Postgres connection string, used by the app, `db:migrate` and `films:load` |
+| `TMDB_TOKEN`        | TMDB's API Read Access Token, used by `films:load`                         |
 
 The hosted database's connection string belongs in Vercel's environment variables and the repository's GitHub Actions secrets, never in the code.
 
