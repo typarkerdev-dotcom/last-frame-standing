@@ -60,13 +60,24 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 
 | Path        | Screen                                                                                                                                                                               |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`         | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database.                                                                                     |
+| `/`         | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database. With an unfinished run saved, it first offers Continue or Start over.               |
 | `/play`     | The run: pick screen, a short reveal of the film just kept, then the decade finals, the gauntlet and its bracket. Without a run, it goes back to the start.                          |
 | `/your-run` | The end of a run: the film that won, then every year by decade with the film kept or "Skipped". Play again goes to the start sheet. Before the run is over, it goes back to `/play`. |
 
 The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year loads behind it (a click moves on early), and Undo goes back a year, whether it was picked or skipped.
 
-After the last year, `shared/utils/finals.ts` takes over. It stores only the decade winners, the bracket's random draw and each match's winner, and works out the rest: which screen is next, the byes that fill round 1, and the bracket recap. The run is saved in the browser tab (`app/plugins/keep-run.client.ts`), so a refresh keeps your place and the same draw.
+After the last year, `shared/utils/finals.ts` takes over. It stores only the decade winners, the bracket's random draw and each match's winner, and works out the rest: which screen is next, the byes that fill round 1, and the bracket recap.
+
+The run is saved in the browser (`app/plugins/keep-run.client.ts`), so a refresh or a closed tab keeps your place and the same draw. A refresh brings back that tab's own run; a new tab gets the latest one. `shared/utils/saved-run.ts` checks a saved run before using it, and drops one that's damaged or was started more than 150 days ago, because it holds TMDB data that may be kept for 6 months at most.
+
+When something goes wrong:
+
+| Problem                                      | What the player sees                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| A year's films fail, or take over 10 seconds | A message and Try again. The run is kept, and Skip still works.            |
+| A year's shortlist is gone from the database | Move on, which takes the year out of the run and isn't a skip.             |
+| A saved run can't be used                    | The start sheet, with a line saying the last run can't be reopened.        |
+| A bad address or a crash                     | The game's own error page (`app/error.vue`), with a way back to the start. |
 
 The shared pieces are in `app/components/game/`, named after their Figma components. The pick screen has a layout for each phone height in Figma, so it fits without scrolling.
 

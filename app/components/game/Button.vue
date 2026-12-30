@@ -1,15 +1,22 @@
 <script setup lang="ts">
-// Figma's Button. Primary is brass and cut like a ticket, one per screen.
-withDefaults(defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 'submit' }>(), {
-  variant: 'primary',
-  type: 'button',
-})
+// Figma's Button. Primary is brass and cut like a ticket, one per screen. With an
+// `href` it's a link that looks the same.
+withDefaults(
+  defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 'submit'; href?: string }>(),
+  { variant: 'primary', type: 'button', href: undefined },
+)
 </script>
 
 <template>
-  <button :type="type" class="game-button lfs-text-label-button" :class="`game-button--${variant}`">
+  <component
+    :is="href ? 'a' : 'button'"
+    :type="href ? undefined : type"
+    :href="href"
+    class="game-button lfs-text-label-button"
+    :class="`game-button--${variant}`"
+  >
     <slot />
-  </button>
+  </component>
 </template>
 
 <style>
@@ -25,6 +32,7 @@ withDefaults(defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 
   padding: 0 var(--lfs-space-3);
   border: 0;
   border-radius: var(--lfs-radius-md);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -33,7 +41,8 @@ withDefaults(defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 
   border-radius: var(--lfs-radius-md);
 }
 
-.game-button--primary {
+.game-button--primary,
+.game-button--primary:hover {
   background: var(--lfs-color-bg-brass);
   color: var(--lfs-color-text-on-brass);
 }
