@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. The hosted database, movie data and game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
+This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), which holds no films yet. The movie data and game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
 
 ## Tech stack
 
