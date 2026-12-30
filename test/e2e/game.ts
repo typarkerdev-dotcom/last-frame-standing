@@ -96,9 +96,14 @@ export class Game {
   }
 }
 
-export const test = base.extend<{ game: Game }>({
+export const test = base.extend<{ game: Game; seenTutorial: boolean }>({
+  /** Whether this browser has seen the tutorial, so Play goes straight to the run. */
+  seenTutorial: [true, { option: true }],
   // Every test gets this page: nothing leaves the machine, and a script error fails the test.
-  page: async ({ page, baseURL }, use) => {
+  page: async ({ page, baseURL, seenTutorial }, use) => {
+    if (seenTutorial) {
+      await page.addInitScript(() => localStorage.setItem('last-frame-standing:tutorial', 'seen'))
+    }
     const problems: string[] = []
     page.on('pageerror', (error) => problems.push(`Script error: ${error.message}`))
     await page.route(

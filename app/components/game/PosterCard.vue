@@ -44,6 +44,8 @@ const failed = ref(false)
         alt=""
         @error="failed = true"
       />
+      <!-- Drawn art in place of a film's poster, for the tutorial. -->
+      <slot />
       <span v-if="badge" class="poster-card__badge lfs-text-caption">
         <GameIcon name="star" />{{ badge }}
       </span>
