@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The game screens, movie data and a real database come in later backlog items. The tables are described in [docs/data-model.md](docs/data-model.md).
+This is the app skeleton plus the first database tables, for the All Genres and Horror shortlists. The first migration is in `drizzle/`. The hosted database, movie data and game screens come next. The tables are described in [docs/data-model.md](docs/data-model.md).
 
 ## Tech stack
 
@@ -26,11 +26,33 @@ You need Node 22 (see `.nvmrc`) and npm.
 
 ```bash
 npm install
-cp .env.example .env   # optional for now: nothing reads a real database yet
+cp .env.example .env   # optional for now: no page reads the database yet
 npm run dev
 ```
 
 Then open http://localhost:3000. The sample API route is at http://localhost:3000/api/health.
+
+### Set up a local database
+
+You need Postgres 15 or later. With [Docker](https://www.docker.com) installed, this starts one that keeps its data between restarts:
+
+```bash
+docker run -d --name lfs-postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=last_frame_standing -v lfs-postgres:/var/lib/postgresql/data postgres:17
+```
+
+Put its address in `.env`:
+
+```text
+NUXT_DATABASE_URL=postgres://postgres:postgres@localhost:5432/last_frame_standing
+```
+
+Then create the tables:
+
+```bash
+npm run db:migrate
+```
+
+The tables start empty. It's safe to run again, since it only applies migrations the database doesn't have yet. After changing `server/db/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
 
 ## Scripts
 
@@ -82,6 +104,7 @@ Dependabot alerts are also on in the repo settings, so GitHub flags new advisori
 app/            Vue pages and components (the game UI)
 server/api/     API routes, one file per endpoint
 server/db/      Drizzle schema (see docs/data-model.md)
+drizzle/        Database migrations generated from the schema
 shared/utils/   Plain TypeScript used by both the app and the server
 docs/           Design notes, such as the data model and design tokens
 design/         Snapshot of the Figma design tokens (see docs/design-tokens.md)
@@ -93,11 +116,11 @@ public/         Static files served as-is
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 
-| Name                | Used for                                           |
-| ------------------- | -------------------------------------------------- |
-| `NUXT_DATABASE_URL` | Postgres connection string, once a database exists |
+| Name                | Used for                                         |
+| ------------------- | ------------------------------------------------ |
+| `NUXT_DATABASE_URL` | Postgres connection string, used by `db:migrate` |
 
-No database, TMDB key or AI key has been created yet. Each of those waits for Tyler's go-ahead, as noted on the Notion board.
+The hosted database's connection string belongs in Vercel's environment variables, never in the repo.
 
 ## Design tokens
 

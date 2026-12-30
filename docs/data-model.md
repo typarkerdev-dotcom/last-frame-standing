@@ -2,7 +2,7 @@
 
 This first slice holds only what the All Genres and Horror shortlists need. A seed script fills it from TMDB ahead of time, and players only read it. Each year's shortlist is cached at the edge, so the database is read only when the cache is cold.
 
-The schema lives in [`server/db/schema.ts`](../server/db/schema.ts). No database exists yet, so the schema can be reviewed before any sign-up.
+The schema lives in [`server/db/schema.ts`](../server/db/schema.ts). The migration that creates these tables is in [`drizzle/`](../drizzle).
 
 ## Diagram
 
@@ -90,4 +90,3 @@ The unique index on `shortlists` treats an empty genre as one value (`NULLS NOT 
 ## Coming later
 
 - **Facts and credits:** a `facts` table and a `sources` table for the Wikipedia link and credit text, added with the fact generation item (LFS-9).
-- **Migrations:** the first migration comes from `npm run db:generate` once this schema is agreed, and is applied when a database exists.
