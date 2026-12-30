@@ -12,15 +12,15 @@ The database holds the All Genres and Horror shortlists. The first migration is 
 
 ## Tech stack
 
-| Part          | Choice                                                     |
-| ------------- | ---------------------------------------------------------- |
-| App           | [Nuxt](https://nuxt.com) (Vue) with TypeScript             |
-| API           | Nuxt server routes (Nitro), in `server/api`                |
-| UI parts      | [Ark UI](https://ark-ui.com) (headless components for Vue) |
-| Database code | [Drizzle ORM](https://orm.drizzle.team) for Postgres       |
-| Tests         | [Vitest](https://vitest.dev)                               |
-| Lint / format | ESLint (`@nuxt/eslint`) and Prettier                       |
-| Hosting       | Vercel (not connected yet)                                 |
+| Part          | Choice                                                                |
+| ------------- | --------------------------------------------------------------------- |
+| App           | [Nuxt](https://nuxt.com) (Vue) with TypeScript                        |
+| API           | Nuxt server routes (Nitro), in `server/api`                           |
+| UI parts      | [Ark UI](https://ark-ui.com) (headless components for Vue)            |
+| Database code | [Drizzle ORM](https://orm.drizzle.team) for Postgres                  |
+| Tests         | [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev) |
+| Lint / format | ESLint (`@nuxt/eslint`) and Prettier                                  |
+| Hosting       | Vercel (not connected yet)                                            |
 
 ## Run it locally
 
@@ -96,6 +96,7 @@ A pull request that changes the loader also runs it twice against a throwaway da
 | `npm run format`      | Format files with Prettier (`format:check` to check)     |
 | `npm run typecheck`   | Type-check the app and server                            |
 | `npm test`            | Run unit tests once (`test:watch` to keep watching)      |
+| `npm run test:e2e`    | Build the game and run the browser tests                 |
 | `npm run tokens`      | Rebuild `tokens.css` from the Figma snapshot             |
 | `npm run db:generate` | Generate a migration from `server/db/schema.ts`          |
 | `npm run db:migrate`  | Apply migrations (needs `NUXT_DATABASE_URL`)             |
@@ -111,6 +112,19 @@ Every pull request runs the CI workflow in `.github/workflows/ci.yml` on GitHub 
 4. `npm test` (Vitest unit tests)
 
 If any step fails, the pull request shows a red X on the "Lint, type check and unit tests" check, and the log names the failing step. Run the same four commands locally to reproduce it before pushing. The workflow also runs on `main` after each merge.
+
+A second job, "Browser tests", runs `npm run test:e2e` at the same time. When it fails, the run's page on GitHub has a `browser-test-report` download with a step-by-step trace of each failed test.
+
+## Browser tests
+
+The Playwright tests in `test/e2e/` play the built game in Chromium, at a desktop size and a phone size: starting a run, keeping and skipping films, the reveal, Undo, a refresh, the decade finals, the gauntlet and the end-of-run screen.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
+
+They need no database or keys. `test/e2e/server.ts` starts the game on a throwaway in-memory Postgres (PGlite), filled with the made-up films in `test/e2e/films.ts`. Posters are a stand-in image, and a test fails if the page asks any other site for something, so nothing calls TMDB. `test/e2e/game.ts` has the shared moves, such as `game.keep('Harbor 1992')`; it waits half a second before each tap, because the game ignores faster ones.
 
 ## Security scans
 
@@ -142,6 +156,7 @@ shared/utils/   Plain TypeScript used by both the app and the server
 docs/           Design notes, such as the data model and design tokens
 design/         Snapshot of the Figma design tokens (see docs/design-tokens.md)
 test/unit/      Vitest unit tests
+test/e2e/       Playwright browser tests
 public/         Static files served as-is
 ```
 

@@ -6,6 +6,10 @@
 .cache
 dist
 
+# Browser test reports
+playwright-report
+test-results
+
 # Node dependencies
 node_modules
 
