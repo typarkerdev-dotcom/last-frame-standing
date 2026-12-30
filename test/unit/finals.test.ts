@@ -97,6 +97,13 @@ describe('the gauntlet draw', () => {
     expect(run.finals!.draw).toEqual([19910, 19920, 19930, 19900])
   })
 
+  it('comes out in a different order from one run to the next', () => {
+    // 20 films have so many orders that two runs never share one by chance.
+    const orders = [gauntletOf(20), gauntletOf(20)].map((run) => run.finals!.draw!)
+    expect(orders[0]).not.toEqual(orders[1])
+    expect([...orders[0]!].sort()).toEqual([...orders[1]!].sort())
+  })
+
   it('happens once', () => {
     const run = gauntletOf(8)
     expect(startGauntlet(run)).toBe(run)
@@ -164,6 +171,21 @@ describe('playing the gauntlet', () => {
     expect(finalsStage(run)).toMatchObject({ round: 1, roundCount: 5, match: 1, matchCount: 10 })
     for (let i = 0; i < 10; i++) run = pickNext(run)
     expect(finalsStage(run)).toMatchObject({ round: 2, match: 1, matchCount: 8 })
+  })
+
+  it('sends two keepers straight to the final', () => {
+    expect(finalsStage(gauntletOf(2))).toMatchObject({ round: 1, roundCount: 1, total: 1 })
+  })
+
+  it('still knows which decade the crowned film won', () => {
+    // Every pick is the oldest film on the screen, so 1980 wins its decade and the final.
+    const oldest = (films: Film[]) => films.toSorted((a, b) => a.year - b.year)[0]!
+    let run = finishedRun(1980, 1995)
+    while (finalsStage(run).name === 'decade-final') run = pickNext(run, oldest)
+    run = startGauntlet(run)
+    while (finalsStage(run).name === 'match') run = pickNext(run, oldest)
+    expect(finalsStage(run)).toEqual({ name: 'champion', champion: film(1980) })
+    expect(decadeWinners(run)).toContainEqual({ decade: 1980, film: film(1980) })
   })
 
   it('crowns the film picked in the final', () => {
