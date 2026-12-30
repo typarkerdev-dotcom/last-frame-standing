@@ -24,6 +24,9 @@ export default defineNuxtConfig({
     // Not linked from the game, and not for search engines.
     '/numbers': { ssr: false, headers: { 'x-robots-tag': 'noindex' } },
   },
+  // Shared by every copy of the server on Vercel. Elsewhere it's this server's memory.
+  // See server/utils/tracks.ts.
+  nitro: process.env.VERCEL ? { storage: { cache: { driver: 'vercel-runtime-cache' } } } : {},
   runtimeConfig: {
     // Server-only. Set NUXT_DATABASE_URL in .env (see .env.example).
     databaseUrl: '',
@@ -45,6 +48,15 @@ export default defineNuxtConfig({
     authToken: process.env.SENTRY_AUTH_TOKEN,
     telemetry: false,
     bundleSizeOptimizations: { excludeTracing: true },
+  },
+  hooks: {
+    // Every page would otherwise ask the browser to fetch Sentry early. It loads later, by
+    // itself (app/plugins/report-errors.client.ts).
+    'build:manifest': (manifest) => {
+      for (const file of Object.values(manifest)) {
+        if (file.src?.endsWith('lib/error-reporter.ts')) file.prefetch = false
+      }
+    },
   },
   sourcemap: { client: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false },
 })

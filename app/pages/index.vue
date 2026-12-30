@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createRun, startYearFor, type Track } from '#shared/utils/run'
+import { createRun, currentYear, startYearFor, type Track } from '#shared/utils/run'
 import { canContinue } from '#shared/utils/saved-run'
 import { createTapGuard, type TapGuard } from '#shared/utils/tap-guard'
 import { placeOf } from '#shared/utils/place'
@@ -56,6 +56,21 @@ const gone = computed(
   () =>
     ready.value &&
     (lost.value || (canContinue(run.value) && !canContinue(run.value, tracks.value))),
+)
+
+// Gets the next screen and its films while the player is choosing here.
+onNuxtReady(() => preloadRouteComponents('/play'))
+watch(
+  () => {
+    if (!ready.value || !track.value) return null
+    const saved = unfinished.value
+    if (saved)
+      return saved.step === 'pick' ? { of: saved.track.slug, year: currentYear(saved) } : null
+    return startYear.value ? { of: track.value.slug, year: startYear.value } : null
+  },
+  (first) => {
+    if (first) onNuxtReady(() => loadAhead(first.of, first.year))
+  },
 )
 
 // Play sits near where Start over was, so a double tap must not press both.

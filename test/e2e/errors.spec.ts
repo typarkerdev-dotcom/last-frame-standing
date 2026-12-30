@@ -69,3 +69,15 @@ test('a crash in the browser is reported, with nothing about the player', async 
   expect(report).toContain('"infer_ip":"never"')
   expect(report).not.toMatch(/ip_address|"user"|"headers"|"cookies"|"breadcrumbs"|"type":"session"/)
 })
+
+test('Sentry stays out of the way until there is something to report', async ({ page }) => {
+  const scripts: Promise<string>[] = []
+  page.on('response', (response) => {
+    if (response.url().endsWith('.js')) scripts.push(response.text())
+  })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await page.waitForTimeout(1000)
+  // A setting only Sentry has. Not `toContain`, which would print every script.
+  expect((await Promise.all(scripts)).some((script) => script.includes('infer_ip'))).toBe(false)
+})

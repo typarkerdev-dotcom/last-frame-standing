@@ -22,6 +22,8 @@ const emit = defineEmits<{
   keep: [film: Film, from: DOMRect]
   /** This year's films are on the screen. */
   shown: []
+  /** Their posters are too, and the player is choosing, so the connection is free. */
+  settled: []
   /** `seen` is false when the films didn't load, which says nothing about the list. */
   skip: [seen: boolean]
   undo: []
@@ -37,9 +39,15 @@ function keep(film: Film, event: MouseEvent) {
 
 const films = ref<Film[]>([])
 
+/** Uses the films loaded during the year before, if they're there. */
+const fetchShortlist = ((url: string, options?: object) => {
+  const load = () => $fetch<Shortlist>(url, options)
+  return takeAhead(url)?.catch(load) ?? load()
+}) as typeof $fetch
+
 const { data, error, status, refresh } = useFetch<Shortlist>(
-  () => `/api/shortlists/${props.track}/${props.year}`,
-  { lazy: true, timeout: LOAD_TIMEOUT_MS },
+  () => shortlistUrl(props.track, props.year),
+  { lazy: true, timeout: LOAD_TIMEOUT_MS, $fetch: fetchShortlist },
 )
 /** The database no longer has a shortlist for this year, so trying again can't help. */
 const missing = computed(() => status.value === 'error' && error.value?.statusCode === 404)
@@ -53,6 +61,18 @@ watch(
     emit('shown')
   },
   { immediate: true },
+)
+
+const posters = useTemplateRef<HTMLElement>('posters')
+watch(
+  () => props.active && films.value.length > 0,
+  async (choosing) => {
+    if (!choosing) return
+    const images = [...(posters.value?.querySelectorAll('img') ?? [])]
+    await Promise.allSettled(images.map((image) => image.decode()))
+    if (props.active) emit('settled')
+  },
+  { immediate: true, flush: 'post' },
 )
 
 const focusHeading = useScreenFocus(useTemplateRef<HTMLElement>('header'), () => props.active)
@@ -103,6 +123,7 @@ async function retry() {
     </div>
     <template v-else>
       <div
+        ref="posters"
         class="pick__posters"
         role="group"
         :aria-label="`Films from ${year}`"

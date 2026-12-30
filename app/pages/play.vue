@@ -2,6 +2,7 @@
 import {
   currentYear,
   dropYear,
+  followingYear,
   keepFilm,
   leaveReveal,
   leftOutLine,
@@ -56,6 +57,11 @@ function countStart() {
   if (!run.value || run.value.counted?.includes('run-started')) return
   countPlay({ signal: 'run-started' })
   run.value = markCounted(run.value, ['run-started'])
+}
+
+function loadNextYear() {
+  const next = run.value && followingYear(run.value)
+  if (run.value && next) loadAhead(run.value.track.slug, next)
 }
 
 /** What the last move did. The next screen's heading passes it on to screen readers. */
@@ -115,6 +121,7 @@ function skipReveal() {
       :left-out="leftOut"
       :news="news"
       @shown="countStart"
+      @settled="loadNextYear"
       @keep="keep"
       @skip="skip"
       @drop="drop"
