@@ -1,0 +1,89 @@
+/*
+ * Global styles, built only from the design tokens in tokens.css.
+ * Add a token in Figma first if a value you need isn't there.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--lfs-color-bg-canvas);
+  color: var(--lfs-color-text-primary);
+  font-family: var(--lfs-text-body-m-font-family);
+  font-size: var(--lfs-text-body-m-font-size);
+  font-weight: var(--lfs-text-body-m-font-weight);
+  line-height: var(--lfs-text-body-m-line-height);
+}
+
+h1 {
+  margin: 0 0 var(--lfs-space-6);
+  font-family: var(--lfs-text-heading-h1-font-family);
+  font-size: var(--lfs-text-heading-h1-font-size);
+  font-weight: var(--lfs-text-heading-h1-font-weight);
+  line-height: var(--lfs-text-heading-h1-line-height);
+  letter-spacing: var(--lfs-text-heading-h1-letter-spacing);
+  text-transform: var(--lfs-text-heading-h1-text-transform);
+}
+
+h2 {
+  margin: var(--lfs-space-10) 0 var(--lfs-space-4);
+  font-family: var(--lfs-text-heading-h2-font-family);
+  font-size: var(--lfs-text-heading-h2-font-size);
+  font-weight: var(--lfs-text-heading-h2-font-weight);
+  line-height: var(--lfs-text-heading-h2-line-height);
+  letter-spacing: var(--lfs-text-heading-h2-letter-spacing);
+  text-transform: var(--lfs-text-heading-h2-text-transform);
+}
+
+h3 {
+  margin: var(--lfs-space-8) 0 var(--lfs-space-3);
+  font-family: var(--lfs-text-heading-h3-font-family);
+  font-size: var(--lfs-text-heading-h3-font-size);
+  font-weight: var(--lfs-text-heading-h3-font-weight);
+  line-height: var(--lfs-text-heading-h3-line-height);
+  letter-spacing: var(--lfs-text-heading-h3-letter-spacing);
+  text-transform: var(--lfs-text-heading-h3-text-transform);
+}
+
+p {
+  margin: 0 0 var(--lfs-space-4);
+}
+
+a {
+  color: var(--lfs-color-text-brass);
+  text-underline-offset: var(--lfs-space-1);
+}
+
+a:hover {
+  color: var(--lfs-color-text-brass-light);
+}
+
+/* Figma's Glow/Focus effect. The transparent outline still shows in Windows high contrast mode. */
+:focus-visible {
+  outline: var(--lfs-border-thick) solid transparent;
+  box-shadow: var(--lfs-shadow-glow-focus);
+  border-radius: var(--lfs-radius-xs);
+}
+
+pre {
+  margin: 0;
+  padding: var(--lfs-space-4);
+  overflow-x: auto;
+  background: var(--lfs-color-bg-sunken);
+  border: var(--lfs-border-thin) solid var(--lfs-color-border-subtle);
+  border-radius: var(--lfs-radius-md);
+  font-size: var(--lfs-text-body-s-font-size);
+}
+
+::selection {
+  background: var(--lfs-color-bg-velvet);
+  color: var(--lfs-color-text-on-velvet);
+}

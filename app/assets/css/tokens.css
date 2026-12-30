@@ -1,0 +1,346 @@
+/*
+ * GENERATED FILE. Do not edit by hand.
+ * Source: Figma "Last Frame Standing · Design System" (file key Z8n8F0Echo57p52Zlpyfjn),
+ * read on 2026-12-30, saved in design/figma-tokens.json.
+ * To change a token, change it in Figma, refresh the snapshot, then run
+ * `npm run tokens`. See docs/design-tokens.md.
+ */
+
+/* Figma collection: Primitives (mode: Value) */
+:root {
+  --lfs-color-ink-950: #0b0908;
+  --lfs-color-ink-900: #0e0b0a;
+  --lfs-color-ink-850: #15100e;
+  --lfs-color-ink-800: #1c1513;
+  --lfs-color-ink-700: #2a201b;
+  --lfs-color-ink-600: #3a2d25;
+  --lfs-color-umber-500: #4a3a2e;
+  --lfs-color-umber-400: #6b5848;
+  --lfs-color-velvet-900: #4a0e13;
+  --lfs-color-velvet-800: #6e141b;
+  --lfs-color-velvet-700: #8e1b24;
+  --lfs-color-velvet-600: #b0262f;
+  --lfs-color-velvet-500: #c9434b;
+  --lfs-color-velvet-300: #e58a8f;
+  --lfs-color-brass-700: #8a6a32;
+  --lfs-color-brass-600: #a8843f;
+  --lfs-color-brass-500: #c8a15a;
+  --lfs-color-brass-400: #d9b877;
+  --lfs-color-brass-300: #e8d2a2;
+  --lfs-color-ivory-100: #f4ecdc;
+  --lfs-color-ivory-200: #e9dcc0;
+  --lfs-color-ivory-400: #b9a98f;
+  --lfs-color-ivory-600: #8c7e69;
+  --lfs-color-green-500: #8fb27a;
+  --lfs-color-amber-500: #e5b05a;
+  --lfs-color-red-500: #e2645e;
+  --lfs-color-ink-scrim: #0b0908c7;
+}
+
+/* Figma collection: Color (mode: Theater). Theater is the only mode, so it is the default. */
+:root,
+[data-theme='theater'] {
+  --lfs-color-bg-canvas: var(--lfs-color-ink-900);
+  --lfs-color-bg-sunken: var(--lfs-color-ink-950);
+  --lfs-color-bg-surface: var(--lfs-color-ink-800);
+  --lfs-color-bg-raised: var(--lfs-color-ink-700);
+  --lfs-color-bg-scrim: var(--lfs-color-ink-scrim);
+  --lfs-color-bg-brass: var(--lfs-color-brass-500);
+  --lfs-color-bg-brass-hover: var(--lfs-color-brass-400);
+  --lfs-color-bg-brass-pressed: var(--lfs-color-brass-600);
+  --lfs-color-bg-velvet: var(--lfs-color-velvet-700);
+  --lfs-color-bg-velvet-hover: var(--lfs-color-velvet-600);
+  --lfs-color-bg-velvet-deep: var(--lfs-color-velvet-800);
+  --lfs-color-bg-velvet-shadow: var(--lfs-color-velvet-900);
+  --lfs-color-bg-disabled: var(--lfs-color-ink-700);
+  --lfs-color-border-subtle: var(--lfs-color-ink-600);
+  --lfs-color-border-default: var(--lfs-color-umber-500);
+  --lfs-color-border-strong: var(--lfs-color-umber-400);
+  --lfs-color-border-brass: var(--lfs-color-brass-500);
+  --lfs-color-border-focus: var(--lfs-color-brass-300);
+  --lfs-color-border-danger: var(--lfs-color-red-500);
+  --lfs-color-text-primary: var(--lfs-color-ivory-200);
+  --lfs-color-text-secondary: var(--lfs-color-ivory-400);
+  --lfs-color-text-muted: var(--lfs-color-ivory-600);
+  --lfs-color-text-disabled: var(--lfs-color-umber-400);
+  --lfs-color-text-brass: var(--lfs-color-brass-500);
+  --lfs-color-text-velvet: var(--lfs-color-velvet-300);
+  --lfs-color-text-on-brass: var(--lfs-color-ink-900);
+  --lfs-color-text-on-velvet: var(--lfs-color-ivory-100);
+  --lfs-color-status-success: var(--lfs-color-green-500);
+  --lfs-color-status-warning: var(--lfs-color-amber-500);
+  --lfs-color-status-danger: var(--lfs-color-red-500);
+  --lfs-color-decor-brass: var(--lfs-color-brass-500);
+  --lfs-color-decor-brass-light: var(--lfs-color-brass-300);
+  --lfs-color-decor-brass-dark: var(--lfs-color-brass-700);
+  --lfs-color-decor-velvet: var(--lfs-color-velvet-700);
+  --lfs-color-decor-velvet-light: var(--lfs-color-velvet-600);
+  --lfs-color-decor-velvet-dark: var(--lfs-color-velvet-800);
+  --lfs-color-text-brass-light: var(--lfs-color-brass-300);
+}
+
+/* Figma collection: Layout (mode: Value). Figma pixels, kept as px. */
+:root {
+  --lfs-space-0: 0;
+  --lfs-space-1: 4px;
+  --lfs-space-2: 8px;
+  --lfs-space-3: 12px;
+  --lfs-space-4: 16px;
+  --lfs-space-5: 20px;
+  --lfs-space-6: 24px;
+  --lfs-space-8: 32px;
+  --lfs-space-10: 40px;
+  --lfs-space-12: 48px;
+  --lfs-space-16: 64px;
+  --lfs-radius-none: 0;
+  --lfs-radius-xs: 2px;
+  --lfs-radius-sm: 4px;
+  --lfs-radius-md: 8px;
+  --lfs-radius-lg: 12px;
+  --lfs-radius-xl: 20px;
+  --lfs-radius-full: 999px;
+  --lfs-border-thin: 1px;
+  --lfs-border-thick: 1.5px;
+  --lfs-border-heavy: 2px;
+}
+
+/* Figma text styles. Font sizes are Figma pixels divided by 16, in rem. */
+:root {
+  --lfs-font-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --lfs-font-body: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --lfs-text-display-year-xl-font-family: var(--lfs-font-display);
+  --lfs-text-display-year-xl-font-size: 8.25rem;
+  --lfs-text-display-year-xl-font-weight: 900;
+  --lfs-text-display-year-xl-line-height: 0.95;
+  --lfs-text-display-year-xl-letter-spacing: 0;
+  --lfs-text-display-year-xl-text-transform: none;
+  --lfs-text-display-year-font-family: var(--lfs-font-display);
+  --lfs-text-display-year-font-size: 5.25rem;
+  --lfs-text-display-year-font-weight: 900;
+  --lfs-text-display-year-line-height: 0.95;
+  --lfs-text-display-year-letter-spacing: 0;
+  --lfs-text-display-year-text-transform: none;
+  --lfs-text-display-title-font-family: var(--lfs-font-display);
+  --lfs-text-display-title-font-size: 3.75rem;
+  --lfs-text-display-title-font-weight: 900;
+  --lfs-text-display-title-line-height: 1;
+  --lfs-text-display-title-letter-spacing: 0.01em;
+  --lfs-text-display-title-text-transform: uppercase;
+  --lfs-text-heading-h1-font-family: var(--lfs-font-display);
+  --lfs-text-heading-h1-font-size: 2.625rem;
+  --lfs-text-heading-h1-font-weight: 800;
+  --lfs-text-heading-h1-line-height: 1.05;
+  --lfs-text-heading-h1-letter-spacing: 0.01em;
+  --lfs-text-heading-h1-text-transform: uppercase;
+  --lfs-text-heading-h2-font-family: var(--lfs-font-display);
+  --lfs-text-heading-h2-font-size: 2rem;
+  --lfs-text-heading-h2-font-weight: 800;
+  --lfs-text-heading-h2-line-height: 1.1;
+  --lfs-text-heading-h2-letter-spacing: 0.01em;
+  --lfs-text-heading-h2-text-transform: uppercase;
+  --lfs-text-heading-h3-font-family: var(--lfs-font-display);
+  --lfs-text-heading-h3-font-size: 1.625rem;
+  --lfs-text-heading-h3-font-weight: 700;
+  --lfs-text-heading-h3-line-height: 1.15;
+  --lfs-text-heading-h3-letter-spacing: 0.01em;
+  --lfs-text-heading-h3-text-transform: uppercase;
+  --lfs-text-title-card-font-family: var(--lfs-font-body);
+  --lfs-text-title-card-font-size: 1rem;
+  --lfs-text-title-card-font-weight: 600;
+  --lfs-text-title-card-line-height: 1.3;
+  --lfs-text-title-card-letter-spacing: 0;
+  --lfs-text-title-card-text-transform: none;
+  --lfs-text-label-marquee-font-family: var(--lfs-font-display);
+  --lfs-text-label-marquee-font-size: 1rem;
+  --lfs-text-label-marquee-font-weight: 700;
+  --lfs-text-label-marquee-line-height: 1.2;
+  --lfs-text-label-marquee-letter-spacing: 0.12em;
+  --lfs-text-label-marquee-text-transform: uppercase;
+  --lfs-text-body-l-font-family: var(--lfs-font-body);
+  --lfs-text-body-l-font-size: 1.125rem;
+  --lfs-text-body-l-font-weight: 400;
+  --lfs-text-body-l-line-height: 1.55;
+  --lfs-text-body-l-letter-spacing: 0;
+  --lfs-text-body-l-text-transform: none;
+  --lfs-text-body-m-font-family: var(--lfs-font-body);
+  --lfs-text-body-m-font-size: 1rem;
+  --lfs-text-body-m-font-weight: 400;
+  --lfs-text-body-m-line-height: 1.5;
+  --lfs-text-body-m-letter-spacing: 0;
+  --lfs-text-body-m-text-transform: none;
+  --lfs-text-body-s-font-family: var(--lfs-font-body);
+  --lfs-text-body-s-font-size: 0.875rem;
+  --lfs-text-body-s-font-weight: 400;
+  --lfs-text-body-s-line-height: 1.5;
+  --lfs-text-body-s-letter-spacing: 0;
+  --lfs-text-body-s-text-transform: none;
+  --lfs-text-label-button-font-family: var(--lfs-font-body);
+  --lfs-text-label-button-font-size: 0.9375rem;
+  --lfs-text-label-button-font-weight: 600;
+  --lfs-text-label-button-line-height: 1;
+  --lfs-text-label-button-letter-spacing: 0.02em;
+  --lfs-text-label-button-text-transform: none;
+  --lfs-text-label-small-font-family: var(--lfs-font-body);
+  --lfs-text-label-small-font-size: 0.8125rem;
+  --lfs-text-label-small-font-weight: 500;
+  --lfs-text-label-small-line-height: 1.2;
+  --lfs-text-label-small-letter-spacing: 0;
+  --lfs-text-label-small-text-transform: none;
+  --lfs-text-label-eyebrow-font-family: var(--lfs-font-body);
+  --lfs-text-label-eyebrow-font-size: 0.75rem;
+  --lfs-text-label-eyebrow-font-weight: 600;
+  --lfs-text-label-eyebrow-line-height: 1.2;
+  --lfs-text-label-eyebrow-letter-spacing: 0.14em;
+  --lfs-text-label-eyebrow-text-transform: uppercase;
+  --lfs-text-caption-font-family: var(--lfs-font-body);
+  --lfs-text-caption-font-size: 0.75rem;
+  --lfs-text-caption-font-weight: 400;
+  --lfs-text-caption-line-height: 1.4;
+  --lfs-text-caption-letter-spacing: 0;
+  --lfs-text-caption-text-transform: none;
+}
+
+/* Figma effect styles, as box-shadow values. */
+:root {
+  --lfs-shadow-elevation-1: 0 2px 6px 0 rgb(0 0 0 / 40%);
+  --lfs-shadow-elevation-2: 0 2px 6px 0 rgb(0 0 0 / 30%), 0 8px 24px 0 rgb(0 0 0 / 50%);
+  --lfs-shadow-elevation-3: 0 6px 16px 0 rgb(0 0 0 / 35%), 0 24px 64px 0 rgb(0 0 0 / 60%);
+  --lfs-shadow-glow-spotlight: 0 0 32px 0 rgb(200 161 90 / 35%);
+  --lfs-shadow-glow-focus: 0 0 0 3px rgb(232 210 162 / 70%);
+}
+
+/* One class per Figma text style, for markup that wants the whole style at once. */
+.lfs-text-display-year-xl {
+  font-family: var(--lfs-text-display-year-xl-font-family);
+  font-size: var(--lfs-text-display-year-xl-font-size);
+  font-weight: var(--lfs-text-display-year-xl-font-weight);
+  line-height: var(--lfs-text-display-year-xl-line-height);
+  letter-spacing: var(--lfs-text-display-year-xl-letter-spacing);
+  text-transform: var(--lfs-text-display-year-xl-text-transform);
+}
+
+.lfs-text-display-year {
+  font-family: var(--lfs-text-display-year-font-family);
+  font-size: var(--lfs-text-display-year-font-size);
+  font-weight: var(--lfs-text-display-year-font-weight);
+  line-height: var(--lfs-text-display-year-line-height);
+  letter-spacing: var(--lfs-text-display-year-letter-spacing);
+  text-transform: var(--lfs-text-display-year-text-transform);
+}
+
+.lfs-text-display-title {
+  font-family: var(--lfs-text-display-title-font-family);
+  font-size: var(--lfs-text-display-title-font-size);
+  font-weight: var(--lfs-text-display-title-font-weight);
+  line-height: var(--lfs-text-display-title-line-height);
+  letter-spacing: var(--lfs-text-display-title-letter-spacing);
+  text-transform: var(--lfs-text-display-title-text-transform);
+}
+
+.lfs-text-heading-h1 {
+  font-family: var(--lfs-text-heading-h1-font-family);
+  font-size: var(--lfs-text-heading-h1-font-size);
+  font-weight: var(--lfs-text-heading-h1-font-weight);
+  line-height: var(--lfs-text-heading-h1-line-height);
+  letter-spacing: var(--lfs-text-heading-h1-letter-spacing);
+  text-transform: var(--lfs-text-heading-h1-text-transform);
+}
+
+.lfs-text-heading-h2 {
+  font-family: var(--lfs-text-heading-h2-font-family);
+  font-size: var(--lfs-text-heading-h2-font-size);
+  font-weight: var(--lfs-text-heading-h2-font-weight);
+  line-height: var(--lfs-text-heading-h2-line-height);
+  letter-spacing: var(--lfs-text-heading-h2-letter-spacing);
+  text-transform: var(--lfs-text-heading-h2-text-transform);
+}
+
+.lfs-text-heading-h3 {
+  font-family: var(--lfs-text-heading-h3-font-family);
+  font-size: var(--lfs-text-heading-h3-font-size);
+  font-weight: var(--lfs-text-heading-h3-font-weight);
+  line-height: var(--lfs-text-heading-h3-line-height);
+  letter-spacing: var(--lfs-text-heading-h3-letter-spacing);
+  text-transform: var(--lfs-text-heading-h3-text-transform);
+}
+
+.lfs-text-title-card {
+  font-family: var(--lfs-text-title-card-font-family);
+  font-size: var(--lfs-text-title-card-font-size);
+  font-weight: var(--lfs-text-title-card-font-weight);
+  line-height: var(--lfs-text-title-card-line-height);
+  letter-spacing: var(--lfs-text-title-card-letter-spacing);
+  text-transform: var(--lfs-text-title-card-text-transform);
+}
+
+.lfs-text-label-marquee {
+  font-family: var(--lfs-text-label-marquee-font-family);
+  font-size: var(--lfs-text-label-marquee-font-size);
+  font-weight: var(--lfs-text-label-marquee-font-weight);
+  line-height: var(--lfs-text-label-marquee-line-height);
+  letter-spacing: var(--lfs-text-label-marquee-letter-spacing);
+  text-transform: var(--lfs-text-label-marquee-text-transform);
+}
+
+.lfs-text-body-l {
+  font-family: var(--lfs-text-body-l-font-family);
+  font-size: var(--lfs-text-body-l-font-size);
+  font-weight: var(--lfs-text-body-l-font-weight);
+  line-height: var(--lfs-text-body-l-line-height);
+  letter-spacing: var(--lfs-text-body-l-letter-spacing);
+  text-transform: var(--lfs-text-body-l-text-transform);
+}
+
+.lfs-text-body-m {
+  font-family: var(--lfs-text-body-m-font-family);
+  font-size: var(--lfs-text-body-m-font-size);
+  font-weight: var(--lfs-text-body-m-font-weight);
+  line-height: var(--lfs-text-body-m-line-height);
+  letter-spacing: var(--lfs-text-body-m-letter-spacing);
+  text-transform: var(--lfs-text-body-m-text-transform);
+}
+
+.lfs-text-body-s {
+  font-family: var(--lfs-text-body-s-font-family);
+  font-size: var(--lfs-text-body-s-font-size);
+  font-weight: var(--lfs-text-body-s-font-weight);
+  line-height: var(--lfs-text-body-s-line-height);
+  letter-spacing: var(--lfs-text-body-s-letter-spacing);
+  text-transform: var(--lfs-text-body-s-text-transform);
+}
+
+.lfs-text-label-button {
+  font-family: var(--lfs-text-label-button-font-family);
+  font-size: var(--lfs-text-label-button-font-size);
+  font-weight: var(--lfs-text-label-button-font-weight);
+  line-height: var(--lfs-text-label-button-line-height);
+  letter-spacing: var(--lfs-text-label-button-letter-spacing);
+  text-transform: var(--lfs-text-label-button-text-transform);
+}
+
+.lfs-text-label-small {
+  font-family: var(--lfs-text-label-small-font-family);
+  font-size: var(--lfs-text-label-small-font-size);
+  font-weight: var(--lfs-text-label-small-font-weight);
+  line-height: var(--lfs-text-label-small-line-height);
+  letter-spacing: var(--lfs-text-label-small-letter-spacing);
+  text-transform: var(--lfs-text-label-small-text-transform);
+}
+
+.lfs-text-label-eyebrow {
+  font-family: var(--lfs-text-label-eyebrow-font-family);
+  font-size: var(--lfs-text-label-eyebrow-font-size);
+  font-weight: var(--lfs-text-label-eyebrow-font-weight);
+  line-height: var(--lfs-text-label-eyebrow-line-height);
+  letter-spacing: var(--lfs-text-label-eyebrow-letter-spacing);
+  text-transform: var(--lfs-text-label-eyebrow-text-transform);
+}
+
+.lfs-text-caption {
+  font-family: var(--lfs-text-caption-font-family);
+  font-size: var(--lfs-text-caption-font-size);
+  font-weight: var(--lfs-text-caption-font-weight);
+  line-height: var(--lfs-text-caption-line-height);
+  letter-spacing: var(--lfs-text-caption-letter-spacing);
+  text-transform: var(--lfs-text-caption-text-transform);
+}

@@ -1,0 +1,937 @@
+{
+  "source": {
+    "file": "Last Frame Standing · Design System",
+    "fileId": "Z8n8F0Echo57p52Zlpyfjn",
+    "readOn": "2026-12-30"
+  },
+  "variables": [
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/950",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-950",
+      "value": "#0b0908"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/900",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-900",
+      "value": "#0e0b0a"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/850",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-850",
+      "value": "#15100e"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/800",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-800",
+      "value": "#1c1513"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/700",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-700",
+      "value": "#2a201b"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/600",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-600",
+      "value": "#3a2d25"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "umber/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-umber-500",
+      "value": "#4a3a2e"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "umber/400",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-umber-400",
+      "value": "#6b5848"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/900",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-900",
+      "value": "#4a0e13"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/800",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-800",
+      "value": "#6e141b"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/700",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-700",
+      "value": "#8e1b24"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/600",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-600",
+      "value": "#b0262f"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-500",
+      "value": "#c9434b"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "velvet/300",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-velvet-300",
+      "value": "#e58a8f"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "brass/700",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-brass-700",
+      "value": "#8a6a32"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "brass/600",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-brass-600",
+      "value": "#a8843f"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "brass/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-brass-500",
+      "value": "#c8a15a"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "brass/400",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-brass-400",
+      "value": "#d9b877"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "brass/300",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-brass-300",
+      "value": "#e8d2a2"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ivory/100",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ivory-100",
+      "value": "#f4ecdc"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ivory/200",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ivory-200",
+      "value": "#e9dcc0"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ivory/400",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ivory-400",
+      "value": "#b9a98f"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ivory/600",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ivory-600",
+      "value": "#8c7e69"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "green/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-green-500",
+      "value": "#8fb27a"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "amber/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-amber-500",
+      "value": "#e5b05a"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "red/500",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-red-500",
+      "value": "#e2645e"
+    },
+    {
+      "collection": "Primitives",
+      "mode": "Value",
+      "name": "ink/scrim",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-ink-scrim",
+      "value": "#0b0908c7"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/canvas",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-canvas",
+      "alias": "ink/900"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/sunken",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-sunken",
+      "alias": "ink/950"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/surface",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-surface",
+      "alias": "ink/800"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/raised",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-raised",
+      "alias": "ink/700"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/scrim",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-scrim",
+      "alias": "ink/scrim"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/brass",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-brass",
+      "alias": "brass/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/brass-hover",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-brass-hover",
+      "alias": "brass/400"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/brass-pressed",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-brass-pressed",
+      "alias": "brass/600"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/velvet",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-velvet",
+      "alias": "velvet/700"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/velvet-hover",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-velvet-hover",
+      "alias": "velvet/600"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/velvet-deep",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-velvet-deep",
+      "alias": "velvet/800"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/velvet-shadow",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-velvet-shadow",
+      "alias": "velvet/900"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/bg/disabled",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-bg-disabled",
+      "alias": "ink/700"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/subtle",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-subtle",
+      "alias": "ink/600"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/default",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-default",
+      "alias": "umber/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/strong",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-strong",
+      "alias": "umber/400"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/brass",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-brass",
+      "alias": "brass/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/focus",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-focus",
+      "alias": "brass/300"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/border/danger",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-border-danger",
+      "alias": "red/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/primary",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-primary",
+      "alias": "ivory/200"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/secondary",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-secondary",
+      "alias": "ivory/400"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/muted",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-muted",
+      "alias": "ivory/600"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/disabled",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-disabled",
+      "alias": "umber/400"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/brass",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-brass",
+      "alias": "brass/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/velvet",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-velvet",
+      "alias": "velvet/300"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/on-brass",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-on-brass",
+      "alias": "ink/900"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/on-velvet",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-on-velvet",
+      "alias": "ivory/100"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/status/success",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-status-success",
+      "alias": "green/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/status/warning",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-status-warning",
+      "alias": "amber/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/status/danger",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-status-danger",
+      "alias": "red/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/brass",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-brass",
+      "alias": "brass/500"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/brass-light",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-brass-light",
+      "alias": "brass/300"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/brass-dark",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-brass-dark",
+      "alias": "brass/700"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/velvet",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-velvet",
+      "alias": "velvet/700"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/velvet-light",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-velvet-light",
+      "alias": "velvet/600"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/decor/velvet-dark",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-decor-velvet-dark",
+      "alias": "velvet/800"
+    },
+    {
+      "collection": "Color",
+      "mode": "Theater",
+      "name": "color/text/brass-light",
+      "type": "COLOR",
+      "cssVar": "--lfs-color-text-brass-light",
+      "alias": "brass/300"
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/0",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-0",
+      "value": 0
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/1",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-1",
+      "value": 4
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/2",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-2",
+      "value": 8
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/3",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-3",
+      "value": 12
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/4",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-4",
+      "value": 16
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/5",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-5",
+      "value": 20
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/6",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-6",
+      "value": 24
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/8",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-8",
+      "value": 32
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/10",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-10",
+      "value": 40
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/12",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-12",
+      "value": 48
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "space/16",
+      "type": "FLOAT",
+      "cssVar": "--lfs-space-16",
+      "value": 64
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/none",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-none",
+      "value": 0
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/xs",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-xs",
+      "value": 2
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/sm",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-sm",
+      "value": 4
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/md",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-md",
+      "value": 8
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/lg",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-lg",
+      "value": 12
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/xl",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-xl",
+      "value": 20
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "radius/full",
+      "type": "FLOAT",
+      "cssVar": "--lfs-radius-full",
+      "value": 999
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "border/thin",
+      "type": "FLOAT",
+      "cssVar": "--lfs-border-thin",
+      "value": 1
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "border/thick",
+      "type": "FLOAT",
+      "cssVar": "--lfs-border-thick",
+      "value": 1.5
+    },
+    {
+      "collection": "Layout",
+      "mode": "Value",
+      "name": "border/heavy",
+      "type": "FLOAT",
+      "cssVar": "--lfs-border-heavy",
+      "value": 2
+    }
+  ],
+  "textStyles": [
+    {
+      "name": "Display/Year XL",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 900,
+      "fontSize": 132,
+      "lineHeightPercent": 94.9999988079071,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Display/Year",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 900,
+      "fontSize": 84,
+      "lineHeightPercent": 94.9999988079071,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Display/Title",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 900,
+      "fontSize": 60,
+      "lineHeightPercent": 100,
+      "letterSpacingPercent": 1,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Heading/H1",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 800,
+      "fontSize": 42,
+      "lineHeightPercent": 104.99999523162842,
+      "letterSpacingPercent": 1,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Heading/H2",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 800,
+      "fontSize": 32,
+      "lineHeightPercent": 110.00000238418579,
+      "letterSpacingPercent": 1,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Heading/H3",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 700,
+      "fontSize": 26,
+      "lineHeightPercent": 114.99999761581421,
+      "letterSpacingPercent": 1,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Title/Card",
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 16,
+      "lineHeightPercent": 129.99999523162842,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Label/Marquee",
+      "fontFamily": "Big Shoulders Display",
+      "fontWeight": 700,
+      "fontSize": 16,
+      "lineHeightPercent": 120.00000476837158,
+      "letterSpacingPercent": 12,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Body/L",
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 18,
+      "lineHeightPercent": 154.99999523162842,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Body/M",
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 16,
+      "lineHeightPercent": 150,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Body/S",
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 14,
+      "lineHeightPercent": 150,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Label/Button",
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 15,
+      "lineHeightPercent": 100,
+      "letterSpacingPercent": 2,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Label/Small",
+      "fontFamily": "Inter",
+      "fontWeight": 500,
+      "fontSize": 13,
+      "lineHeightPercent": 120.00000476837158,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    },
+    {
+      "name": "Label/Eyebrow",
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 12,
+      "lineHeightPercent": 120.00000476837158,
+      "letterSpacingPercent": 14,
+      "textCase": "UPPER"
+    },
+    {
+      "name": "Caption",
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 12,
+      "lineHeightPercent": 139.9999976158142,
+      "letterSpacingPercent": 0,
+      "textCase": "ORIGINAL"
+    }
+  ],
+  "effectStyles": [
+    {
+      "name": "Elevation/1",
+      "shadows": [
+        {
+          "x": 0,
+          "y": 2,
+          "blur": 6,
+          "spread": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Elevation/2",
+      "shadows": [
+        {
+          "x": 0,
+          "y": 2,
+          "blur": 6,
+          "spread": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.3
+          }
+        },
+        {
+          "x": 0,
+          "y": 8,
+          "blur": 24,
+          "spread": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Elevation/3",
+      "shadows": [
+        {
+          "x": 0,
+          "y": 6,
+          "blur": 16,
+          "spread": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.35
+          }
+        },
+        {
+          "x": 0,
+          "y": 24,
+          "blur": 64,
+          "spread": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glow/Spotlight",
+      "shadows": [
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 32,
+          "spread": 0,
+          "color": {
+            "r": 200,
+            "g": 161,
+            "b": 90,
+            "a": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glow/Focus",
+      "shadows": [
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 0,
+          "spread": 3,
+          "color": {
+            "r": 232,
+            "g": 210,
+            "b": 162,
+            "a": 0.7
+          }
+        }
+      ]
+    }
+  ]
+}

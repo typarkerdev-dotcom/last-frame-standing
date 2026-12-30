@@ -19,7 +19,7 @@ import { TMDB_LOGO_PATH, TMDB_NOTICE, TMDB_URL } from '#shared/utils/credits'
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
+  gap: var(--lfs-space-2) var(--lfs-space-3);
 }
 
 .tmdb__logo-link {
@@ -27,12 +27,14 @@ import { TMDB_LOGO_PATH, TMDB_NOTICE, TMDB_URL } from '#shared/utils/credits'
 }
 
 .tmdb__logo {
+  /* Kept small on purpose for TMDB's terms (smaller than our title), not a design token. */
   height: 1.5rem;
   width: auto;
 }
 
 .tmdb__notice {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--lfs-text-caption-font-size);
+  line-height: var(--lfs-text-caption-line-height);
 }
 </style>

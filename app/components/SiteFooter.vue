@@ -10,16 +10,15 @@
 <style>
 .site-footer {
   max-width: 40rem;
-  margin: 4rem auto 2rem;
-  padding: 1rem 1.5rem 0;
-  border-top: 1px solid currentColor;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  opacity: 0.85;
+  margin: var(--lfs-space-16) auto var(--lfs-space-8);
+  padding: var(--lfs-space-4) var(--lfs-space-6) 0;
+  border-top: var(--lfs-border-thin) solid var(--lfs-color-border-subtle);
+  color: var(--lfs-color-text-secondary);
+  font-size: var(--lfs-text-caption-font-size);
+  line-height: var(--lfs-text-caption-line-height);
 }
 
 .site-footer__links {
-  margin: 0.5rem 0 0;
-  font-size: 0.8125rem;
+  margin: var(--lfs-space-2) 0 0;
 }
 </style>

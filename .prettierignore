@@ -4,3 +4,6 @@
 node_modules
 package-lock.json
 drizzle
+# Generated from the Figma snapshot by `npm run tokens`
+app/assets/css/tokens.css
+design/figma-tokens.json
