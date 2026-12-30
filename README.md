@@ -115,7 +115,7 @@ Errors go to [Sentry](https://typarkerdev.sentry.io/issues/?project=451269257042
 | The game or its database can't be reached     | Sentry opens `/api/health/database` every 30 minutes, which fails if there's no database or no films |
 | A film refresh failed, hung, or never started | "Load films" tells Sentry when it starts and ends. Sentry expects that on the 1st of each month      |
 
-Each report has the error, the page, the time and the app version (the commit), plus the browser and system versions. `cleanReport` in `shared/utils/error-report.ts` picks what's sent and hides connection strings, tokens, emails and IP addresses in error messages. No visits, clicks, recordings or player IDs are sent. The browser does connect to Sentry to send a report, so the Sentry project is also set to never store IP addresses.
+Each report has the error, the page, the time and the app version (the commit). `cleanReport` in `shared/utils/error-report.ts` picks what's sent and hides connection strings, tokens, emails and IP addresses in error messages. No visits, clicks, recordings or player IDs are sent. The browser does connect to Sentry to send a report, so the Sentry project is also set to never store IP addresses or the place it works out from them.
 
 Reporting is off unless these are set:
 
