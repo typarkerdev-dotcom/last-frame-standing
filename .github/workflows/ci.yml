@@ -82,3 +82,49 @@ jobs:
           name: browser-test-report-${{ matrix.screen }}
           path: playwright-report
           retention-days: 7
+
+      # Which tests passed only on their second try, for the job below.
+      - name: Save the list of retried tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: retried-tests-${{ matrix.screen }}
+          path: retried-tests
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  # A retried test leaves its check green, so this says so in a comment. It has its own
+  # job because it's the only part that may write to the pull request. Pull requests from
+  # Dependabot and forks can't be given that permission.
+  retried-tests:
+    name: List retried tests
+    needs: browser-tests
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Get the lists
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: retried-tests-*
+          path: retried-tests
+          merge-multiple: true
+
+      - name: Comment on the pull request
+        run: mkdir -p retried-tests && node .github/scripts/comment-retried-tests.ts retried-tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}

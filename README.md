@@ -194,6 +194,8 @@ If any step fails, the pull request shows a red X on the "Lint, type check and u
 
 A second job, "Browser tests", runs `npm run test:e2e` at the same time, on one machine for the desktop size and another for the phone size. When one fails, the run's page on GitHub has a `browser-test-report-desktop` or `browser-test-report-phone` download with a step-by-step trace of each failed test.
 
+A browser test that fails gets one more try, and the check stays green if that one passes. "List retried tests" then names those tests in a comment on the pull request, so a green check doesn't hide them. A test that shows up there in two separate runs gets a Jira ticket labeled `bug`.
+
 ## Where it's hosted
 
 The game is meant to be played at https://www.tylerparkerdev.com/last-frame-standing. It is its own Vercel project. The portfolio site ([tylerparker-dev-dotcom](https://github.com/typarkerdev-dotcom/tylerparker-dev-dotcom)) passes every address under `/last-frame-standing` on to it with a rewrite in its `vercel.json`. The address bar stays on the portfolio, and no frame is involved.
