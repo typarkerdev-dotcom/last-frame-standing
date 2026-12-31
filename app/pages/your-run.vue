@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { finalsStage, yearsByDecade } from '#shared/utils/finals'
+import type { Film } from '#shared/utils/run'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
 // The end of a run: the film that won, then every year and what was kept from it.
@@ -41,6 +42,20 @@ function playAgain() {
   navigateTo('/')
 }
 
+/** The film whose card is open, and the button that opened it. */
+const opened = shallowRef<{ film: Film; button: HTMLElement }>()
+function open(film: Film, button: HTMLElement) {
+  if (taps.accept()) opened.value = { film, button }
+}
+function closed() {
+  const button = opened.value?.button
+  opened.value = undefined
+  // Safari doesn't focus a button that's clicked, so the browser can't always go back to it.
+  button?.focus({ preventScroll: true })
+  // The second tap of a double tap on Close must not press what was under the card.
+  taps.pause()
+}
+
 useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
 
@@ -60,18 +75,29 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
           <section v-if="champion" class="wrap__winner">
             <h2 class="wrap__label lfs-text-label-marquee">Last frame standing</h2>
             <div class="wrap__stage">
-              <GamePosterCard :film="champion" badge="Crowned" credit large />
+              <button
+                type="button"
+                class="wrap__champion film-button"
+                aria-haspopup="dialog"
+                @click="open(champion, $event.currentTarget as HTMLElement)"
+              >
+                <GamePosterCard :film="champion" badge="Crowned" credit large />
+                <span class="wrap__more lfs-text-label-small">
+                  See who made it<GameIcon name="chevron-right" />
+                </span>
+              </button>
             </div>
-            <p class="wrap__won lfs-text-body-s">
-              {{ kept === 1 ? 'Your only keeper' : 'Won the gauntlet' }}
-            </p>
+            <p v-if="kept === 1" class="wrap__won lfs-text-body-s">Your only keeper</p>
           </section>
         </div>
 
         <section class="wrap__keepers">
           <header>
             <h2 class="wrap__subheading lfs-text-heading-h3">Your keepers</h2>
-            <p class="wrap__summary lfs-text-body-s">{{ span }}</p>
+            <p class="wrap__summary lfs-text-body-s">
+              {{ span }}.
+              <span class="wrap__hint"><GameTapOrClick /> a film to see who made it.</span>
+            </p>
           </header>
           <div class="wrap__decades">
             <section v-for="{ decade, years } in decades" :key="decade">
@@ -82,6 +108,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
                   :key="year"
                   :year="year"
                   :film="film"
+                  @open="film && open(film, $event)"
                 />
               </ol>
             </section>
@@ -93,6 +120,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
         <GameButton @click="playAgain">Play again</GameButton>
       </div>
     </main>
+    <GameFilmCard v-if="opened" :film="opened.film" @closed="closed" />
   </GameShell>
 </template>
 
@@ -171,12 +199,42 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
   animation: wrap-light 900ms ease-out 250ms backwards;
 }
 
-.wrap__stage .poster-card {
+.wrap__champion {
   position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lfs-space-3);
+  width: 100%;
+  color: inherit;
+}
+
+.wrap__champion .poster-card__words {
+  text-align: center;
 }
 
 .wrap__won {
   color: var(--lfs-color-text-secondary);
+}
+
+.wrap__more {
+  display: flex;
+  align-items: center;
+  gap: var(--lfs-space-1);
+  height: 36px;
+  padding: 0 var(--lfs-space-3) 0 var(--lfs-space-4);
+  border: var(--lfs-border-thick) solid var(--lfs-color-border-brass);
+  border-radius: var(--lfs-radius-full);
+  white-space: nowrap;
+}
+
+.wrap__more .game-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--lfs-color-text-brass);
+}
+
+.wrap__hint {
+  color: var(--lfs-color-text-primary);
 }
 
 .wrap__keepers {

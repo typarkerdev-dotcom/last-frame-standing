@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { findShortlist, listTracks } from '../../../server/db/queries'
+import { findCredits, findShortlist, listTracks } from '../../../server/db/queries'
 import { saveShortlists } from '../../../server/seed/save'
 import { film } from '../seed/fake-tmdb'
 import { createDb, type Db } from '../fresh-db'
@@ -25,7 +25,19 @@ describe('with films loaded', () => {
       movies: [
         film(11, { title: 'The Shining', genres: [drama, horror], budget: 19_000_000 }),
         film(12, { credits: { cast: [], crew: [] }, budget: 0 }),
-        film(13, { release_date: '1981-03-01' }),
+        film(13, {
+          release_date: '1981-03-01',
+          credits: {
+            cast: [
+              { id: 2, name: 'Second Billed', order: 1 },
+              { id: 1, name: 'First Billed', order: 0 },
+            ],
+            crew: [
+              { id: 3, job: 'Director', name: 'Both Jobs' },
+              { id: 3, job: 'Writer', name: 'Both Jobs' },
+            ],
+          },
+        }),
       ],
       shortlists: [
         { year: 1981, genreId: null, movieIds: [13] },
@@ -77,5 +89,23 @@ describe('with films loaded', () => {
     expect(await findShortlist(db, 'horror', 1981)).toBeNull()
     expect(await findShortlist(db, 'drama', 1980)).toBeNull()
     expect(await findShortlist(db, 'nope', 1980)).toBeNull()
+  })
+
+  it("loads one film's credits, each role in billing order", async () => {
+    const list = await findShortlist(db, 'all-genres', 1981)
+    const credits = await findCredits(db, list!.films[0]!.id)
+    expect(credits).toHaveLength(4)
+    expect(credits).toContainEqual({ role: 'director', name: 'Both Jobs' })
+    expect(credits).toContainEqual({ role: 'writer', name: 'Both Jobs' })
+    expect(credits!.filter(({ role }) => role === 'cast').map(({ name }) => name)).toEqual([
+      'First Billed',
+      'Second Billed',
+    ])
+  })
+
+  it('tells a film with nobody listed from no film at all', async () => {
+    const list = await findShortlist(db, 'all-genres', 1980)
+    expect(await findCredits(db, list!.films[0]!.id)).toEqual([])
+    expect(await findCredits(db, 999_999)).toBeNull()
   })
 })
