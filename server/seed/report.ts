@@ -1,3 +1,5 @@
+import { creditRoles } from '../db/schema.ts'
+import { creditsOf } from './credits.ts'
 import { rules } from './rules.ts'
 import type { SeedData } from './shortlist.ts'
 import type { TmdbGenre } from './tmdb.ts'
@@ -12,6 +14,17 @@ export function describeLoad(genres: TmdbGenre[], { movies, shortlists, thin }: 
     `${movies.length} films on ${shortlists.length} lists. ` +
       `${noBudget} ${noBudget === 1 ? 'film has' : 'films have'} no reported budget.`,
   ]
+
+  lines.push('', '### Cast and crew', '')
+  const roles = new Map(movies.map((m) => [m, new Set(creditsOf(m).map(({ role }) => role))]))
+  for (const role of creditRoles) {
+    const missing = movies.filter((movie) => !roles.get(movie)!.has(role))
+    lines.push(
+      `- ${role[0]!.toUpperCase()}${role.slice(1)}: ` +
+        `${movies.length - missing.length} of ${movies.length} films` +
+        (missing.length ? ` (missing: ${missing.map((movie) => movie.title).join(', ')})` : ''),
+    )
+  }
 
   for (const genreId of [null, ...rules.genreTracks]) {
     const name = genreId === null ? 'All Genres' : genres.find((g) => g.id === genreId)?.name

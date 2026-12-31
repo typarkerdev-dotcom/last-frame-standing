@@ -15,7 +15,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('page'), () => arrived)
     <section>
       <h2>Movie data</h2>
       <p>
-        Movie titles, directors, posters, release years, genres and budgets come from
+        Movie titles, cast and crew, posters, release years, genres and budgets come from
         <a :href="TMDB_URL" target="_blank" rel="noopener noreferrer">The Movie Database (TMDB)</a>.
       </p>
       <TmdbAttribution />

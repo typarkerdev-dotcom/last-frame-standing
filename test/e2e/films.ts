@@ -30,7 +30,8 @@ const movies: SeedData['movies'] = YEARS.flatMap((year) =>
     video: false,
     genres: GENRES,
     credits: {
-      crew: name === 'Orchard' ? [] : [{ job: 'Director', name: `${name} Director` }],
+      cast: [],
+      crew: name === 'Orchard' ? [] : [{ id: i + 1, job: 'Director', name: `${name} Director` }],
     },
   })),
 )

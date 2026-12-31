@@ -131,7 +131,7 @@ Checking the database more often than every 30 minutes would use up Neon's free 
 
 ## Load the films
 
-The loader in `server/seed/` asks TMDB for the most-voted films of each year from 1980 to 2025, works out the All Genres and Horror shortlists, and saves them with each film's title, year, director, poster path, genres and budget. The rules (how many films, the vote floor, the years, the tracks) are in `server/seed/rules.ts`.
+The loader in `server/seed/` asks TMDB for the most-voted films of each year from 1980 to 2025, works out the All Genres and Horror shortlists, and saves them with each film's title, year, poster path, genres, budget, key crew and top ten cast. Which TMDB jobs count for each crew role is in `server/seed/credits.ts`. The rules (how many films, the vote floor, the years, the tracks) are in `server/seed/rules.ts`.
 
 **Hosted database:** on GitHub, open Actions, then "Load films", then "Run workflow" on `main`. It needs two repository secrets:
 
@@ -140,7 +140,7 @@ The loader in `server/seed/` asks TMDB for the most-voted films of each year fro
 
 **Local database:** set both names in `.env`, then run `npm run films:load`.
 
-Either way it ends with a report of every list and any Horror years left out for having fewer than 5 films. It's safe to run again: films are updated in place, and films or lists that no longer qualify are removed. If anything fails, or the new data would lose more than half of a track's years, the database stays as it was.
+Either way it ends with a report of every list, how many films have each crew role, and any Horror years left out for having fewer than 5 films. It's safe to run again: films are updated in place, and films or lists that no longer qualify are removed. If anything fails, or the new data would lose more than half of a track's years, the database stays as it was.
 
 A pull request that changes the loader also runs it twice against a throwaway database, to check it with real TMDB data, and then tries both ways of deleting films there.
 
@@ -148,7 +148,7 @@ A pull request that changes the loader also runs it twice against a throwaway da
 
 TMDB's API terms don't allow keeping its data for more than 6 months. "Load films" also runs by itself on the 1st of each month at 14:23 UTC. Each run applies any new migrations, loads the films, then deletes film data that hasn't been refreshed in 145 days, even if the load failed. That's early enough that nothing passes 6 months before the next run, and it leaves about four failed months before the game loses its films. The run page says how old the data is, and GitHub emails about a failed run. To run just that clean-up on a local database, use `npm run films:delete-old`.
 
-`updated_at` on `movies` and `genres` and `built_at` on `shortlists` record when each row was fetched. The rows that link them are fetched at the same time as the film or list they belong to.
+`updated_at` on `movies`, `genres` and `people` and `built_at` on `shortlists` record when each row was fetched. The rows that link them are fetched at the same time as the film or list they belong to.
 
 GitHub turns off schedules in a public repository after 60 days without a commit, so each run also switches the workflow on again to restart that count. If it's ever off, open Actions, then "Load films", then "Enable workflow".
 

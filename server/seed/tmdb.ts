@@ -22,7 +22,11 @@ export interface TmdbMovie {
   adult: boolean
   video: boolean
   genres: TmdbGenre[]
-  credits: { crew: { job: string; name: string }[] }
+  /** `id` is the person's own TMDB id. The lowest `order` is billed first. */
+  credits: {
+    cast: { id: number; name: string; order: number }[]
+    crew: { id: number; name: string; job: string }[]
+  }
 }
 
 export interface TmdbSource {

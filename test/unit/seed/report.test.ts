@@ -22,6 +22,26 @@ describe('describeLoad', () => {
     expect(report).toContain('- 1980: Halloween')
   })
 
+  it('says how many films have each role, and names the ones without it', () => {
+    const report = describeLoad(genres, {
+      ...data,
+      movies: [
+        film(1, { title: 'Alien' }),
+        film(2, {
+          title: 'Halloween',
+          credits: { cast: [{ id: 1, name: 'Jamie Lee Curtis', order: 0 }], crew: [] },
+        }),
+      ],
+    })
+    expect(report).toContain('- Director: 1 of 2 films (missing: Halloween)')
+    expect(report).toContain('- Cast: 1 of 2 films (missing: Alien)')
+    expect(report).toContain('- Editor: 0 of 2 films (missing: Alien, Halloween)')
+  })
+
+  it('names no films for a role every film has', () => {
+    expect(describeLoad(genres, data)).toMatch(/^- Director: 2 of 2 films$/m)
+  })
+
   it('says when no year was left out', () => {
     expect(describeLoad(genres, data)).toContain('Horror: no years left out')
   })

@@ -1,11 +1,12 @@
-import { eq, inArray, notInArray, sql } from 'drizzle-orm'
+import { eq, inArray, notExists, notInArray, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as schema from '../db/schema.ts'
+import { creditsOf } from './credits.ts'
 import { rules } from './rules.ts'
 import type { SeedData } from './shortlist.ts'
 import type { TmdbGenre, TmdbMovie } from './tmdb.ts'
 
-const { genres, movieGenres, movies, shortlistMovies, shortlists } = schema
+const { genres, movieCredits, movieGenres, movies, people, shortlistMovies, shortlists } = schema
 
 function toRow(movie: TmdbMovie) {
   const directors = movie.credits.crew.filter((person) => person.job === 'Director')
@@ -25,9 +26,14 @@ function toRow(movie: TmdbMovie) {
   }
 }
 
+/** Postgres takes at most 65,535 values in one statement, and there are thousands of credits. */
+function* batches<T>(rows: T[], size = 5000): Generator<T[]> {
+  for (let i = 0; i < rows.length; i += size) yield rows.slice(i, i + size)
+}
+
 /**
  * Makes the database match `data`: updates what's there, adds what's new, and
- * removes genres, lists and films that no longer qualify (TMDB's terms don't let us
+ * removes genres, lists, films and people that no longer qualify (TMDB's terms don't let us
  * keep data we've stopped refreshing). It all happens in one transaction, so a
  * failure leaves the old lists in place.
  */
@@ -72,6 +78,32 @@ export async function saveShortlists<T extends PgQueryResultHKT>(
       ),
     )
 
+    const credits = data.movies.flatMap((movie) =>
+      creditsOf(movie).map((credit) => ({ ...credit, movieId: movieIds.get(movie.id)! })),
+    )
+    const updatedAt = new Date()
+    const credited = new Map(credits.map(({ person }) => [person.id, { ...person, updatedAt }]))
+    for (const batch of batches([...credited.values()])) {
+      await tx
+        .insert(people)
+        .values(batch)
+        .onConflictDoUpdate({
+          target: people.id,
+          set: { name: sql`excluded.name`, updatedAt: sql`excluded.updated_at` },
+        })
+    }
+    await tx.delete(movieCredits).where(inArray(movieCredits.movieId, savedMovieIds))
+    for (const batch of batches(credits)) {
+      await tx.insert(movieCredits).values(
+        batch.map(({ movieId, role, position, person }) => ({
+          movieId,
+          role,
+          position,
+          personId: person.id,
+        })),
+      )
+    }
+
     const savedListIds: number[] = []
     for (const { year, genreId, movieIds: tmdbIds } of data.shortlists) {
       const [list] = await tx
@@ -95,6 +127,9 @@ export async function saveShortlists<T extends PgQueryResultHKT>(
 
     await tx.delete(shortlists).where(notInArray(shortlists.id, savedListIds))
     await tx.delete(movies).where(notInArray(movies.id, savedMovieIds))
+    await tx
+      .delete(people)
+      .where(notExists(tx.select().from(movieCredits).where(eq(movieCredits.personId, people.id))))
     await tx.delete(genres).where(
       notInArray(
         genres.id,
