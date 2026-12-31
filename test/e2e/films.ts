@@ -15,6 +15,27 @@ export const GENRES = [
 
 const HORROR_YEARS = [1990, 1992]
 
+/** Harbor has someone in every role, and more actors than the film card shows. */
+const FULL_CREDITS = {
+  cast: ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'].map((n, i) => ({
+    id: 100 + i,
+    name: `Actor ${n}`,
+    order: i,
+  })),
+  crew: [
+    { id: 1, job: 'Director', name: 'Harbor Director' },
+    { id: 1, job: 'Writer', name: 'Harbor Director' },
+    { id: 11, job: 'Screenplay', name: 'Harbor Writer' },
+    { id: 12, job: 'Director of Photography', name: 'Harbor Cinematographer' },
+    { id: 13, job: 'Original Music Composer', name: 'Harbor Composer' },
+    { id: 14, job: 'Editor', name: 'Harbor Editor' },
+  ],
+}
+
+/** The rest have only a director, and Orchard has nobody at all. */
+const crewOf = (name: string, i: number) =>
+  name === 'Orchard' ? [] : [{ id: i + 1, job: 'Director', name: `${name} Director` }]
+
 const movies: SeedData['movies'] = YEARS.flatMap((year) =>
   NAMES.map((name, i) => ({
     id: year * 10 + i,
@@ -29,10 +50,7 @@ const movies: SeedData['movies'] = YEARS.flatMap((year) =>
     adult: false,
     video: false,
     genres: GENRES,
-    credits: {
-      cast: [],
-      crew: name === 'Orchard' ? [] : [{ id: i + 1, job: 'Director', name: `${name} Director` }],
-    },
+    credits: name === 'Harbor' ? FULL_CREDITS : { cast: [], crew: crewOf(name, i) },
   })),
 )
 

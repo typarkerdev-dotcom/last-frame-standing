@@ -48,7 +48,7 @@ flowchart LR
   seed -- 6. refresh result --> sentry
 ```
 
-1. **Browser to server.** Anyone can send anything. The server reads the genre track and year in `/api/shortlists/<track>/<year>`, the period in `/api/numbers`, and the body of `POST /api/counts`; `/api/tracks`, `/api/health` and `/api/health/database` take nothing. `POST /api/counts` is the only route that writes, and all it can do is add to the daily play counts.
+1. **Browser to server.** Anyone can send anything. The server reads the genre track and year in `/api/shortlists/<track>/<year>`, the film id in `/api/films/<id>/credits`, the period in `/api/numbers`, and the body of `POST /api/counts`; `/api/tracks`, `/api/health` and `/api/health/database` take nothing. `POST /api/counts` is the only route that writes, and all it can do is add to the daily play counts.
 2. **Browser to TMDB.** Posters come straight from `image.tmdb.org`, so TMDB sees the player's address.
 3. **Server to database.** Nitro holds the connection string in a server-only setting.
 4. **Loader to TMDB.** The answers are outside data. They are saved to the database and later shown as text.
@@ -75,6 +75,7 @@ flowchart LR
 | -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Track in the API address   | 1 to 50 lowercase letters, digits and hyphens                             | 404, without asking the database                                                       |
 | Year in the API address    | Four digits, starting 19 or 20                                            | 404, without asking the database                                                       |
+| Film id in the API address | A whole number of up to 9 digits                                          | 404, without asking the database                                                       |
 | Body of `POST /api/counts` | 1 to 100 known signals; a skip also needs a track and a whole-number year | 400, without asking the database. A skip of a shortlist that doesn't exist is left out |
 | Period in `/api/numbers`   | `7`, `30` or `all`                                                        | 400, without asking the database                                                       |
 | Saved run in the browser   | JSON saved by a version of the game that this one can read                | Dropped, and the player starts fresh                                                   |

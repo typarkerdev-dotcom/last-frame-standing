@@ -1,9 +1,10 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
+import type { Credit } from '../../shared/utils/cast-and-crew.ts'
 import { ALL_GENRES, type Shortlist, type Track } from '../../shared/utils/run.ts'
 import * as schema from './schema.ts'
 
-const { genres, movies, shortlistMovies, shortlists } = schema
+const { genres, movieCredits, movies, people, shortlistMovies, shortlists } = schema
 
 type Db<T extends PgQueryResultHKT> = PgDatabase<T, typeof schema>
 
@@ -55,4 +56,21 @@ export async function findShortlist<T extends PgQueryResultHKT>(
     )
     .orderBy(asc(shortlistMovies.rank))
   return films.length > 0 ? { track: trackSlug, year, films } : null
+}
+
+/** Everyone stored for one film, each role in billing order, or null if there's no such film. */
+export async function findCredits<T extends PgQueryResultHKT>(
+  db: Db<T>,
+  movieId: number,
+): Promise<Credit[] | null> {
+  // Joined from the film, so one that TMDB lists nobody for still has a row.
+  const rows = await db
+    .select({ role: movieCredits.role, name: people.name })
+    .from(movies)
+    .leftJoin(movieCredits, eq(movieCredits.movieId, movies.id))
+    .leftJoin(people, eq(people.id, movieCredits.personId))
+    .where(eq(movies.id, movieId))
+    .orderBy(asc(movieCredits.role), asc(movieCredits.position))
+  if (rows.length === 0) return null
+  return rows.flatMap(({ role, name }) => (role && name ? [{ role, name }] : []))
 }
