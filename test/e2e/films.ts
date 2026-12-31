@@ -32,6 +32,9 @@ const FULL_CREDITS = {
   ],
 }
 
+/** Harbor's director acts in Lantern, so those two share someone with different jobs. */
+const LANTERN_CAST = [{ id: 1, name: 'Harbor Director', order: 0 }]
+
 /** The rest have only a director, and Orchard has nobody at all. */
 const crewOf = (name: string, i: number) =>
   name === 'Orchard' ? [] : [{ id: i + 1, job: 'Director', name: `${name} Director` }]
@@ -50,7 +53,10 @@ const movies: SeedData['movies'] = YEARS.flatMap((year) =>
     adult: false,
     video: false,
     genres: GENRES,
-    credits: name === 'Harbor' ? FULL_CREDITS : { cast: [], crew: crewOf(name, i) },
+    credits:
+      name === 'Harbor'
+        ? FULL_CREDITS
+        : { cast: name === 'Lantern' ? LANTERN_CAST : [], crew: crewOf(name, i) },
   })),
 )
 

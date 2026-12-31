@@ -1,7 +1,8 @@
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, countDistinct, eq, gt, inArray, isNull, ne } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import type { Credit } from '../../shared/utils/cast-and-crew.ts'
 import { ALL_GENRES, type Shortlist, type Track } from '../../shared/utils/run.ts'
+import type { SharedCredit } from '../../shared/utils/shared-people.ts'
 import * as schema from './schema.ts'
 
 const { genres, movieCredits, movies, people, shortlistMovies, shortlists } = schema
@@ -73,4 +74,31 @@ export async function findCredits<T extends PgQueryResultHKT>(
     .orderBy(asc(movieCredits.role), asc(movieCredits.position))
   if (rows.length === 0) return null
   return rows.flatMap(({ role, name }) => (role && name ? [{ role, name }] : []))
+}
+
+/** The credits of everyone who worked on two or more of these films, other than as an editor. */
+export async function findSharedCredits<T extends PgQueryResultHKT>(
+  db: Db<T>,
+  movieIds: number[],
+): Promise<SharedCredit[]> {
+  const onTheseFilms = and(inArray(movieCredits.movieId, movieIds), ne(movieCredits.role, 'editor'))
+  const shared = db
+    .select({ personId: movieCredits.personId })
+    .from(movieCredits)
+    .where(onTheseFilms)
+    .groupBy(movieCredits.personId)
+    .having(gt(countDistinct(movieCredits.movieId), 1))
+  const rows = await db
+    .select({
+      personId: people.id,
+      name: people.name,
+      filmId: movieCredits.movieId,
+      role: movieCredits.role,
+      position: movieCredits.position,
+    })
+    .from(movieCredits)
+    .innerJoin(people, eq(people.id, movieCredits.personId))
+    .where(and(onTheseFilms, inArray(movieCredits.personId, shared)))
+    .orderBy(asc(movieCredits.movieId), asc(movieCredits.role), asc(movieCredits.position))
+  return rows as SharedCredit[]
 }

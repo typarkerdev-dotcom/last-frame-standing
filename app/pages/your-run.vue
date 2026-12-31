@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { finalsStage, yearsByDecade } from '#shared/utils/finals'
 import type { Film } from '#shared/utils/run'
+import type { SharedPerson } from '#shared/utils/shared-people'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
 // The end of a run: the film that won, then every year and what was kept from it.
@@ -56,6 +57,16 @@ function closed() {
   taps.pause()
 }
 
+/** An extra, so if it doesn't load, the screen does without it. */
+const people = shallowRef<SharedPerson[]>([])
+onMounted(async () => {
+  const found = await loadSharedPeople(run.keepers).catch(() => [])
+  if (found.length === 0) return
+  people.value = found
+  // The list below just moved down, so a tap already on its way must not open another film.
+  taps.pause()
+})
+
 useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
 
@@ -91,29 +102,39 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
           </section>
         </div>
 
-        <section class="wrap__keepers">
-          <header>
-            <h2 class="wrap__subheading lfs-text-heading-h3">Your keepers</h2>
-            <p class="wrap__summary lfs-text-body-s">
-              {{ span }}.
-              <span class="wrap__hint"><GameTapOrClick /> a film to see who made it.</span>
-            </p>
-          </header>
-          <div class="wrap__decades">
-            <section v-for="{ decade, years } in decades" :key="decade">
-              <h3 class="wrap__label wrap__label--decade lfs-text-label-marquee">{{ decade }}s</h3>
-              <ol class="wrap__years" role="list">
-                <GameKeeperRow
-                  v-for="{ year, film } in years"
-                  :key="year"
-                  :year="year"
-                  :film="film"
-                  @open="film && open(film, $event)"
-                />
-              </ol>
-            </section>
-          </div>
-        </section>
+        <div class="wrap__lists">
+          <GameSharedPeople
+            v-if="people.length > 0"
+            :people="people"
+            :films="run.keepers"
+            @open="open"
+          />
+          <section class="wrap__keepers">
+            <header>
+              <h2 class="wrap__subheading lfs-text-heading-h3">Your keepers</h2>
+              <p class="wrap__summary lfs-text-body-s">
+                {{ span }}.
+                <span class="wrap__hint"><GameTapOrClick /> a film to see who made it.</span>
+              </p>
+            </header>
+            <div class="wrap__decades">
+              <section v-for="{ decade, years } in decades" :key="decade">
+                <h3 class="wrap__label wrap__label--decade lfs-text-label-marquee">
+                  {{ decade }}s
+                </h3>
+                <ol class="wrap__years" role="list">
+                  <GameKeeperRow
+                    v-for="{ year, film } in years"
+                    :key="year"
+                    :year="year"
+                    :film="film"
+                    @open="film && open(film, $event)"
+                  />
+                </ol>
+              </section>
+            </div>
+          </section>
+        </div>
       </div>
 
       <div class="game-actions">
@@ -237,6 +258,12 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
   color: var(--lfs-color-text-primary);
 }
 
+.wrap__lists {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lfs-space-8);
+}
+
 .wrap__keepers {
   display: flex;
   flex-direction: column;
@@ -270,7 +297,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
   animation: wrap-rise 420ms cubic-bezier(0.2, 0, 0.2, 1) backwards;
 }
 
-.wrap__keepers {
+.wrap__lists {
   animation: wrap-rise 420ms cubic-bezier(0.2, 0, 0.2, 1) 160ms backwards;
 }
 
@@ -306,10 +333,14 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
     text-align: left;
   }
 
-  .wrap__keepers {
+  .wrap__lists {
     flex: 1;
-    gap: var(--lfs-space-6);
+    gap: var(--lfs-space-12);
     min-width: 0;
+  }
+
+  .wrap__keepers {
+    gap: var(--lfs-space-6);
   }
 
   .wrap__decades {
@@ -354,7 +385,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
 
 @media (prefers-reduced-motion: reduce) {
   .wrap__lead,
-  .wrap__keepers,
+  .wrap__lists,
   .wrap__stage::before {
     animation: none;
   }

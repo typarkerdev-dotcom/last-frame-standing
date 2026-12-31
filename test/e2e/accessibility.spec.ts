@@ -83,6 +83,10 @@ test('every screen from the gauntlet on passes the automatic checks', async ({ g
   await scan(page, 'bracket')
   await game.tap('See your run')
   await expect(game.heading("That's a wrap")).toBeVisible()
+  await expect(game.heading('What your films share')).toBeVisible()
+  // Tall enough to show it all. The buttons stay at the bottom of the screen, and a film
+  // that has scrolled halfway under them would count as too small to tap.
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 2000 })
   await scan(page, 'end of run')
 })
 

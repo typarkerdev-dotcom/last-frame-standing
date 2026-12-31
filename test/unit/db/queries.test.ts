@@ -1,5 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { findCredits, findShortlist, listTracks } from '../../../server/db/queries'
+import {
+  findCredits,
+  findSharedCredits,
+  findShortlist,
+  listTracks,
+} from '../../../server/db/queries'
 import { saveShortlists } from '../../../server/seed/save'
 import { film } from '../seed/fake-tmdb'
 import { createDb, type Db } from '../fresh-db'
@@ -107,5 +112,46 @@ describe('with films loaded', () => {
     const list = await findShortlist(db, 'all-genres', 1980)
     expect(await findCredits(db, list!.films[0]!.id)).toEqual([])
     expect(await findCredits(db, 999_999)).toBeNull()
+  })
+  it('finds everyone who worked on two or more of the films, but not for editing', async () => {
+    const shared = await createDb()
+    const crew = (jobs: [id: number, job: string][]) =>
+      jobs.map(([id, job]) => ({ id, job, name: `Person ${id}` }))
+    await saveShortlists(shared, [drama], {
+      movies: [
+        film(21, {
+          credits: {
+            cast: [{ id: 1, name: 'Person 1', order: 0 }],
+            crew: crew([
+              [1, 'Director'],
+              [2, 'Editor'],
+              [3, 'Writer'],
+            ]),
+          },
+        }),
+        film(22, {
+          credits: {
+            cast: [{ id: 1, name: 'Person 1', order: 0 }],
+            crew: crew([[2, 'Editor']]),
+          },
+        }),
+        film(23, { credits: { cast: [], crew: crew([[3, 'Writer']]) } }),
+      ],
+      shortlists: [{ year: 1980, genreId: null, movieIds: [21, 22, 23] }],
+      thin: [],
+    })
+    const { films } = (await findShortlist(shared, 'all-genres', 1980))!
+    const [first, second, third] = films.map(({ id }) => id) as [number, number, number]
+    const one = { personId: 1, name: 'Person 1', position: 1 }
+    const found = await findSharedCredits(shared, [first, second])
+    expect(found).toHaveLength(3)
+    expect(found).toEqual(
+      expect.arrayContaining([
+        { ...one, filmId: first, role: 'director' },
+        { ...one, filmId: first, role: 'cast' },
+        { ...one, filmId: second, role: 'cast' },
+      ]),
+    )
+    expect(await findSharedCredits(shared, [second, third])).toEqual([])
   })
 })
