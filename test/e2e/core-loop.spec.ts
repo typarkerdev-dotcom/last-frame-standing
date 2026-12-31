@@ -132,3 +132,24 @@ test('the first year loads while the player sets up the run', async ({ page }) =
   await page.getByLabel('Start year').selectOption('1990')
   await expect.poll(() => asked.join()).toContain('harbor-1990.jpg')
 })
+
+test('choices made before the page is ready still count', async ({ game, page }) => {
+  // A slow connection: the page shows, but none of its scripts have come yet.
+  let arrive = () => {}
+  const scripts = new Promise<void>((resolve) => (arrive = resolve))
+  await page.route('**/_nuxt/**/*.js', async (route) => {
+    await scripts
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  await page.getByRole('radio', { name: 'Horror' }).check()
+  await page.getByLabel('Start year').selectOption('1990')
+  const play = page.getByRole('button', { name: 'Play', exact: true })
+  // Pressing it now would only load the page again.
+  await expect(play).toBeDisabled()
+
+  arrive()
+  await play.click()
+  await game.onYear(1990)
+  await expect(page.locator('.game-shell')).toContainText('Horror')
+})
