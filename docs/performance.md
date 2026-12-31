@@ -6,7 +6,8 @@ How fast the game loads and responds, measured on Dec 30, 2026 (SCRUM-75), what 
 
 - **Pages and play:** the production build, played by a script in Chromium with real posters, over a simulated connection. The phone is a Pixel 7 with its processor slowed 4 times on slow 4G (150 ms round trip, 1.6 Mbps), the same as Lighthouse's mobile test. Desktop is 1440 by 900 on a 10 Mbps line. Film lists came from a stand-in that answers in 60 ms. Each number is the middle of 3 to 5 runs.
 - **Server:** Vercel's own timings for the live site.
-- **Not measured:** the pages on the live address or on a real phone. The simulation assumes the server is awake, so add the server times below for a first visit after a quiet spell.
+- **Live site:** the same script on www.tylerparkerdev.com/last-frame-standing, before the fixes, with the browser's own slow 4G setting. It's the check that the simulation is close (see below).
+- **Not measured:** a real phone, and the live site after the fixes. The simulation assumes the server is awake, so add the server times below for a first visit after a quiet spell.
 
 ## Before and after
 
@@ -22,6 +23,19 @@ How fast the game loads and responds, measured on Dec 30, 2026 (SCRUM-75), what 
 | JavaScript for the first page, compressed             | 119 kB       | 92 kB       | 119 kB         | 92 kB         |
 
 The reveal, decade final, gauntlet and tutorial ran at 60 frames a second before and after, on the slowed-down processor. Frames of the reveal and the tutorial, frozen at the same moments, are pixel for pixel the same.
+
+### The live site before the fixes
+
+| What the player waits for                           | Phone  | Desktop |
+| --------------------------------------------------- | ------ | ------- |
+| Start page: main content shown                      | 0.90 s | 0.59 s  |
+| Start page: buttons work                            | 2.19 s | 0.82 s  |
+| Play to all six posters shown                       | 2.22 s | 0.71 s  |
+| Skip to all six posters shown                       | 1.50 s | 0.47 s  |
+| Pick to the reveal's sharp poster                   | 1.15 s | 0.29 s  |
+| Response to a tap                                   | 0.06 s | 0.03 s  |
+| Server's first answer, awake                        | 0.31 s | 0.31 s  |
+| Server's first answer, after a quiet spell (1 test) | 2.25 s | 2.25 s  |
 
 ## What was slow, by how much players notice
 
