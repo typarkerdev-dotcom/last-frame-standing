@@ -44,3 +44,13 @@ test('everything the game loads and links to stays under its path', async ({ gam
   expect(strays).toEqual([])
   expect(failures).toEqual([])
 })
+
+test('the way back from a bad link leads to the game, not the portfolio', async ({
+  game,
+  page,
+}) => {
+  await page.goto('/last-frame-standing/no-such-page')
+  await page.getByRole('link', { name: 'Back to the start' }).click()
+  await expect(page).toHaveURL(`${HOME}/`)
+  await expect(game.heading('Set up your run')).toBeVisible()
+})

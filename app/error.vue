@@ -34,7 +34,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
           </p>
         </header>
         <!-- A full page load, so nothing from the crash is left behind. -->
-        <GameButton href="/">Back to the start</GameButton>
+        <GameButton :href="useRuntimeConfig().app.baseURL">Back to the start</GameButton>
       </main>
     </GameShell>
     <SiteFooter />
