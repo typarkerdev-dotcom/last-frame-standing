@@ -89,6 +89,9 @@ it('turns away tracks and years that cannot exist', async () => {
   for (const path of ['horror/12', 'horror/9999', "x'%20or%201=1/1994", `${'a'.repeat(51)}/1994`]) {
     expect((await get(`/api/shortlists/${path}`)).status, path).toBe(404)
   }
+  for (const id of ['0', '-1', '1.5', 'x', "1'%20or%201=1", '9'.repeat(10)]) {
+    expect((await get(`/api/films/${id}/credits`)).status, id).toBe(404)
+  }
 })
 
 describe('play counts', () => {

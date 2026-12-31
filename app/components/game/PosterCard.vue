@@ -16,9 +16,15 @@ const props = defineProps<{
   won?: boolean
   /** The card is as wide on a phone as on a wide screen. */
   large?: boolean
+  /** Just the poster in its case, with no lamp or words, for the film card. */
+  bare?: boolean
 }>()
 
 const poster = computed(() => props.film?.posterPath && posterSources(props.film.posterPath))
+const sizes = computed(() => {
+  if (props.bare) return '(min-width: 900px) 216px, 108px'
+  return props.large ? '152px' : CARD_POSTER_SIZES
+})
 const failed = ref(false)
 </script>
 
@@ -32,7 +38,7 @@ const failed = ref(false)
       'poster-card--action': action,
     }"
   >
-    <span class="poster-card__lamp" />
+    <span v-if="!bare" class="poster-card__lamp" />
     <span class="poster-card__case">
       <!-- The placeholder art behind it shows until the poster loads, or if it can't. -->
       <img
@@ -40,7 +46,7 @@ const failed = ref(false)
         class="poster-card__art"
         :src="poster.src"
         :srcset="poster.srcset"
-        :sizes="large ? '152px' : CARD_POSTER_SIZES"
+        :sizes="sizes"
         alt=""
         @error="failed = true"
       />
@@ -53,7 +59,7 @@ const failed = ref(false)
         <GameIcon v-if="won" name="star" /><template v-else>{{ action }}</template>
       </span>
     </span>
-    <span v-if="film" class="poster-card__words">
+    <span v-if="film && !bare" class="poster-card__words">
       <span class="poster-card__title">{{ film.title }}</span>
       <span v-if="credit" class="poster-card__credit lfs-text-caption">
         {{ film.director ? `${film.director} · ${film.year}` : film.year }}
