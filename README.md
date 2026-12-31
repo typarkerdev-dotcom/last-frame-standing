@@ -67,7 +67,7 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 
 The first time a player presses Play, a three-step animated tutorial (`app/components/game/Tutorial.vue`) comes before the run: keep one film a year, pick each decade's winner, crown one winner. "Skip tutorial" goes straight to the run. Finished or skipped, it doesn't come back in that browser, but "How to play" in the top bar shows it on any screen, over the game (`HowToPlay.vue`), and closing it leaves the run as it was. Each step's animation ends within 5 seconds and then waits for the player, and its posters are drawn in code, so it favors no real film.
 
-The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, which loads one year at a time. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year loads behind it (a click moves on early), and Undo goes back a year, whether it was picked or skipped.
+The rules of a run (which years, what picking, Skip and Undo do) are plain functions in `shared/utils/run.ts`. The screens read `GET /api/tracks` and `GET /api/shortlists/<track>/<year>`, one year at a time, and load each year while the player is still on the one before it (`app/utils/load-ahead.ts`). [docs/performance.md](docs/performance.md) has the speed measurements. Picking a poster keeps that film at once: its poster grows from the pick screen to fill the view, with its director and budget, while the next year waits behind it (a click moves on early), and Undo goes back a year, whether it was picked or skipped.
 
 After the last year, `shared/utils/finals.ts` takes over. It stores only the decade winners, the bracket's random draw and each match's winner, and works out the rest: which screen is next, the byes that fill round 1, and the bracket recap.
 
@@ -108,12 +108,12 @@ A change to the table needs a run of "Load films" on `main` after the merge, bec
 
 Errors go to [Sentry](https://typarkerdev.sentry.io/issues/?project=4512692570423296), on its free plan. It emails Tyler when a new kind of problem appears on the live site, or one that was settled comes back, but not each time the same one repeats.
 
-| What broke                                    | How Sentry hears about it                                                                            |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| The server                                    | `sentry.server.config.ts` reports every unexpected error. A 404 or a refused request isn't one       |
-| The game in a player's browser                | `sentry.client.config.ts` reports crashes. Films that don't load are the server's to report          |
-| The game or its database can't be reached     | Sentry opens `/api/health/database` every 30 minutes, which fails if there's no database or no films |
-| A film refresh failed, hung, or never started | "Load films" tells Sentry when it starts and ends. Sentry expects that on the 1st of each month      |
+| What broke                                    | How Sentry hears about it                                                                                                                                                         |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The server                                    | `sentry.server.config.ts` reports every unexpected error. A 404 or a refused request isn't one                                                                                    |
+| The game in a player's browser                | `app/plugins/report-errors.client.ts` reports crashes. Sentry loads 10 seconds in, or at the first error, to keep the game fast. Films that don't load are the server's to report |
+| The game or its database can't be reached     | Sentry opens `/api/health/database` every 30 minutes, which fails if there's no database or no films                                                                              |
+| A film refresh failed, hung, or never started | "Load films" tells Sentry when it starts and ends. Sentry expects that on the 1st of each month                                                                                   |
 
 Each report has the error, the page, the time and the app version (the commit). `cleanReport` in `shared/utils/error-report.ts` picks what's sent and hides connection strings, tokens, emails and IP addresses in error messages. No visits, clicks, recordings or player IDs are sent. The browser does connect to Sentry to send a report, so the Sentry project is also set to never store IP addresses or the place it works out from them.
 

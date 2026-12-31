@@ -108,3 +108,27 @@ test('a refresh keeps the place in the years', async ({ game, page }) => {
   await game.onYear(1991)
   await expect(page.getByRole('button', { name: 'Undo 1990 pick' })).toBeVisible()
 })
+
+test("the next year's films and posters load while the player is still choosing", async ({
+  game,
+  page,
+}) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(request.url()))
+  await game.start(1992)
+  await expect.poll(() => asked.join()).toContain('harbor-1993.jpg')
+
+  // Nothing more to ask for, so the year shows even if the connection goes.
+  await page.route('**/api/shortlists/**', (route) => route.abort())
+  await game.skip()
+  await expect(game.film('Harbor 1993')).toBeVisible()
+  expect(asked.filter((url) => url.endsWith('/all-genres/1993'))).toHaveLength(1)
+})
+
+test('the first year loads while the player sets up the run', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(request.url()))
+  await page.goto('/')
+  await page.getByLabel('Start year').selectOption('1990')
+  await expect.poll(() => asked.join()).toContain('harbor-1990.jpg')
+})
