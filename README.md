@@ -6,7 +6,7 @@ The backlog, roadmap and tech stack live on the [Last Frame Standing Notion boar
 
 ## Status
 
-You can start a run and play it through: the start sheet picks a genre track and a start year, and the pick screen keeps one film a year or skips it. Then each decade gets a winner, and the gauntlet, a random head-to-head bracket of every film kept, crowns one. The end-of-run screen lists every year and what you kept.
+You can start a run and play it through: the title screen opens the start sheet, which picks a genre track and a start year, and the pick screen keeps one film a year or skips it. Then each decade gets a winner, and the gauntlet, a random head-to-head bracket of every film kept, crowns one. The end-of-run screen lists every year and what you kept.
 
 The database holds the All Genres and Horror shortlists. The first migration is in `drizzle/`. It has been applied to the hosted database (Neon Postgres, through Vercel), and [the film loader](#load-the-films) fills it. The tables are described in [docs/data-model.md](docs/data-model.md).
 
@@ -60,10 +60,13 @@ The tables start empty; [Load the films](#load-the-films) fills them. It's safe 
 
 | Path        | Screen                                                                                                                                                                               |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`         | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database. With an unfinished run saved, it first offers Continue or Start over.               |
-| `/play`     | The run: pick screen, a short reveal of the film just kept, then the decade finals, the gauntlet and its bracket. Without a run, it goes back to the start.                          |
+| `/`         | Title screen: the movie theater, with Get your ticket and Pause lights. A player with an unfinished run skips it and lands on the start sheet.                                       |
+| `/start`    | Start sheet: genre track, start year, Play. It offers only the tracks and years in the database. With an unfinished run saved, it first offers Continue or Start over.               |
+| `/play`     | The run: pick screen, a short reveal of the film just kept, then the decade finals, the gauntlet and its bracket. Without a run, it goes to the title screen.                        |
 | `/your-run` | The end of a run: the film that won, then every year by decade with the film kept or "Skipped". Play again goes to the start sheet. Before the run is over, it goes back to `/play`. |
 | `/numbers`  | Play numbers, for Tyler: totals only. Nothing links to it, and search engines are told to skip it, but anyone with the address can open it.                                          |
+
+The theater (`app/components/game/Theater.vue`) is drawn in code from the Figma art. Its lights start once the page's scripts are in, and nothing moves with reduced motion. The server can't see a saved run, so `app/plugins/keep-run.client.ts` leaves a note in the browser while there's one to go back to, and a small script in the title screen's head reads it and moves on before anything shows.
 
 The first time a player presses Play, a three-step animated tutorial (`app/components/game/Tutorial.vue`) comes before the run: keep one film a year, pick each decade's winner, crown one winner. "Skip tutorial" goes straight to the run. Finished or skipped, it doesn't come back in that browser, but "How to play" in the top bar shows it on any screen, over the game (`HowToPlay.vue`), and closing it leaves the run as it was. Each step's animation ends within 5 seconds and then waits for the player, and its posters are drawn in code, so it favors no real film.
 
@@ -206,7 +209,7 @@ Nuxt adds that path to links, `useFetch`, and `url()` in CSS. It doesn't for a f
 
 ## Browser tests
 
-The Playwright tests in `test/e2e/` play the built game in Chromium, at a desktop size and a phone size: starting a run, keeping and skipping films, the reveal, Undo, a refresh, the decade finals, the gauntlet, the end-of-run screen and the tutorial. Every test but the tutorial's own starts in a browser that has already seen it.
+The Playwright tests in `test/e2e/` play the built game in Chromium, at a desktop size and a phone size: starting a run, keeping and skipping films, the reveal, Undo, a refresh, the decade finals, the gauntlet, the end-of-run screen, the title screen and the tutorial. Every test but the tutorial's own starts in a browser that has already seen it.
 
 ```bash
 npx playwright install chromium   # once

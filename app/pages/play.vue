@@ -18,9 +18,9 @@ import { placeOf } from '#shared/utils/place'
 import { createTapGuard } from '#shared/utils/tap-guard'
 
 definePageMeta({
-  // There's nothing to show without a run, so go and set one up.
+  // There's nothing to show without a run. The start sheet says so if there was one.
   middleware: () => {
-    if (!useRun().value) return navigateTo('/')
+    if (!useRun().value) return navigateTo(useRunLost().value ? '/start' : '/')
   },
 })
 
@@ -125,7 +125,7 @@ function skipReveal() {
       @keep="keep"
       @skip="skip"
       @drop="drop"
-      @restart="navigateTo('/')"
+      @restart="navigateTo('/start')"
       @undo="undo"
     />
     <GameFinals
@@ -135,7 +135,7 @@ function skipReveal() {
       :taps="taps"
       :news="news"
       @update="run = $event"
-      @restart="navigateTo('/')"
+      @restart="navigateTo('/start')"
       @see-run="navigateTo('/your-run')"
     />
 

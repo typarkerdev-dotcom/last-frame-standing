@@ -47,3 +47,16 @@ The reveal, decade final, gauntlet and tutorial ran at 60 frames a second before
 
 - Starting the server, about 1 second after a quiet spell. The start page can't be a plain file on the CDN, because its security policy has a one-time code in every response (`docs/security.md`).
 - The reveal's sharp poster takes about a second on slow 4G. The small one shows until then, so it sharpens rather than pops in.
+
+## The title screen (SCRUM-92)
+
+Measured Dec 30, 2026 (Pacific), on the local test server with made-up films, on the same simulated phone, middle of 5 runs. The local server doesn't compress files, so compare the two columns with each other, not with the tables above.
+
+| What the player waits for      | Title screen | Start sheet, opened directly |
+| ------------------------------ | ------------ | ---------------------------- |
+| Main content shown (LCP)       | 1.36 s       | 1.37 s                       |
+| Buttons work                   | 2.50 s       | 2.49 s                       |
+| Get your ticket to start sheet | 0.17 s       |                              |
+| Layout shift                   | 0            | 0                            |
+
+So the game opens as fast as before. The start sheet's code and genre tracks load while the title screen is up. The theater is drawn in code, with no image to download, and ran at 60 frames a second.

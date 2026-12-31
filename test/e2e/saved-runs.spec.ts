@@ -13,7 +13,7 @@ test('a run outlasts its tab, and the start sheet offers to continue it', async 
   await page.close()
 
   const tab = await context.newPage()
-  await tab.goto('/')
+  await tab.goto('/start')
   await expect(tab.getByRole('heading', { name: 'Continue your run?' })).toBeVisible()
   await tab.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(tab.getByRole('heading', { name: 'Pick your 1989 film' })).toBeVisible()
@@ -24,7 +24,7 @@ test('starting over keeps the old run until a new one begins', async ({ game, pa
   await game.skip()
   await game.onYear(1989)
 
-  await page.goto('/')
+  await page.goto('/start')
   await game.tap('Start over')
   await expect(game.heading('Set up your run')).toBeFocused()
 
@@ -38,7 +38,7 @@ test('starting over keeps the old run until a new one begins', async ({ game, pa
 
 test('a run with nothing done yet is not offered', async ({ game, page }) => {
   await game.start(1988)
-  await page.goto('/')
+  await page.goto('/start')
   await expect(game.heading('Set up your run')).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(game.heading('Continue your run?')).toHaveCount(0)
@@ -48,11 +48,11 @@ test('a saved run that is damaged gives a fresh start sheet that says so', async
   game,
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/start')
   await page.waitForLoadState('networkidle')
   await page.evaluate((key) => localStorage.setItem(key, '{"version":2,"run":{}}'), KEY)
   await page.goto('/play')
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/start')
   await expect(page.getByText("Your last run can't be reopened")).toBeVisible()
   await game.start(1988)
 })

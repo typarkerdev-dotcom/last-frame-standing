@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Outline icons from the Figma Components page. They take the text color around them.
 const paths = {
+  'arrow-right': 'M5 12H19M12 19L19 12L12 5',
   check: 'M20 6L9 17L4 12',
   'chevron-down': 'M6 9L12 15L18 9',
   help: 'M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 0 1 21.5 12ZM9.3 9.2A2.8 2.8 0 0 1 14.7 10.1C14.7 11.9 12 12.5 12 13.8M12 16.9H12.01',
   info: 'M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 0 1 21.5 12ZM12 16.5V11.5M12 7.5H12.01',
+  pause: 'M8 5V19M16 5V19',
   play: 'M7 4.5L19 12L7 19.5V4.5Z',
   star: 'M12 2.5L14.9 8.4L21.5 9.4L16.7 14L17.8 20.5L12 17.4L6.2 20.5L7.3 14L2.5 9.4L9.1 8.4L12 2.5Z',
 }

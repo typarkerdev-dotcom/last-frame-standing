@@ -1,4 +1,4 @@
-import { loadRun, saveRun } from '#shared/utils/saved-run'
+import { canContinue, loadRun, saveRun } from '#shared/utils/saved-run'
 
 const KEY = 'last-frame-standing:run'
 
@@ -23,6 +23,16 @@ export default defineNuxtPlugin(() => {
     attempt(() => store().removeItem(KEY))
   }
   if (run.value) lost.value = false
+
+  const unfinished = computed(() => canContinue(run.value))
+  watch(
+    unfinished,
+    (yes) =>
+      attempt(() =>
+        yes ? localStorage.setItem(UNFINISHED_KEY, 'yes') : localStorage.removeItem(UNFINISHED_KEY),
+      ),
+    { immediate: true },
+  )
 
   watch(run, (now) => {
     for (const store of stores) {

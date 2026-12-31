@@ -13,6 +13,11 @@ const TAP_PAUSE_MS = 550
 export class Game {
   constructor(readonly page: Page) {}
 
+  /** The title screen's way in. */
+  get ticket() {
+    return this.page.getByRole('link', { name: 'Get your ticket' })
+  }
+
   /** The big poster that takes over the screen after a pick. */
   get reveal() {
     return this.page.locator('.reveal')
@@ -41,7 +46,7 @@ export class Game {
   }
 
   async start(year: number, track = 'All Genres') {
-    await this.page.goto('/')
+    await this.page.goto('/start')
     await this.page.getByRole('radio', { name: track }).check()
     await this.page.getByLabel('Start year').selectOption(String(year))
     await this.page.getByRole('button', { name: 'Play', exact: true }).click()

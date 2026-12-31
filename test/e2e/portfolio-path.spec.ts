@@ -23,6 +23,8 @@ test('everything the game loads and links to stays under its path', async ({ gam
 
   // Without a slash at the end, the way people type it.
   await page.goto('/last-frame-standing')
+  await game.ticket.click()
+  await expect(page).toHaveURL(`${HOME}/start`)
   await page.getByRole('radio', { name: 'All Genres' }).check()
   await page.getByLabel('Start year').selectOption('1992')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
@@ -38,7 +40,11 @@ test('everything the game loads and links to stays under its path', async ({ gam
   await expect(logo).toBeVisible()
   expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   await page.getByRole('link', { name: 'Back to the game' }).click()
-  await expect(page).toHaveURL(`${HOME}/`)
+  // There's a run to go back to, so the title screen is skipped, also on a fresh load.
+  await expect(page).toHaveURL(`${HOME}/start`)
+  await page.goto('/last-frame-standing')
+  await expect(page).toHaveURL(`${HOME}/start`)
+  await expect(game.heading('Continue your run?')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Credits' })).toBeVisible()
 
   expect(strays).toEqual([])
@@ -52,5 +58,5 @@ test('the way back from a bad link leads to the game, not the portfolio', async 
   await page.goto('/last-frame-standing/no-such-page')
   await page.getByRole('link', { name: 'Back to the start' }).click()
   await expect(page).toHaveURL(`${HOME}/`)
-  await expect(game.heading('Set up your run')).toBeVisible()
+  await expect(game.ticket).toBeVisible()
 })

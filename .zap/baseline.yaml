@@ -43,6 +43,7 @@ jobs:
   - type: requestor
     requests:
       - { url: '${SITE}/', responseCode: 200 }
+      - { url: '${SITE}/start', responseCode: 200 }
       - { url: '${SITE}/play', responseCode: 200 }
       - { url: '${SITE}/your-run', responseCode: 200 }
       - { url: '${SITE}/numbers', responseCode: 200 }

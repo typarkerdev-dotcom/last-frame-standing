@@ -42,7 +42,7 @@ test("a bad link shows the game's own page, with a way back", async ({ game, pag
   expect(response?.status()).toBe(404)
   await expect(game.heading('Page not found')).toBeVisible()
   await page.getByRole('link', { name: 'Back to the start' }).press('Enter')
-  await expect(game.heading('Set up your run')).toBeVisible()
+  await expect(game.ticket).toBeVisible()
 })
 
 test('a crash in the browser is reported, with nothing about the player', async ({
@@ -75,7 +75,7 @@ test('Sentry stays out of the way until there is something to report', async ({ 
   page.on('response', (response) => {
     if (response.url().endsWith('.js')) scripts.push(response.text())
   })
-  await page.goto('/')
+  await page.goto('/start')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
   await page.waitForTimeout(1000)
   // A setting only Sentry has. Not `toContain`, which would print every script.

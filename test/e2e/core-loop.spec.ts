@@ -12,18 +12,20 @@ test('starts a run on the chosen track and year', async ({ game, page }) => {
 })
 
 test('offers only the years the track has', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/start')
   const years = page.getByLabel('Start year').getByRole('option')
   await expect(years).toHaveCount(8)
   await page.getByRole('radio', { name: 'Horror' }).check()
   await expect(years).toHaveText(['1990', '1992'])
 })
 
-test('sends a player with no run to the start sheet', async ({ game, page }) => {
+test('sends a player with no run to the title screen', async ({ game, page }) => {
   await page.goto('/play')
-  await expect(game.heading('Set up your run')).toBeVisible()
+  await expect(page).toHaveURL('/')
+  await expect(game.ticket).toBeVisible()
   await page.goto('/your-run')
-  await expect(game.heading('Set up your run')).toBeVisible()
+  await expect(page).toHaveURL('/')
+  await expect(game.ticket).toBeVisible()
 })
 
 test('one tap keeps a film, reveals it, then moves to the next year by itself', async ({
@@ -128,7 +130,7 @@ test("the next year's films and posters load while the player is still choosing"
 test('the first year loads while the player sets up the run', async ({ page }) => {
   const asked: string[] = []
   page.on('request', (request) => asked.push(request.url()))
-  await page.goto('/')
+  await page.goto('/start')
   await page.getByLabel('Start year').selectOption('1990')
   await expect.poll(() => asked.join()).toContain('harbor-1990.jpg')
 })
@@ -141,7 +143,7 @@ test('choices made before the page is ready still count', async ({ game, page })
     await scripts
     await route.continue()
   })
-  await page.goto('/', { waitUntil: 'commit' })
+  await page.goto('/start', { waitUntil: 'commit' })
   await page.getByRole('radio', { name: 'Horror' }).check()
   await page.getByLabel('Start year').selectOption('1990')
   const play = page.getByRole('button', { name: 'Play', exact: true })

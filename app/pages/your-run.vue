@@ -38,7 +38,7 @@ const taps = createTapGuard()
 function playAgain() {
   if (!taps.accept()) return
   countPlay({ signal: 'play-again' })
-  navigateTo('/')
+  navigateTo('/start')
 }
 
 useScreenFocus(useTemplateRef<HTMLElement>('top'))

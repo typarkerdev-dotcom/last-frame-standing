@@ -4,9 +4,11 @@ import { expect, test } from './game'
 
 /** Every automatic check axe has for WCAG 2.2 A and AA, plus its own best practices. */
 async function scan(page: Page, screen: string) {
-  // Colors are only right once everything has faded in.
+  // Colors are only right once everything has faded in. The title screen's lights never end.
   await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState === 'finished'),
+    document
+      .getAnimations()
+      .every((a) => a.playState === 'finished' || a.effect?.getTiming().iterations === Infinity),
   )
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
@@ -17,6 +19,9 @@ async function scan(page: Page, screen: string) {
 
 test('every screen outside a run passes the automatic checks', async ({ game, page }) => {
   await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Pause lights' })).toBeVisible()
+  await scan(page, 'title screen')
+  await page.goto('/start')
   await scan(page, 'start sheet')
   await page.goto('/credits')
   await scan(page, 'credits')
@@ -34,7 +39,7 @@ test('every screen up to the decade winners passes the automatic checks', async 
   await game.start(1988)
   await scan(page, 'pick screen')
   await game.keep('Harbor 1988')
-  await page.goto('/')
+  await page.goto('/start')
   await expect(game.heading('Continue your run?')).toBeVisible()
   await scan(page, 'continue')
   await game.tap('Continue')

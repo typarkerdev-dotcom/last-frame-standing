@@ -33,6 +33,7 @@ const get = (path: string, headers = {}) =>
 describe('security headers', () => {
   it.each([
     '/',
+    '/start',
     '/play',
     '/credits',
     '/no-such-page',
@@ -49,7 +50,7 @@ describe('security headers', () => {
     expect(headers.get('x-powered-by')).toBeNull()
   })
 
-  it.each(['/', '/play', '/no-such-page'])(
+  it.each(['/', '/start', '/play', '/no-such-page'])(
     'let every script on %s run, and no other',
     async (path) => {
       visitor = `scripts ${path}`

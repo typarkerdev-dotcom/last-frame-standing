@@ -1,17 +1,23 @@
 <script setup lang="ts">
-// Figma's Button. Primary is brass and cut like a ticket, one per screen. With an
-// `href` it's a link that looks the same.
+import { NuxtLink } from '#components'
+
+// Figma's Button. Primary is brass and cut like a ticket, one per screen. It's a link that
+// looks the same with `to`, another screen, or `href`, which loads the page afresh.
 withDefaults(
-  defineProps<{ variant?: 'primary' | 'secondary'; type?: 'button' | 'submit'; href?: string }>(),
-  { variant: 'primary', type: 'button', href: undefined },
+  defineProps<{
+    variant?: 'primary' | 'secondary'
+    type?: 'button' | 'submit'
+    to?: string
+    href?: string
+  }>(),
+  { variant: 'primary', type: 'button', to: undefined, href: undefined },
 )
 </script>
 
 <template>
   <component
-    :is="href ? 'a' : 'button'"
-    :type="href ? undefined : type"
-    :href="href"
+    :is="to ? NuxtLink : href ? 'a' : 'button'"
+    v-bind="to ? { to } : href ? { href } : { type }"
     class="game-button lfs-text-label-button"
     :class="`game-button--${variant}`"
   >

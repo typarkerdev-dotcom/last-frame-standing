@@ -8,7 +8,7 @@ test.use({ seenTutorial: false })
 const STEPS = ['Keep one film a year', 'Pick each decade’s winner', 'Crown one winner'] as const
 
 async function pressPlay(game: Game) {
-  await game.page.goto('/')
+  await game.page.goto('/start')
   await game.page.getByLabel('Start year').selectOption('1993')
   await game.page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(game.heading(STEPS[0])).toBeFocused()
@@ -30,7 +30,7 @@ test('can be skipped, and does not come back for the next run', async ({ game, p
   await game.tap('Skip tutorial')
   await game.onYear(1993)
 
-  await page.goto('/')
+  await page.goto('/start')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await game.onYear(1992)
 })
@@ -44,7 +44,7 @@ test('skipping works from the second step too', async ({ game }) => {
 })
 
 test('a double tap on Play does not skip a step', async ({ game, page }) => {
-  await page.goto('/')
+  await page.goto('/start')
   await page.getByRole('button', { name: 'Play', exact: true }).dblclick()
   await page.waitForTimeout(300)
   await expect(game.heading(STEPS[0])).toBeVisible()
@@ -100,7 +100,7 @@ test('a player already in a run can open it from the top bar and lose nothing', 
 })
 
 test('How to play goes back to the choices made on the start sheet', async ({ game, page }) => {
-  await page.goto('/')
+  await page.goto('/start')
   await page.getByRole('radio', { name: 'Horror' }).check()
   await game.tap('How to play')
   await expect(game.heading(STEPS[0])).toBeFocused()
@@ -122,7 +122,7 @@ test('starting over keeps the old run until the tutorial is done', async ({ game
   await game.skip()
   await game.onYear(2001)
   await page.evaluate(() => localStorage.removeItem('last-frame-standing:tutorial'))
-  await page.goto('/')
+  await page.goto('/start')
   await game.tap('Start over')
   await game.tap('Play')
   await expect(game.heading(STEPS[0])).toBeVisible()
