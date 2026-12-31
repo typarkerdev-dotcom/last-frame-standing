@@ -24,7 +24,7 @@ describe('with films loaded', () => {
     await saveShortlists(db, [drama, horror], {
       movies: [
         film(11, { title: 'The Shining', genres: [drama, horror], budget: 19_000_000 }),
-        film(12, { credits: { crew: [] }, budget: 0 }),
+        film(12, { credits: { cast: [], crew: [] }, budget: 0 }),
         film(13, { release_date: '1981-03-01' }),
       ],
       shortlists: [

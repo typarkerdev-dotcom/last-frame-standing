@@ -50,11 +50,20 @@ async function counts() {
 async function setFetched(date: Date) {
   await db.update(schema.movies).set({ updatedAt: date })
   await db.update(schema.genres).set({ updatedAt: date })
+  await db.update(schema.people).set({ updatedAt: date })
   await db.update(schema.shortlists).set({ builtAt: date })
 }
 
-const full = { movies: 2, genres: 2, movie_genres: 2, shortlists: 2, shortlist_movies: 3 }
-const empty = { movies: 0, genres: 0, movie_genres: 0, shortlists: 0, shortlist_movies: 0 }
+const full = {
+  movies: 2,
+  genres: 2,
+  movie_genres: 2,
+  people: 2,
+  movie_credits: 2,
+  shortlists: 2,
+  shortlist_movies: 3,
+}
+const empty = Object.fromEntries(Object.keys(full).map((name) => [name, 0]))
 
 describe('deleteOldFilms', () => {
   const now = new Date('2027-07-01T14:00:00Z')
@@ -84,7 +93,12 @@ describe('deleteOldFilms', () => {
       .set({ updatedAt: new Date('2026-12-30T00:00:00Z') })
       .where(eq(schema.movies.tmdbId, 12))
     expect(await deleteOldFilms(db, now)).toEqual({ deleted: 1, oldest: now })
-    expect(await counts()).toMatchObject({ movies: 1, shortlists: 2, shortlist_movies: 2 })
+    expect(await counts()).toMatchObject({
+      movies: 1,
+      movie_credits: 1,
+      shortlists: 2,
+      shortlist_movies: 2,
+    })
   })
 
   it('copes with an empty database', async () => {

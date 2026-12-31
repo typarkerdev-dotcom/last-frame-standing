@@ -14,7 +14,7 @@ export function film(id: number, overrides: Partial<TmdbMovie> = {}): TmdbMovie 
     adult: false,
     video: false,
     genres: [{ id: 18, name: 'Drama' }],
-    credits: { crew: [{ job: 'Director', name: `Director ${id}` }] },
+    credits: { cast: [], crew: [{ id: 1000 + id, job: 'Director', name: `Director ${id}` }] },
     ...overrides,
   }
 }

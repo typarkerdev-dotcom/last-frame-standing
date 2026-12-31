@@ -139,6 +139,8 @@ jobs:
           count() {
             psql "$NUXT_DATABASE_URL" -At -c "select 'films', count(*) from movies
               union all select 'film genres', count(*) from movie_genres
+              union all select 'people', count(*) from people
+              union all select 'credits', count(*) from movie_credits
               union all select 'lists', count(*) from shortlists
               union all select 'list places', count(*) from shortlist_movies
               union all select 'empty budgets', count(*) from movies where budget_usd is null
@@ -167,6 +169,7 @@ jobs:
           rows() {
             psql "$NUXT_DATABASE_URL" -At -c 'select (select count(*) from movies)
               + (select count(*) from genres) + (select count(*) from movie_genres)
+              + (select count(*) from people) + (select count(*) from movie_credits)
               + (select count(*) from shortlists) + (select count(*) from shortlist_movies)'
           }
           if npm run films:delete-all -- 'yes'; then exit 1; fi

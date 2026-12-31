@@ -7,7 +7,7 @@ import * as schema from '../db/schema.ts'
 import { rules } from './rules.ts'
 import type { SeedData } from './shortlist.ts'
 
-const { genres, movieGenres, movies, shortlistMovies, shortlists } = schema
+const { genres, movieCredits, movieGenres, movies, people, shortlistMovies, shortlists } = schema
 
 type Db<T extends PgQueryResultHKT> = PgDatabase<T, typeof schema>
 
@@ -38,6 +38,7 @@ export async function deleteOldFilms<T extends PgQueryResultHKT>(
       .where(lt(movies.updatedAt, cutoff))
       .returning({ id: movies.id })
     await tx.delete(shortlists).where(lt(shortlists.builtAt, cutoff))
+    await tx.delete(people).where(lt(people.updatedAt, cutoff))
     await tx.delete(genres).where(lt(genres.updatedAt, cutoff))
     const [left] = await tx.select({ oldest: min(movies.updatedAt) }).from(movies)
     return { deleted: deleted.length, oldest: left!.oldest }
@@ -68,7 +69,8 @@ export function describeCleanup({ deleted, oldest }: Cleanup): string {
  */
 export async function deleteAllFilms<T extends PgQueryResultHKT>(db: Db<T>): Promise<void> {
   await db.execute(
-    sql`truncate table ${shortlistMovies}, ${shortlists}, ${movieGenres}, ${movies}, ${genres}`,
+    sql`truncate table ${shortlistMovies}, ${shortlists}, ${movieGenres}, ${movieCredits},
+      ${movies}, ${genres}, ${people}`,
   )
 }
 

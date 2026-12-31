@@ -94,6 +94,58 @@ export const movieGenres = pgTable(
   ],
 )
 
+/** What someone did on a film. `cast` is the top-billed actors. */
+export const creditRoles = [
+  'director',
+  'writer',
+  'cinematographer',
+  'composer',
+  'editor',
+  'cast',
+] as const
+export type CreditRole = (typeof creditRoles)[number]
+
+/** Everyone credited on a stored film, once each. */
+export const people = pgTable('people', {
+  /** TMDB's own person id. Names aren't unique, so match people by this. */
+  id: integer('id').primaryKey(),
+  name: text('name').notNull(),
+  /** When this row was last fetched from TMDB. */
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/**
+ * Who did what on each film. One person can have several roles on a film. A film
+ * TMDB has nobody for in a role has no row for it. Fetched with the movie, so
+ * `movies.updatedAt` gives these rows' age.
+ */
+export const movieCredits = pgTable(
+  'movie_credits',
+  {
+    movieId: integer('movie_id')
+      .notNull()
+      .references(() => movies.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: creditRoles }).notNull(),
+    /** 1 is first. For cast it's the billing order. */
+    position: smallint('position').notNull(),
+    personId: integer('person_id')
+      .notNull()
+      .references(() => people.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    // Its index also serves "load one film's credits".
+    primaryKey({ columns: [t.movieId, t.role, t.position] }),
+    unique('movie_credits_person_unique').on(t.movieId, t.role, t.personId),
+    // Find every film someone worked on.
+    index('movie_credits_person_idx').on(t.personId, t.movieId),
+    check(
+      'movie_credits_role_check',
+      sql`${t.role} in ('director', 'writer', 'cinematographer', 'composer', 'editor', 'cast')`,
+    ),
+    check('movie_credits_position_check', sql`${t.position} >= 1`),
+  ],
+)
+
 /**
  * The films offered for one year on one track. An empty genre is the
  * All Genres track. A Horror year with fewer than 5 eligible films gets no
@@ -169,6 +221,7 @@ export const playCounts = pgTable(
 
 export const moviesRelations = relations(movies, ({ many }) => ({
   genres: many(movieGenres),
+  credits: many(movieCredits),
   shortlistEntries: many(shortlistMovies),
 }))
 
@@ -180,6 +233,15 @@ export const genresRelations = relations(genres, ({ many }) => ({
 export const movieGenresRelations = relations(movieGenres, ({ one }) => ({
   movie: one(movies, { fields: [movieGenres.movieId], references: [movies.id] }),
   genre: one(genres, { fields: [movieGenres.genreId], references: [genres.id] }),
+}))
+
+export const peopleRelations = relations(people, ({ many }) => ({
+  credits: many(movieCredits),
+}))
+
+export const movieCreditsRelations = relations(movieCredits, ({ one }) => ({
+  movie: one(movies, { fields: [movieCredits.movieId], references: [movies.id] }),
+  person: one(people, { fields: [movieCredits.personId], references: [people.id] }),
 }))
 
 export const shortlistsRelations = relations(shortlists, ({ one, many }) => ({
