@@ -92,6 +92,10 @@ it('turns away tracks and years that cannot exist', async () => {
   for (const id of ['0', '-1', '1.5', 'x', "1'%20or%201=1", '9'.repeat(10)]) {
     expect((await get(`/api/films/${id}/credits`)).status, id).toBe(404)
   }
+  for (const films of ['', 'x', '0', '1,,2', '1,2,', "1'%20or%201=1", Array(101).fill(1).join()]) {
+    expect((await get(`/api/shared-people?films=${films}`)).status, films).toBe(400)
+  }
+  expect((await get('/api/shared-people?films=1&films=2')).status).toBe(400)
 })
 
 describe('play counts', () => {

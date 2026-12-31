@@ -22,6 +22,14 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [run: Run]; restart: []; seeRun: [] }>()
 
 const stage = computed(() => finalsStage(props.run))
+// Loaded while the player looks at the bracket, so it's there when the end screen opens.
+watch(
+  () => stage.value.name === 'champion',
+  (done) => {
+    if (done) loadSharedPeople(props.run.keepers).catch(() => {})
+  },
+  { immediate: true },
+)
 /** New for every screen, so each one starts fresh and moves in. */
 const screenKey = computed(() => {
   const { value } = stage

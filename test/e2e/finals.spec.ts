@@ -78,7 +78,7 @@ test('plays a full run to the crowned film and the end-of-run screen', async ({ 
     await expect(game.heading("That's a wrap")).toBeVisible()
     await expect(page.getByText('8 years · 6 films kept · 2 skipped')).toBeVisible()
     await expect(page.locator('.wrap__winner')).toContainText(favorite)
-    await expect(page.getByRole('main').getByRole('listitem')).toContainText([
+    await expect(page.locator('.wrap__keepers').getByRole('listitem')).toContainText([
       /1988.*Harbor 1988/,
       /1989.*Lantern 1989/,
       /1990.*Comet 1990/,
