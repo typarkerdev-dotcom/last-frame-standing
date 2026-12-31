@@ -33,7 +33,19 @@ const lost = useRunLost()
 // the same in the browser.
 const arrived = import.meta.client && !useNuxtApp().isHydrating
 const ready = ref(arrived)
+
+// The form shows before the page's scripts are here, so a player on a slow connection can
+// have made choices already. Vue puts its own back as it takes over, so note them first.
+const form = { track: '', year: 0 }
+onBeforeMount(() => {
+  if (arrived) return
+  form.track = document.querySelector<HTMLInputElement>('input[name="track"]:checked')?.value ?? ''
+  form.year = Number(document.querySelector<HTMLSelectElement>('#start-year')?.value)
+})
+
 onMounted(() => {
+  if (form.track) trackSlug.value = form.track
+  if (form.year) startYear.value = form.year
   ready.value = true
   // From another screen, not a fresh page load: that screen's button is gone.
   if (arrived) focusHeading()
@@ -195,7 +207,8 @@ async function begin() {
         </div>
 
         <div class="start__actions game-actions">
-          <GameButton type="submit">Play<GameIcon name="play" /></GameButton>
+          <!-- Before it's ready, a press would load the page again and lose the choices. -->
+          <GameButton type="submit" :disabled="!ready">Play<GameIcon name="play" /></GameButton>
         </div>
       </form>
     </main>
