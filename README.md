@@ -200,6 +200,8 @@ A browser test that fails gets one more try, and the check stays green if that o
 
 The game is meant to be played at https://www.tylerparkerdev.com/last-frame-standing. It is its own Vercel project. The portfolio site ([tylerparker-dev-dotcom](https://github.com/typarkerdev-dotcom/tylerparker-dev-dotcom)) passes every address under `/last-frame-standing` on to it with a rewrite in its `vercel.json`. The address bar stays on the portfolio, and no frame is involved.
 
+The way back is a "Portfolio" link in the top bar of the start and end-of-run screens, and a link in the footer of every page. Both use the full address in `shared/utils/portfolio.ts`, because `/` is the game itself everywhere but on the portfolio.
+
 So builds on Vercel put every address under `/last-frame-standing/` (`app.baseURL` in `nuxt.config.ts`), and `vercel.json` sends `/` there on the game's own address and on previews. Locally the game stays at `/`.
 
 Nuxt adds that path to links, `useFetch`, and `url()` in CSS. It doesn't for a file from `public/` in a bound `:src` or `useHead`, so use `publicFile()` from `app/utils/public-file.ts` there. `test/e2e/portfolio-path.spec.ts` fails if anything loads from outside the path.

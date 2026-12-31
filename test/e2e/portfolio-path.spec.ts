@@ -45,6 +45,24 @@ test('everything the game loads and links to stays under its path', async ({ gam
   expect(failures).toEqual([])
 })
 
+test('players can get back to the portfolio', async ({ game, page }) => {
+  const portfolio = 'https://www.tylerparkerdev.com/'
+  const inBar = page.getByRole('link', { name: 'Portfolio', exact: true })
+  const inFooter = page.getByRole('link', { name: 'Tyler Parker’s portfolio' })
+
+  await page.goto('/last-frame-standing')
+  await expect(inBar).toHaveAttribute('href', portfolio)
+  await expect(inBar).toBeInViewport()
+  await expect(inFooter).toHaveAttribute('href', portfolio)
+
+  // During a run it's in the footer only, clear of the game's own buttons.
+  await page.getByLabel('Start year').selectOption('1992')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await game.onYear(1992)
+  await expect(inBar).toHaveCount(0)
+  await expect(inFooter).toHaveAttribute('href', portfolio)
+})
+
 test('the way back from a bad link leads to the game, not the portfolio', async ({
   game,
   page,

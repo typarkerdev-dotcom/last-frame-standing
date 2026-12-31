@@ -121,6 +121,7 @@ async function begin() {
 
   <GameShell
     v-else
+    portfolio
     :status="unfinished ? 'Run saved' : 'New run'"
     :progress="unfinished ? placeOf(unfinished).progress : undefined"
   >
