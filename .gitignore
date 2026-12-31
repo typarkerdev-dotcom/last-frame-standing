@@ -8,6 +8,7 @@ dist
 
 # Browser test reports
 playwright-report
+retried-tests
 test-results
 
 # Node dependencies

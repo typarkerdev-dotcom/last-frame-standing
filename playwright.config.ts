@@ -15,7 +15,9 @@ export default defineConfig({
   timeout: 60_000,
   forbidOnly: inCi,
   retries: inCi ? 1 : 0,
-  reporter: inCi ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: inCi
+    ? [['github'], ['list'], ['html', { open: 'never' }], ['./test/e2e/retried-tests-reporter.ts']]
+    : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
