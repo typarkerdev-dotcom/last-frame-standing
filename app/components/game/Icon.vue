@@ -3,6 +3,7 @@
 const paths = {
   check: 'M20 6L9 17L4 12',
   'chevron-down': 'M6 9L12 15L18 9',
+  'chevron-left': 'M15 18L9 12L15 6',
   'chevron-right': 'M9 6L15 12L9 18',
   close: 'M6 6L18 18M18 6L6 18',
   help: 'M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 0 1 21.5 12ZM9.3 9.2A2.8 2.8 0 0 1 14.7 10.1C14.7 11.9 12 12.5 12 13.8M12 16.9H12.01',

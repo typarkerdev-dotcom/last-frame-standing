@@ -60,7 +60,7 @@ useScreenFocus(useTemplateRef<HTMLElement>('top'))
 </script>
 
 <template>
-  <GameShell status="Run complete" :progress="1">
+  <GameShell portfolio status="Run complete" :progress="1">
     <main class="wrap">
       <div class="wrap__body">
         <div class="wrap__lead">

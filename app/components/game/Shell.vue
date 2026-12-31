@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PORTFOLIO_URL } from '#shared/utils/portfolio'
+
 // The frame every game screen shares: marquee lights, the progress strip during
 // a run, and the bar with the game's name. It fills the visible screen, so the
 // site footer sits just below it.
@@ -11,6 +13,11 @@ defineProps<{
   progress?: number
   /** Leaves out the "How to play" button, for the tutorial itself. */
   noHelp?: boolean
+  /**
+   * Puts the way back to the portfolio in the bar. For the screens before and after a run:
+   * during one, it would look like a way back to the last year.
+   */
+  portfolio?: boolean
 }>()
 
 // The tutorial's last button sits over the screen's own, so a double tap on it must
@@ -31,7 +38,10 @@ onUnmounted(() => clearTimeout(timer))
     <div v-if="progress !== undefined" class="game-shell__strip" aria-hidden="true">
       <div class="game-shell__fill" :style="{ width: `${progress * 100}%` }" />
     </div>
-    <header class="game-shell__bar">
+    <header class="game-shell__bar" :class="{ 'game-shell__bar--portfolio': portfolio }">
+      <a v-if="portfolio" :href="PORTFOLIO_URL" class="game-shell__portfolio lfs-text-label-small">
+        <GameIcon name="chevron-left" />Portfolio
+      </a>
       <p class="game-shell__name lfs-text-heading-h3">Last Frame Standing</p>
       <p v-if="status" class="game-shell__status lfs-text-label-small">
         <template v-if="track">
@@ -99,6 +109,24 @@ onUnmounted(() => clearTimeout(timer))
   white-space: nowrap;
 }
 
+.game-shell__portfolio {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lfs-space-1);
+  height: 40px;
+  color: var(--lfs-color-text-primary);
+  text-decoration: none;
+}
+
+.game-shell__portfolio:hover {
+  text-decoration: underline;
+}
+
+.game-shell__portfolio .game-icon {
+  color: var(--lfs-color-text-brass);
+}
+
 .game-shell__status {
   margin: 0;
   color: var(--lfs-color-text-secondary);
@@ -122,6 +150,11 @@ onUnmounted(() => clearTimeout(timer))
   .game-shell__status > .game-shell__dot {
     position: absolute;
     opacity: 0;
+  }
+
+  /* No room for both, and these screens' headings say the same as their status. */
+  .game-shell__bar--portfolio .game-shell__status {
+    display: none;
   }
 }
 
@@ -162,6 +195,10 @@ onUnmounted(() => clearTimeout(timer))
 @media (min-width: 900px) {
   .game-shell__bar {
     padding-inline: min(8.33vw, 120px);
+  }
+
+  .game-shell__portfolio {
+    margin-right: var(--lfs-space-3);
   }
 
   .game-actions {

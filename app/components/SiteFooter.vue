@@ -1,8 +1,13 @@
+<script setup lang="ts">
+import { PORTFOLIO_URL } from '#shared/utils/portfolio'
+</script>
+
 <template>
   <footer class="site-footer">
     <TmdbAttribution />
     <p class="site-footer__links">
       <NuxtLink to="/credits">Credits</NuxtLink>
+      <a :href="PORTFOLIO_URL">Tyler Parker’s portfolio</a>
     </p>
   </footer>
 </template>
@@ -19,6 +24,9 @@
 }
 
 .site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lfs-space-2) var(--lfs-space-5);
   margin: var(--lfs-space-2) 0 0;
 }
 </style>
