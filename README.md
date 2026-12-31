@@ -217,14 +217,15 @@ They need no database or keys. `test/e2e/server.ts` starts the game on a throwaw
 
 ## Security scans
 
-The workflow in `.github/workflows/security.yml` runs these four checks on every pull request, on `main` after each merge, and every Monday at 14:00 UTC. You can also start it by hand from the Actions tab ("Run workflow").
+The workflow in `.github/workflows/security.yml` runs these checks on every pull request, on `main` after each merge, and every Monday at 14:00 UTC. The outside scan of the live site is the exception: it only runs on Mondays and by hand. You can also start it by hand from the Actions tab ("Run workflow").
 
-| Check                        | What it looks at                                                                                        | When it fails                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Dependency audit (npm audit) | Every package in `package-lock.json`, direct or nested, against npm's advisories                        | A package has a known high or critical vulnerability. Moderate and low ones only show in the log. |
-| Secret scan (gitleaks)       | The code and the whole git history, for API keys, tokens, passwords and the like                        | Something that looks like a secret was committed, even if a later commit deleted it.              |
-| Code scan (Semgrep)          | Our TypeScript, Vue components and workflows, against Semgrep's public rules and our own in `.semgrep/` | A high-severity finding. Medium and low ones only show in the log.                                |
-| Built site                   | The security headers, the rate limit, odd API addresses, and whether server settings reach the browser  | Any of its tests in `test/built` fails.                                                           |
+| Check                        | What it looks at                                                                                                                        | When it fails                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Dependency audit (npm audit) | Every package in `package-lock.json`, direct or nested, against npm's advisories                                                        | A package has a known high or critical vulnerability. Moderate and low ones only show in the log.      |
+| Secret scan (gitleaks)       | The code and the whole git history, for API keys, tokens, passwords and the like                                                        | Something that looks like a secret was committed, even if a later commit deleted it.                   |
+| Code scan (Semgrep)          | Our TypeScript, Vue components and workflows, against Semgrep's public rules and our own in `.semgrep/`                                 | A high-severity finding. Medium and low ones only show in the log.                                     |
+| Built site                   | The security headers, the rate limit, odd API addresses, and whether server settings reach the browser                                  | Any of its tests in `test/built` fails.                                                                |
+| Outside scan (OWASP ZAP)     | What the running game sends back: headers, the page policy, cookies, leaked details. One job scans the built game, another the live one | A medium or high finding, or a page that doesn't answer as expected. Low ones only show in the report. |
 
 What to do when one fails:
 
@@ -232,6 +233,7 @@ What to do when one fails:
 - **Secret scan:** the log names the file, line and commit but hides the value. Treat the key as leaked: revoke it with its provider and make a new one first, then remove it from the code. Deleting the line alone isn't enough, because the old commit still holds it.
 - **Code scan:** the log names the rule, file and line, with a link that explains it. A path starting with `vue-scripts/` is a component: `vue-scripts/app/app.vue.ts` line 5 is `app/app.vue` line 5. Fix the code, or if the rule is wrong there, add `// nosemgrep: <rule id>` to the line with the reason beside it.
 - **Built site:** run `npm run build`, then `npm run test:built`.
+- **Outside scan:** the report is on the run's summary page. Fix the finding, or if we accept it, add it to `alertFilters` in `.zap/baseline.yaml` with the reason and note it in `docs/security.md`. If the log says "Difference in response code values", a page is down or has moved. To scan a copy on your own machine (Linux, with Docker), start the game and run `.github/scripts/zap-scan.sh http://127.0.0.1:3000`.
 
 GitHub Actions in the workflows are pinned to exact commits. To update one, replace the commit with the new version's and keep the version in the comment.
 

@@ -1,0 +1,81 @@
+# The plan for the ZAP scan of the running game (.github/scripts/zap-scan.sh). ZAP only
+# reads the answers it gets here. It sends no attacks and runs none of the game's scripts,
+# so a scan adds no play counts and no error reports from the browser.
+#
+# This is ZAP's baseline scan written out. The packaged one always starts from the top of
+# the domain, and that's the portfolio, not the game.
+env:
+  contexts:
+    - name: game
+      urls: ['${SITE}/']
+      # ZAP asks for nothing outside this.
+      includePaths: ['${SITE}.*']
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 10
+
+  # Findings we looked at and accept. They stay in the report as informational. Give each
+  # one a reason here and a row in docs/security.md.
+  - type: alertFilter
+    alertFilters:
+      # The page policy allows inline styles, because Vue's `:style` writes them.
+      - ruleId: '10055-6'
+        ruleName: 'CSP: style-src unsafe-inline'
+        newRisk: Info
+      # Vercel lets any site read our static files, which are public. Pages and API answers
+      # aren't on this list, so the scan still fails if one of them gets the header.
+      # ZAP doesn't fill in ${SITE} here.
+      - ruleId: '10098'
+        ruleName: Cross-Domain Misconfiguration
+        newRisk: Info
+        url: 'https?://[^/]+/(last-frame-standing/)?((_nuxt|fonts)/.*|[^/]+\.(svg|ico|txt))'
+        urlRegex: true
+
+  # The pages the game draws in the browser aren't linked in its HTML, so the spider can't
+  # find them, and neither can it find the API. A different status fails the scan, so a site
+  # that's down can't pass as a clean one.
+  - type: requestor
+    requests:
+      - { url: '${SITE}/', responseCode: 200 }
+      - { url: '${SITE}/play', responseCode: 200 }
+      - { url: '${SITE}/your-run', responseCode: 200 }
+      - { url: '${SITE}/numbers', responseCode: 200 }
+      - { url: '${SITE}/no-such-page', responseCode: 404 }
+      - { url: '${SITE}/api/tracks', responseCode: 200 }
+      - { url: '${SITE}/api/shortlists/all-genres/1992', responseCode: 200 }
+      - { url: '${SITE}/api/shortlists/all-genres/1234', responseCode: 404 }
+      - { url: '${SITE}/api/numbers?period=7', responseCode: 200 }
+
+  # Follows links to everything else: about 50 requests in all, far below the rate limits.
+  - type: spider
+    parameters:
+      url: '${SITE}/'
+      maxDuration: 2
+      threadCount: 2
+      processForm: false
+      postForm: false
+      # These sit at the top of the domain, which isn't the game's.
+      parseRobotsTxt: false
+      parseSitemapXml: false
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md
+      reportTitle: ZAP scan of the running game
+
+  # Fails on medium and high. Low and informational findings only show in the report.
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium

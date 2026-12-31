@@ -129,3 +129,49 @@ jobs:
 
       - name: Test the built site
         run: npm run test:built
+
+  zap-built-site:
+    name: Outside scan (ZAP, built site)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The same server as the browser tests: made-up films in a throwaway database,
+      # under the game's path on the portfolio.
+      - name: Start the game
+        run: |
+          node test/e2e/server.ts &
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 30 --retry-delay 1 --retry-all-errors \
+            http://127.0.0.1:4273/last-frame-standing/api/tracks
+        env:
+          PORT: '4273'
+          NUXT_APP_BASE_URL: /last-frame-standing/
+
+      - name: Scan (fails on medium or high)
+        run: .github/scripts/zap-scan.sh http://127.0.0.1:4273/last-frame-standing
+
+  # What players get, with Vercel and the portfolio in front. A pull request can't change
+  # that until it's merged, so this runs only once a week and by hand.
+  zap-live-site:
+    name: Outside scan (ZAP, live site)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Scan (fails on medium or high)
+        run: .github/scripts/zap-scan.sh https://www.tylerparkerdev.com/last-frame-standing
